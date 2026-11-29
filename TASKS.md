@@ -9,9 +9,7 @@ Current phase: **A0: System setup** · Release: v1 · Release budget: $____ · S
 - [A0] System setup — Andrei + Claude — checklist: `docs/ROADMAP.md` Part 1 (agents, coordinator mechanics, hooks, owner inputs, first commit, dry run)
 
 ## Next
-- [A1] Business understanding — Andrei + business analyst — output: `docs/BUSINESS.md` — depends on: A0 — gate: G1
-- [A2] Architecture — architect — depends on: G1
-- [A3] Spec + golden cases — spec writer — depends on: G2
+- [A3] Spec + golden cases — spec writer — depends on: G2 ✔ — carries open questions: done-item lock, demo passcode, local vs hosted agent demo
 - [A4] Tickets — ticket writer — depends on: G3
 
 ## Blocked
@@ -21,6 +19,8 @@ Current phase: **A0: System setup** · Release: v1 · Release budget: $____ · S
 -
 
 ## Done
+- [A1] Business understanding — Andrei + Claude (business analyst) — `docs/BUSINESS.md` — G1 approved 2026-11-29
+- [A2] Architecture — Andrei + Claude (architect) — `docs/ARCHITECTURE.md` v2 — G2 approved 2026-11-29 (D-005 to D-011)
 - [A0a] Repo skeleton and workflow — Andrei + Claude — 2026-11-29
 
 <!--

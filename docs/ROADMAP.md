@@ -19,7 +19,7 @@
 For each: purpose, when to use it, allowed tools, model, inputs it reads, outputs it writes, what it must never do, and the exact return format.
 - [ ] `coordinator` (most important: the loop, gate checks, briefs, board, ledger, escalation)
 - [ ] `business-analyst`
-- [ ] `architect`
+- [x] `architect` (draft, 2026-11-29; pending Andrei review)
 - [ ] `spec-writer`
 - [ ] `ticket-writer`
 - [ ] `implementer` (plan → code → self-verify → report; runs in its own worktree)

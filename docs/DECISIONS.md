@@ -30,3 +30,49 @@ Format:
 - Decision: No client data, real colleague names or real project names, until a demo earns approval at Fourth Age.
 - Why: Confidentiality and IP.
 - Decided by: Andrei
+
+## D-004: Gate 1 before agent definitions; release 1 = owner-written lanes, read by teammates (2026-11-29)
+- Decision: Define business value (G1) before writing the agent definitions in ROADMAP Part 1 §1, with Claude playing the business analyst in session. Release 1 is one fictional project with 2 phases; each person writes their own done / now / next lane; the primary user is a teammate or lead reading all lanes. Validated as a demo on a fictional 4-person FDE team.
+- Why: Value first gives every later agent and gate a target. Readers, not writers, are where the value lands; done / now / next is the smallest slice that tests "status without status requests."
+- Alternatives considered: agents first per roadmap; individual-only tracker; including "blocked" and dependencies in release 1; multiple projects; a real external team as first user.
+- Decided by: Andrei
+
+## D-005: Our Postgres database is the single source of truth (2026-11-29)
+- Decision: People write lanes in our app; our database holds the official state. Integrations (git, Slack, calendar) come later and write through actions with provenance.
+- Why: Simplest way to test release 1; one place for every fact, like a Foundry ontology.
+- Alternatives considered: an existing tool (e.g. GitHub) as source; hybrid manual + integration in R1.
+- Decided by: Andrei (G2)
+
+## D-006: Ontology core, actions as the only write path, append-only event log (2026-11-29)
+- Decision: A framework-free `packages/core` holds the data model, actions, policy and queries. Every state change is an action that validates, checks permission, writes state and appends an event in one transaction.
+- Why: Foundry-style governance (audit, permissions, history) with one place for every rule; UI, API and agents share it.
+- Alternatives considered: direct table writes from the app; full event sourcing.
+- Decided by: architect (approved by Andrei, G2)
+
+## D-007: Stack (2026-11-29)
+- Decision: TypeScript npm-workspaces monorepo; React + Vite web; Node + Hono API; Postgres + Drizzle; Zod; Vitest (PGlite for tests); Playwright.
+- Why: One language, shared types, industry-default frontend, small standards-based backend that runs anywhere.
+- Alternatives considered: backend inside Next.js; Python (FastAPI) backend.
+- Decided by: Andrei (G2)
+
+## D-008: Agents are actors behind MCP; read-only in release 1 (2026-11-29)
+- Decision: Release 1 ships a read-only MCP server. It calls the API with a scoped agent token, never the database. An agent sees at most what its owning person can see.
+- Why: Proves the agentic architecture from day one with low risk; same permissions and audit as people; works with any MCP client.
+- Alternatives considered: no MCP until release 2; read + write tools in R1; agents with direct database access.
+- Decided by: Andrei (G2)
+
+## D-009: Demo auth behind an AuthProvider interface (2026-11-29)
+- Decision: R1 uses passcode-gated demo sign-in as a fictional actor; agents use hashed API tokens. Replacing `AuthProvider` with real identity is a hard precondition before any real user or real data.
+- Why: Fictional users only in R1; real auth adds work with no demo value.
+- Decided by: architect (approved by Andrei, G2)
+
+## D-010: Hosting on Vercel + Neon, code platform-neutral (2026-11-29)
+- Decision: Web and Hono API on Vercel; Postgres on Neon. No Vercel- or Neon-only features in core, so the system can move to containers in a customer's cloud.
+- Why: Least ops for a solo builder; free tiers likely cover the demo (to verify at scaffold).
+- Alternatives considered: containers on any cloud from day one; local-only demo.
+- Decided by: Andrei (G2)
+
+## D-011: org_id on every table from day one (2026-11-29)
+- Decision: All tables carry `org_id`; one fictional org in R1.
+- Why: Multi-tenancy is expensive to retrofit and near-free now.
+- Decided by: architect (approved by Andrei, G2)
