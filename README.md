@@ -53,6 +53,6 @@ company-graph/
 
 ## Rules of the repo
 
-- Fictional data only. No client data, real colleague names or real project names.
+- Fictional data only.
 - Nothing important lives only in a chat. If it matters, it's in a file here.
 - Every artifact has one owner and one update rule (see the table in `docs/WORKFLOW.md`).
