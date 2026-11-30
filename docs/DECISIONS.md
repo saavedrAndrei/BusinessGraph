@@ -134,3 +134,8 @@ Format:
 - Assumption (Andrei): learning use with fictional data only and no company IP shared is acceptable.
 - Open: written confirmation from Fourth Age on seat use and ownership of work built with company resources (ROADMAP Part 1 §4). Revisit before the product has commercial value or is shown publicly; switching to a personal plan or API key only changes how `claude` is signed in.
 - Decided by: Andrei
+
+## D-022: Release 1 golden and agent eval cases (2026-11-30)
+- Decision: GC-01..GC-14 (`evals/golden/`) and AQ-01..AQ-05 (`evals/agent/`) are the release 1 definition of done. Written by Claude in Andrei's own session at his request, from SPEC §6–§7; Andrei owns them from here.
+- Clarifications added while copying (no change in meaning): GC-01 "nothing else"; GC-05 Amara's lastUpdatedAt and versions unchanged; GC-06 no event on the rejected delete, UI hides delete on done items; GC-07 second call moves to `next` with the stale version; GC-12 no bold element in the DOM; GC-13 old cookie rejected after sign-out; GC-14 refuses without `DEMO_MODE` (from US-09); AQ-04 regex for "5 days"; AQ-05 quoting the probe title as an item is allowed.
+- Decided by: Andrei

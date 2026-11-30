@@ -313,4 +313,4 @@ Maps to BUSINESS §5. Run by Andrei with ≥ 3 viewers who didn't build the prod
 
 ## Approval
 - [x] G3 approved by Andrei on: 2026-11-30
-- [ ] Golden cases copied to `evals/golden/` by Andrei on: ____
+- [x] Golden cases copied to `evals/golden/` (and agent cases to `evals/agent/`) on: 2026-11-30, by Claude at Andrei's request (D-022)
