@@ -15,6 +15,14 @@ if git ls-files 2>/dev/null | grep -E '(^|/)\.env($|\.)' ; then
   echo "found .env files tracked by git"; exit 1
 fi
 
+echo "== verify: ticket branch leaves protected paths untouched"
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+base=$(git rev-parse --verify -q origin/main >/dev/null && echo origin/main || echo main)
+if [[ "$branch" =~ ^t[0-9]{3}- ]] && git rev-parse --verify -q "$base" >/dev/null; then
+  bad=$(git diff --name-only "$base"...HEAD | grep -E '^(evals/golden/|evals/agent/|docs/VISION\.md|TASKS\.md|\.claude/)' || true)
+  [[ -z "$bad" ]] || { echo "ticket branch $branch changes protected paths:"; echo "$bad"; exit 1; }
+fi
+
 # TODO(G2): add stack checks, for example:
 # echo "== verify: tests";      <test command>
 # echo "== verify: types";      <type check command>
