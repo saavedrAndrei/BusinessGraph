@@ -9,8 +9,8 @@ Current phase: **A0: System setup** · Release: v1 · Release budget: $____ · S
 - [A0] System setup — Andrei + Claude — checklist: `docs/ROADMAP.md` Part 1 (agents, coordinator mechanics, hooks, owner inputs, first commit, dry run)
 
 ## Next
-- [A3] Spec + golden cases — spec writer — depends on: G2 ✔ — carries open questions: done-item lock, demo passcode, local vs hosted agent demo
-- [A4] Tickets — ticket writer — depends on: G3
+- [A4] Tickets — ticket writer — depends on: G3 ✔ — needs owner inputs for budgets (deadline, hours, per-ticket budget)
+- [A3b] Copy approved golden cases GC-01..GC-14 into `evals/golden/` — Andrei only
 
 ## Blocked
 -
@@ -19,6 +19,7 @@ Current phase: **A0: System setup** · Release: v1 · Release budget: $____ · S
 -
 
 ## Done
+- [A3] Spec + golden cases — Andrei + Claude (spec writer) — `docs/SPEC.md` v1 — G3 approved 2026-11-30 (D-012 to D-016)
 - [A1] Business understanding — Andrei + Claude (business analyst) — `docs/BUSINESS.md` — G1 approved 2026-11-29
 - [A2] Architecture — Andrei + Claude (architect) — `docs/ARCHITECTURE.md` v2 — G2 approved 2026-11-29 (D-005 to D-011)
 - [A0a] Repo skeleton and workflow — Andrei + Claude — 2026-11-29

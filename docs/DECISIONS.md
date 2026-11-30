@@ -76,3 +76,32 @@ Format:
 - Decision: All tables carry `org_id`; one fictional org in R1.
 - Why: Multi-tenancy is expensive to retrofit and near-free now.
 - Decided by: architect (approved by Andrei, G2)
+
+## D-012: Done items can be renamed or moved back, not deleted (2026-11-30)
+- Decision: An owner can rename a `done` item or move it back to `now`/`next`; `item.delete` on a `done` item returns `422 RULE_VIOLATION`.
+- Why: Mistakes stay fixable while the record of finished work stays honest.
+- Alternatives considered: locked once done; fully editable.
+- Decided by: Andrei (G3)
+
+## D-013: Release 1 agent demo over local stdio MCP (2026-11-30)
+- Decision: The demo agent is Claude (Desktop/Code) on Andrei's machine connected to the MCP server over stdio. Remote MCP is deferred.
+- Why: No OAuth or hosted MCP needed to prove the agent path.
+- Alternatives considered: remote MCP for viewers.
+- Decided by: Andrei (G3)
+
+## D-014: Demo sign-in with a shared passcode (2026-11-30)
+- Decision: Shared passcode (env), then pick a fictional person; constant-time compare; rate-limited.
+- Why: All data is fictional; simplest flow for viewers.
+- Alternatives considered: no passcode; per-person passcodes.
+- Decided by: Andrei (G3)
+
+## D-015: Two-tier evals (2026-11-30)
+- Decision: Blocking deterministic golden cases run in `verify.sh`. A scored agent Q&A eval (tool check, fact check, LLM judge; 5 runs per case) runs on demand before demos and G5, not in `verify.sh`.
+- Why: Keeps verification reliable and cheap while still proving the agent claim with evidence.
+- Alternatives considered: tool-level only; agent eval in every verify run.
+- Decided by: Andrei (G3)
+
+## D-016: Unreadable objects return 404, not 403 (2026-11-30)
+- Decision: Reading an object the caller can't see returns `404 NOT_FOUND`; `403` is only for writes the caller isn't allowed to make.
+- Why: Don't leak the existence of projects or items outside the caller's access.
+- Decided by: spec writer (approved by Andrei, G3)
