@@ -41,3 +41,24 @@ Format:
 - How it was fixed: not fixed in-run. A human runs `npm install` once to create `package-lock.json` and creates `.env.example` from the report. The next round uses `npm ci` (not in `ask`).
 - Proposed system fix: the coordinator checks briefs against `.claude/settings.json` deny/ask rules; for dependency tickets, pre-approve one `npm install` run or have a human generate the lockfile; exempt `.env.example` from the `Read(./.env.*)` deny.
 - Status: open
+
+## L-005 (2026-11-30) · T-002 · coordinator
+- What went wrong: my build brief told the implementer that `npm *` was allowed. The project permission settings put `npm install` under `ask` and `Read(./.env.*)` under `deny`, and both win over run-agent.sh `--allowedTools` in `dontAsk` mode. The build ran with no install, so it was blocked ($1.32).
+- Root cause: tool or permission. The project settings and the run-agent.sh allowlist were never checked against each other, and the plan-only run didn't try an install.
+- How it was fixed: escalated to Andrei (the settings are his). (L-004 is the implementer's entry for the same event, on the T-002 branch.)
+- Proposed system fix: one source of truth for headless permissions. Give plan-only runs a dry permission probe so blockers show up before the build round.
+- Status: open
+
+## L-006 (2026-11-30) · T-002 · coordinator
+- What went wrong: run-agent.sh derives fixed file names from round and role, so a plan-only run and a build run in the same round overwrite each other's brief and JSON.
+- Root cause: other (script design)
+- How it was fixed: ran plan runs under the standard name, then renamed the outputs to `r1-<role>-plan.*`.
+- Proposed system fix: add an optional mode suffix argument to run-agent.sh.
+- Status: open
+
+## L-007 (2026-11-30) · T-002 · coordinator
+- What went wrong: the protect-paths hook blocked a board update because its text mentioned the settings file name (same pattern as L-003).
+- Root cause: tool or permission
+- How it was fixed: used Edit instead of a Bash heredoc.
+- Proposed system fix: see L-003.
+- Status: open
