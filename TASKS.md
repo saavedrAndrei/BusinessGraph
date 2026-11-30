@@ -25,7 +25,6 @@ Current phase: **A0: System setup → then B: execution (W1 = T-001)** · Releas
 - [T-014] Agent eval runner — implementer — branch: t014-agent-eval-runner — depends on: T-006, T-009 — budget: $5 · spent: $0
 - [T-015] Deploy Vercel + Neon — implementer + Andrei — branch: t015-deploy-vercel-neon — depends on: T-012 — budget: $5 · spent: $0
 - [T-016] Slack baseline — implementer — branch: t016-slack-baseline — depends on: — — budget: $3 · spent: $0
-- [A3b] Copy approved golden cases GC-01..GC-14 into `evals/golden/` — Andrei only
 
 ## Blocked
 -
@@ -34,6 +33,7 @@ Current phase: **A0: System setup → then B: execution (W1 = T-001)** · Releas
 -
 
 ## Done
+- [A3b] Golden GC-01..GC-14 and agent AQ-01..AQ-05 cases — 2026-11-30 (D-022)
 - [A4] Tickets — Andrei + Claude (ticket writer) — `tickets/` T-001..T-016 — G4 approved 2026-11-30 (D-017 to D-019)
 - [A3] Spec + golden cases — Andrei + Claude (spec writer) — `docs/SPEC.md` v1 — G3 approved 2026-11-30 (D-012 to D-016)
 - [A1] Business understanding — Andrei + Claude (business analyst) — `docs/BUSINESS.md` — G1 approved 2026-11-29
