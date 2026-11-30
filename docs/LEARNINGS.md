@@ -34,3 +34,10 @@ Format:
 - How it was fixed: wrote briefs with the Write tool and read files with Read.
 - Proposed system fix: hook: match only write verbs (>, tee, mv, cp, rm, sed -i) aimed at protected paths.
 - Status: open
+
+## L-004 (2026-11-30) · T-002 · implementer
+- What went wrong: the T-002 plan and build brief assumed `npm install` and writing `.env.example` would work in the headless build run. Both were denied. `.claude/settings.json` puts `Bash(npm install:*)` under `ask`, and `--permission-mode dontAsk` turns that into deny. `Read(./.env.*)` also blocks Write to `.env.example`. My first install attempt also used a pipe (`| tail`), which the allowlist doesn't cover. I stopped as blocked instead of using an alias like `npm i`.
+- Root cause: tool or permission (the brief's "`npm *` allowed" conflicts with the project-level `ask` rule; nobody checked the plan against settings.json)
+- How it was fixed: not fixed in-run. A human runs `npm install` once to create `package-lock.json` and creates `.env.example` from the report. The next round uses `npm ci` (not in `ask`).
+- Proposed system fix: the coordinator checks briefs against `.claude/settings.json` deny/ask rules; for dependency tickets, pre-approve one `npm install` run or have a human generate the lockfile; exempt `.env.example` from the `Read(./.env.*)` deny.
+- Status: open

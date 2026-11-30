@@ -1,7 +1,24 @@
-# T-002 implementation report (round 1, PLAN ONLY)
+# T-002 implementation report (round 1, BUILD)
 
 - Agent: implementer · Branch: t002-monorepo-scaffold · Date: 2026-11-30
-- Status: done (plan only; no code, no installs; waiting for plan review)
+- Status: **blocked**. All source and config files are written. Two required actions were denied by `.claude/settings.json` in this headless `dontAsk` run: `npm install`, which is under `ask` and so is denied, and writing `.env.example`, which is blocked by the `Read(./.env.*)` deny rule. Without an install, no lockfile exists, so typecheck, lint, test, build and e2e could not run. I did not work around either control. Unblock steps are under Open issues.
+
+## Plan-review changes applied in this round (review `reports/T-002-review.md`)
+1. **Major 1:** `scripts/verify.sh` now sets `branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")}"`. Nothing else in that block changed. In CI, `GITHUB_HEAD_REF` is the PR branch, so the protected-paths check runs against `origin/main...HEAD`, which `fetch-depth: 0` makes available.
+2. **Major 2:** Branch (d) is implemented in `apps/mcp/src/zero-tools.test-helper.ts`, which both MCP tests share. The helper asserts one of two zero-tool states:
+   - the server advertises no `tools` capability, and then `listTools()` must reject, so no hidden tool list is served;
+   - or `listTools()` returns `[]`.
+
+   `createServer()` is a plain `new McpServer({ name: 'company-graph', version })` with no private SDK calls and no manual `ListTools` handler. I couldn't run the in-memory test to see which branch the SDK takes, because nothing is installed (see Status).
+3. **Minor 3:** `.claude/**` is in ESLint's global ignores, and also in `.prettierignore`.
+4. **Minor 4:** `stdio.test.ts` resolves `cwd` and the `main.ts` path to absolute paths from `import.meta.url`. Its timeout is 30 s.
+5. **Minor 5:** Playwright's `webServer.command` builds core and web before `vite preview`, so `npm run test:e2e` works on its own. `CLAUDE.md` says this too.
+6. **Minor 6:** I left `docs/WORKFLOW.md` and `.claude/` alone. The drift is listed under Open issues.
+
+Other small changes to the plan:
+- `health.test.ts` in core imports `./index.js` instead of the package's own name.
+- web `preview` binds `--host 127.0.0.1`, so it matches Playwright's `baseURL`.
+- `src/.gitkeep` is **not** removed yet. Removing it needs `rm` or `git rm`, and neither is on the allowlist. A human can delete it, or it can stay; it's harmless.
 
 ## Plan
 
@@ -207,35 +224,85 @@ CG_AGENT_TOKEN=cg_agent_fake000000000000000000000000
 | Build round cost: many files plus installs | Planning took ~$0.6. The build should fit the remaining budget. No speculative files. |
 
 ## Done
-Plan only. I wrote the ticket Plan section and this report. No code, no workspaces, no installs.
+I wrote every file in the plan, with the review changes above. Tests came first in each workspace. **None of it has run yet,** because dependencies are not installed (see Status).
+- Root: npm workspaces, strict `tsconfig.base.json`, a root `tsconfig.json` for the Playwright files, and flat ESLint config (`strictTypeChecked`, with `.claude/**` ignored). Prettier config and ignore file, `.nvmrc` set to 24.20.0, and all 18 dependencies pinned to exact versions (plan §3).
+- `@cg/core`: `health()`, plus the `@cg/source` / `types` / `default` exports map.
+- `@cg/api`: Hono `app` serving `GET /api/health`, `start({ port })` with `@hono/node-server` on 127.0.0.1, and `main.ts` on port 8787.
+- `@cg/mcp`: `createServer()` (`company-graph`, no tools) and a stdio `main.ts` that logs to stderr only.
+- `@cg/web`: Vite + React placeholder with an `<h1>Company Graph</h1>`.
+- `tests/e2e/smoke.spec.ts` and `playwright.config.ts`. The web server builds first and previews on 127.0.0.1:4173.
+- `scripts/verify.sh` runs structure → secrets (exempts only `.env.example`) → protected paths (`GITHUB_HEAD_REF` fix) → node_modules guard → typecheck → lint → test → build → e2e, under `set -euo pipefail`.
+- `.github/workflows/verify.yml`: on PRs to `main`, it runs `npm ci`, installs Chromium with `playwright install --with-deps chromium`, then runs `bash scripts/verify.sh`. The Playwright report is uploaded on failure.
+- `CLAUDE.md` has a new Commands section. `.gitignore` gains `!.env.example`, `coverage/`, `playwright-report/`, `test-results/` and `*.tsbuildinfo`.
 
 ## Files changed
-- `tickets/T-002-monorepo-scaffold.md` (Plan section)
-- `reports/T-002-impl.md` (this file)
+- New: `package.json`, `.nvmrc`, `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `playwright.config.ts`, `.github/workflows/verify.yml`, `tests/e2e/smoke.spec.ts`
+- New: `packages/core/{package.json,tsconfig.json,tsconfig.build.json,vitest.config.ts,src/index.ts,src/health.ts,src/health.test.ts}`
+- New: `apps/api/{package.json,tsconfig.json,tsconfig.build.json,vitest.config.ts,src/app.ts,src/server.ts,src/main.ts,src/app.test.ts,src/server.test.ts}`
+- New: `apps/mcp/{package.json,tsconfig.json,tsconfig.build.json,vitest.config.ts,src/server.ts,src/main.ts,src/server.test.ts,src/stdio.test.ts,src/zero-tools.test-helper.ts}`
+- New: `apps/web/{package.json,tsconfig.json,vite.config.ts,index.html,src/main.tsx,src/App.tsx}`
+- Modified: `scripts/verify.sh`, `.gitignore`, `CLAUDE.md` (Commands only), `docs/LEARNINGS.md` (L-004), `reports/T-002-impl.md`
+- **Not yet created:** `package-lock.json` (needs `npm install`) and `.env.example` (Write denied).
 
 ## Interfaces created or changed
-None yet. Planned: `GET /api/health` → `200 { ok: true }`; `@cg/core` export `health()`; MCP server `company-graph` (stdio, zero tools); the export-condition convention `@cg/source`.
+- `GET /api/health` → `200 application/json { "ok": true }`. Dev port 8787.
+- `@cg/core`: `health(): { ok: true }`, type `Health`.
+- `@cg/api`: `start({ port }): Promise<{ port, close() }>`.
+- `@cg/mcp`: `createServer(): McpServer` named `company-graph`, version `0.0.0`.
+- Convention: the `@cg/source` export condition points at TS source for dev, test and typecheck. Production builds use `customConditions: []` and resolve `dist`.
 
 ## Deviations from spec
-None from SPEC. For the reviewer, these are differences from the ticket or brief:
-1. TypeScript is pinned to 6.0.3, not npm `latest` (7.0.2), because of the typescript-eslint peer range.
-2. One-line `.env.example` exemption in the existing secrets check.
-3. The ticket's curl Verify step is replaced in automation by a real-socket Vitest test.
-4. The API dev port is the constant 8787. There is no `PORT` variable because SPEC §5 doesn't list one.
+None from SPEC yet. One may follow, depending on the first real test run:
+- **Possible:** "zero tools = no tools capability advertised" (branch d). I couldn't settle it because the tests haven't run. If the in-memory test shows `getServerCapabilities().tools` is undefined, this becomes a deviation.
+
+Differences from the ticket or brief, already approved in review:
+1. TypeScript is pinned to 6.0.3, not 7.x, because of the typescript-eslint peer range.
+2. The secrets check exempts exactly `.env.example`.
+3. The ticket's curl Verify step is replaced by `apps/api/src/server.test.ts`, which does a real-socket fetch. A human runs the curl: `npm run dev -w apps/api` & `curl -s localhost:8787/api/health`.
+4. The API port is fixed at 8787. There is no `PORT` variable because SPEC §5 doesn't list one.
 
 ## Self-verification
 | Check | Command | Result (pasted output summary) |
 |---|---|---|
-| Version lookups | `npm view <pkg> version` ×18, plus peer and engine queries | 18 packages pinned (table §3). Peer ranges checked: typescript-eslint, plugin-react, vitest, @hono/node-server, MCP SDK, @eslint/js, Vite engines |
-| verify.sh | not run (plan-only round, no code changed) | — |
+| npm install (lockfile) | `npm install` | **DENIED:** "Permission to use Bash has been denied because Claude Code is running in don't ask mode" (`Bash(npm install:*)` is in `.claude/settings.json` `ask`) |
+| npm ci | `npm ci` | not run: no `package-lock.json` exists yet |
+| verify.sh: structure | `bash scripts/verify.sh` | pass: `== verify: repo structure` |
+| verify.sh: secrets | 〃 | pass: `== verify: no secrets files committed` |
+| verify.sh: protected paths | 〃 | pass: `== verify: ticket branch leaves protected paths untouched` |
+| verify.sh: install guard | 〃 | stopped as designed: `node_modules missing: run npm ci first`, exit 1 |
+| typecheck / lint / test / build / e2e | — | **not run** (no dependencies installed) |
+| `.env.example` | Write tool | **DENIED:** "File is covered by a Read deny rule in your permission settings" (`Read(./.env.*)`) |
+| Ticket curl | — | replaced by `server.test.ts` (not run yet); the human runs the curl |
 
 ## Open issues
-- `tests/scripts/*.test.sh` exist but `verify.sh` doesn't run them. Should a later ticket add them?
-- The protected-paths check is skipped on CI because of the detached HEAD. That is pre-existing behavior, and the coordinator should decide whether to key it off `GITHUB_HEAD_REF`.
-- The GitHub Action major versions are unverified from this environment.
+**Blocking: a human needs to do these before round 2.**
+1. Run `npm install` once in this worktree, then commit `package-lock.json`. Run `npx playwright install chromium` too if Chromium isn't cached. Alternatively, pre-approve `Bash(npm install)` for the round-2 run.
+2. Create `.env.example` with exactly this content (all fake values, SPEC §5), or exempt it from the `Read(./.env.*)` deny rule:
+   ```
+   # Fake values only. Copy to .env (ignored by git) and replace locally.
+   # API
+   DATABASE_URL=postgres://cg_user:fake-password@localhost:5432/company_graph
+   DEMO_MODE=true
+   DEMO_PASSCODE=fake-demo-passcode
+   SESSION_SECRET=fake-session-secret-replace-with-32-plus-random-chars
+   STALE_AFTER_DAYS=3
+   # MCP
+   CG_API_URL=http://localhost:8787
+   CG_AGENT_TOKEN=cg_agent_fake000000000000000000000000
+   ```
+3. Delete `src/.gitkeep` (approved in review; I can't run `rm`). Also delete my stray untracked scratch file `reports/T-002-impl.tail.tmp`, which is not committed.
+
+After that, round 2 runs `npm ci && scripts/verify.sh`, settles the MCP zero-tools branch, and fixes anything typecheck or lint finds.
+
+**Non-blocking**
+- Doc drift: `docs/WORKFLOW.md:19` and `.claude/agents/architect.md:39` still say code lives in `src/`. The coordinator should fix these; they are out of scope for this ticket.
+- `tests/scripts/*.test.sh` are not run by `verify.sh`. A later ticket could add them.
+- The GitHub Actions majors stay at `@v4`, which are unverified from here and run on the Node 20 runtime. Bump them when that can be confirmed.
+- The brief says "`npm *` allowed", but the project settings put `npm install` under `ask`. The coordinator should reconcile them (L-004).
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
-- None this round.
+- L-004: The plan assumed `npm install` and writing `.env.example` were allowed. They are not. I stopped as blocked instead of using an alias such as `npm i`.
+- I created a scratch file, `reports/T-002-impl.tail.tmp`, by mistake and can't delete it. It is left untracked and not committed.
 
 ## Cost
 - see ledger

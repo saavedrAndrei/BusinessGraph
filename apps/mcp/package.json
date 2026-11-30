@@ -1,0 +1,17 @@
+{
+  "name": "@cg/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx --conditions=@cg/source src/main.ts",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@cg/core": "*",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

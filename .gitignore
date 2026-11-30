@@ -1,5 +1,6 @@
 .env
 .env.*
+!.env.example
 secrets/
 node_modules/
 .venv/
@@ -9,6 +10,10 @@ __pycache__/
 dist/
 build/
 .next/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
 
 # Ticket worktrees (one per ticket, created by the coordinator)
 .claude/worktrees/
