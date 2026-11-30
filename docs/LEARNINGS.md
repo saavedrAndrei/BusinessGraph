@@ -13,3 +13,24 @@ Format:
 ```
 
 ---
+
+## L-001 (2026-11-30) · T-001 · coordinator
+- What went wrong: headless agents can't run `chmod`, so the new scripts were committed without the executable bit, even though the ticket invokes them as `scripts/log-cost.sh ...`.
+- Root cause: tool or permission (run-agent.sh allowlist has no chmod / `git update-index --chmod`)
+- How it was fixed: tests call scripts via `bash ...`; Andrei sets +x on the branch before merge (PR #6).
+- Proposed system fix: allow `Bash(git update-index --chmod=+x *)` for implementer in run-agent.sh, or state "invoke via bash" in tickets.
+- Status: open
+
+## L-002 (2026-11-30) · T-001 · coordinator
+- What went wrong: I ran a worktree's copy of `log-cost.sh` without `COSTS_CSV`, and it wrote the rows to the worktree's ledger, not the main ledger. I reverted the worktree file right away and re-logged with `COSTS_CSV` set.
+- Root cause: other: the script defaults to the ledger next to the script; I assumed it used the current directory.
+- How it was fixed: always pass `COSTS_CSV=<main>/ledger/costs.csv` until T-001 is merged; after merge, run main's copy.
+- Proposed system fix: test, or a small follow-up on review minor #1 (default to the main worktree's ledger).
+- Status: open
+
+## L-003 (2026-11-30) · T-001 · coordinator
+- What went wrong: the protect-paths hook blocked read-only Bash commands and a heredoc brief because their text mentioned protected paths.
+- Root cause: tool or permission (the hook pattern-matches the command text, not the write target).
+- How it was fixed: wrote briefs with the Write tool and read files with Read.
+- Proposed system fix: hook: match only write verbs (>, tee, mv, cp, rm, sed -i) aimed at protected paths.
+- Status: open
