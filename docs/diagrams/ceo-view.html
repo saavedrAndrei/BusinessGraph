@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Graph CEO view · Vertical map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 3rem 2rem; }
+    .frame { max-width: 1200px; margin: 0 auto; }
+    .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+    h1 { font-family: 'Instrument Serif', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2.2rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 0.5rem; }
+    .lede { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.1rem; color: #4f5d75; margin-bottom: 1.5rem; max-width: 60ch; }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Company Graph · product vision · fictional demo company</p>
+    <h1>What the CEO sees: one company, top to bottom</h1>
+    <p class="lede">Money at the top, people at the bottom, and every line in between connected. Read it downward to find who creates the value; read it upward to see where each person's work lands.</p>
+    <div class="scroll">
+    <svg viewBox="0 0 1200 1680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="company-graph-ceo-view-title company-graph-ceo-view-desc">
+      <title id="company-graph-ceo-view-title">Company Graph: the CEO view</title>
+      <desc id="company-graph-ceo-view-desc">A vertical map of a fictional company: the CEO cockpit with financials and a reallocation brief, then industries and clients with revenue and cost, projects with phases and ROI, teams and departments, and at the bottom each person's lane with parallel agent branches, dependencies and shared agents.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+      </defs>
+      <rect width="1200" height="1680" fill="#f5f5f5"/>
+      <text x="40" y="24" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LAYER 1 · CEO COCKPIT · THE WHOLE COMPANY ON ONE GRAPH</text>
+      <rect x="40" y="48" width="300" height="168" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"></rect>
+      <text x="56" y="70" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">ASK THE GUIDE</text>
+      <text x="56" y="92" font-size="12" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start" font-style="italic">“Where would one more engineer</text>
+      <text x="56" y="108" font-size="12" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start" font-style="italic">move the result most this month?”</text>
+      <line x1="56" y1="122" x2="324" y2="122" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+      <text x="56" y="140" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Asset Health: blocked 9 days on data</text>
+      <text x="56" y="154" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">access. Unblocking it moves Volta Grid</text>
+      <text x="56" y="168" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">margin more than any new hire.</text>
+      <text x="56" y="190" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">evidence: lanes · ledger · 3 reports</text>
+      <text x="56" y="204" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">answer is a suggestion, not a decision</text>
+      <rect x="520" y="48" width="160" height="56" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1"></rect>
+      <g opacity="1"><circle cx="546" cy="70" r="5" fill="#f5f5f5"/><path d="M 537,86 Q 537,77 546,77 Q 555,77 555,86 Z" fill="#f5f5f5"/></g>
+      <text x="566" y="74" font-size="12" font-weight="600" fill="#f5f5f5" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Valeria · CEO</text>
+      <text x="566" y="90" font-size="8" font-weight="400" fill="#f5f5f5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" opacity="0.72">sees every layer</text>
+      <path d="M 440,168 V 144.0 Q 440,136.0 448,136.0 H 592 Q 600,136.0 600,128.0 V 104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="600" y1="168" x2="600" y2="104" stroke="#4f5d75" stroke-width="1"/>
+      <path d="M 760,168 V 144.0 Q 760,136.0 752,136.0 H 608 Q 600,136.0 600,128.0 V 104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="380" y="168" width="120" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"></rect>
+      <text x="440" y="190" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Head of Finance</text>
+      <text x="440" y="204" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">owns the ledger</text>
+      <rect x="540" y="168" width="120" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"></rect>
+      <text x="600" y="190" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Head of Delivery</text>
+      <text x="600" y="204" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 teams · 11 FDEs</text>
+      <rect x="700" y="168" width="120" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"></rect>
+      <text x="760" y="190" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Head of Platform</text>
+      <text x="760" y="204" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agent commons</text>
+      <rect x="860" y="48" width="300" height="168" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="876" y="70" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">WEEKLY REALLOCATION BRIEF</text>
+      <text x="876" y="96" font-size="8" font-weight="500" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">DOUBLE DOWN</text>
+      <text x="960" y="96" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Port Scheduling · 50% margin</text>
+      <text x="876" y="120" font-size="8" font-weight="500" fill="#bf4520" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">FIX</text>
+      <text x="960" y="120" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Asset Health · blocked 9 days</text>
+      <text x="876" y="144" font-size="8" font-weight="500" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">MOVE</text>
+      <text x="960" y="144" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Luis → Asset Health for 2 weeks</text>
+      <text x="876" y="168" font-size="8" font-weight="500" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.12em">STOP</text>
+      <text x="960" y="168" font-size="10" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">nothing this week</text>
+      <text x="876" y="204" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">drafted by agents · decided by Valeria</text>
+      <rect x="40.0" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="52.0" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">REVENUE · Q3</text>
+      <text x="52.0" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">$3.9M</text>
+      <text x="52.0" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">+12% vs Q2</text>
+      <rect x="228.66666666666666" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="240.66666666666666" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">GROSS MARGIN</text>
+      <text x="240.66666666666666" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">38%</text>
+      <text x="240.66666666666666" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">+4 pts</text>
+      <rect x="417.3333333333333" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="429.3333333333333" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">AGENT SPEND</text>
+      <text x="429.3333333333333" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">$38k</text>
+      <text x="429.3333333333333" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">1% of revenue</text>
+      <rect x="606.0" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="618.0" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">HOURS SAVED BY AGENTS</text>
+      <text x="618.0" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">2,140</text>
+      <text x="618.0" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">≈ 13 FTE-weeks</text>
+      <rect x="794.6666666666666" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="806.6666666666666" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">AGENT ROI</text>
+      <text x="806.6666666666666" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">9.4×</text>
+      <text x="806.6666666666666" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">value ÷ spend</text>
+      <rect x="983.3333333333333" y="248" width="176.66666666666666" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="995.3333333333333" y="268" font-size="7" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">STATUS REQUESTS</text>
+      <text x="995.3333333333333" y="300" font-size="26" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start">0</text>
+      <text x="995.3333333333333" y="316" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">graph stays current</text>
+      <line x1="40" y1="356" x2="1160" y2="356" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="948" y="374" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LAYER 2 · INDUSTRIES AND CLIENTS</text>
+      <text x="948" y="387" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">where the money comes from</text>
+      <line x1="281.0" y1="440" x2="281.0" y2="480" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="527.0" y1="440" x2="527.0" y2="480" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="684.0" y1="440" x2="684.0" y2="480" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="221.0" y="400" width="120" height="40" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"></rect>
+      <text x="281.0" y="418" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Energy</text>
+      <text x="281.0" y="431" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">industry</text>
+      <rect x="209.0" y="480" width="144" height="100" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="281.0" y="500" font-size="11" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Volta Grid</text>
+      <text x="221.0" y="520" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">revenue</text>
+      <text x="341.0" y="520" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$1.8M</text>
+      <rect x="221.0" y="524" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="221.0" y="524" width="108.0" height="6" rx="2" fill="#2d3142"/>
+      <text x="221.0" y="544" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cost (hours + agents)</text>
+      <text x="341.0" y="544" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$1.1M</text>
+      <rect x="221.0" y="548" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="221.0" y="548" width="66.0" height="6" rx="2" fill="#4f5d75"/>
+      <text x="281.0" y="572" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">margin 39%</text>
+      <rect x="467.0" y="400" width="120" height="40" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"></rect>
+      <text x="527.0" y="418" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Healthcare</text>
+      <text x="527.0" y="431" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">industry</text>
+      <rect x="455.0" y="480" width="144" height="100" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="527.0" y="500" font-size="11" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Mirabel Health</text>
+      <text x="467.0" y="520" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">revenue</text>
+      <text x="587.0" y="520" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$0.9M</text>
+      <rect x="467.0" y="524" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="467.0" y="524" width="54.0" height="6" rx="2" fill="#2d3142"/>
+      <text x="467.0" y="544" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cost (hours + agents)</text>
+      <text x="587.0" y="544" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$0.7M</text>
+      <rect x="467.0" y="548" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="467.0" y="548" width="42.0" height="6" rx="2" fill="#4f5d75"/>
+      <text x="527.0" y="572" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">margin 22%</text>
+      <rect x="624.0" y="400" width="120" height="40" rx="6" fill="rgba(45,49,66,0.03)" stroke="rgba(45,49,66,0.30)" stroke-width="1"></rect>
+      <text x="684.0" y="418" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Logistics</text>
+      <text x="684.0" y="431" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">industry</text>
+      <rect x="612.0" y="480" width="144" height="100" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="684.0" y="500" font-size="11" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Kestrel Freight</text>
+      <text x="624.0" y="520" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">revenue</text>
+      <text x="744.0" y="520" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$1.2M</text>
+      <rect x="624.0" y="524" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="624.0" y="524" width="72.0" height="6" rx="2" fill="#2d3142"/>
+      <text x="624.0" y="544" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">cost (hours + agents)</text>
+      <text x="744.0" y="544" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$0.6M</text>
+      <rect x="624.0" y="548" width="120" height="6" rx="2" fill="rgba(45,49,66,0.08)"/>
+      <rect x="624.0" y="548" width="36.0" height="6" rx="2" fill="#4f5d75"/>
+      <text x="684.0" y="572" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">margin 50%</text>
+      <rect x="948" y="400" width="212" height="188" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"></rect>
+      <text x="960" y="420" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">VALUE LEDGER</text>
+      <text x="960" y="444" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Revenue</text>
+      <text x="1148" y="444" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$3.9M</text>
+      <text x="960" y="466" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">People cost</text>
+      <text x="1148" y="466" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$2.36M</text>
+      <text x="960" y="488" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Agent spend</text>
+      <text x="1148" y="488" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">$0.04M</text>
+      <text x="960" y="510" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Margin</text>
+      <text x="1148" y="510" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">38%</text>
+      <text x="960" y="532" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Best project ROI</text>
+      <text x="1148" y="532" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Port 5.2×</text>
+      <text x="960" y="554" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Worst project ROI</text>
+      <text x="1148" y="554" font-size="9.5" font-weight="600" fill="#bf4520" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">Asset 1.3×</text>
+      <text x="960" y="578" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">effort and outcomes, per project</text>
+      <line x1="40" y1="608" x2="1160" y2="608" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="948" y="626" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LAYER 3 · PROJECTS AND PHASES</text>
+      <text x="948" y="639" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">positions the company holds</text>
+      <path d="M 192.0,652 V 604 Q 192.0,596 200.0,596 H 273.0 Q 281.0,596 281.0,588 V 580" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <path d="M 370.0,652 V 604 Q 370.0,596 362.0,596 H 289.0 Q 281.0,596 281.0,588 V 580" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="527.0" y1="652" x2="527.0" y2="580" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="684.0" y1="652" x2="684.0" y2="580" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="126.0" y="652" width="132" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="192.0" y="672" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Outage Response</text>
+      <rect x="138.0" y="684" width="52" height="8" rx="2" fill="#2d3142"/>
+      <text x="164.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 1 ✓</text>
+      <rect x="194.0" y="684" width="52" height="8" rx="2" fill="rgba(45,49,66,0.45)"/>
+      <text x="220.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 2 · now</text>
+      <text x="192.0" y="722" font-size="8.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">On track</text>
+      <text x="192.0" y="736" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ROI 4.1×</text>
+      <rect x="304.0" y="652" width="132" height="92" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"></rect>
+      <text x="370.0" y="672" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Asset Health</text>
+      <rect x="316.0" y="684" width="52" height="8" rx="2" fill="#bf4520"/>
+      <text x="342.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 1 · now</text>
+      <rect x="372.0" y="684" width="52" height="8" rx="2" fill="rgba(45,49,66,0.10)"/>
+      <text x="398.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 2</text>
+      <text x="370.0" y="722" font-size="8.5" font-weight="600" fill="#bf4520" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">At risk · blocked</text>
+      <text x="370.0" y="736" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ROI 1.3×</text>
+      <rect x="461.0" y="652" width="132" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="527.0" y="672" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bed Flow</text>
+      <rect x="473.0" y="684" width="52" height="8" rx="2" fill="rgba(45,49,66,0.45)"/>
+      <text x="499.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 1 · now</text>
+      <rect x="529.0" y="684" width="52" height="8" rx="2" fill="rgba(45,49,66,0.10)"/>
+      <text x="555.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 2</text>
+      <text x="527.0" y="722" font-size="8.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Ahead 6 days</text>
+      <text x="527.0" y="736" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ROI 2.6×</text>
+      <rect x="618.0" y="652" width="132" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="684.0" y="672" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Port Scheduling</text>
+      <rect x="630.0" y="684" width="52" height="8" rx="2" fill="#2d3142"/>
+      <text x="656.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 1 ✓</text>
+      <rect x="686.0" y="684" width="52" height="8" rx="2" fill="rgba(45,49,66,0.45)"/>
+      <text x="712.0" y="704" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">phase 2 · now</text>
+      <text x="684.0" y="722" font-size="8.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">On track</text>
+      <text x="684.0" y="736" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ROI 5.2×</text>
+      <rect x="948" y="652" width="212" height="92" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="960" y="672" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">SIGNALS TO CUSTOMERS</text>
+      <text x="960" y="692" font-size="9.5" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Bed Flow phase 1 is 6 days ahead.</text>
+      <text x="960" y="706" font-size="9.5" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Update to Mirabel drafted,</text>
+      <text x="960" y="720" font-size="9.5" font-weight="400" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="start">waiting for Gabriela&#x27;s approval.</text>
+      <text x="960" y="736" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">the truth early, good or bad</text>
+      <line x1="40" y1="772" x2="1160" y2="772" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="948" y="790" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LAYER 4 · TEAMS</text>
+      <text x="948" y="803" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">and their departments</text>
+      <line x1="192.0" y1="816" x2="192.0" y2="744" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="370.0" y1="816" x2="370.0" y2="744" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="527.0" y1="816" x2="527.0" y2="744" stroke="#4f5d75" stroke-width="1"/>
+      <line x1="684.0" y1="816" x2="684.0" y2="744" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="126.0" y="816" width="132" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="192.0" y="834" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Grid Ops</text>
+      <text x="192.0" y="847" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">DELIVERY DEPT</text>
+      <text x="192.0" y="866" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agents $9.2k · 610h saved</text>
+      <text x="192.0" y="882" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4 people · 6 agents</text>
+      <rect x="304.0" y="816" width="132" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="370.0" y="834" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Asset Health</text>
+      <text x="370.0" y="847" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">DELIVERY DEPT</text>
+      <text x="370.0" y="866" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agents $3.1k · 140h saved</text>
+      <text x="370.0" y="882" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 people · 3 agents</text>
+      <rect x="461.0" y="816" width="132" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="527.0" y="834" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bed Flow</text>
+      <text x="527.0" y="847" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">DELIVERY DEPT</text>
+      <text x="527.0" y="866" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agents $7.4k · 520h saved</text>
+      <text x="527.0" y="882" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3 people · 5 agents</text>
+      <rect x="618.0" y="816" width="132" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="684.0" y="834" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Port Planning</text>
+      <text x="684.0" y="847" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">DELIVERY DEPT</text>
+      <text x="684.0" y="866" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agents $5.8k · 470h saved</text>
+      <text x="684.0" y="882" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 people · 3 agents</text>
+      <rect x="770.0" y="816" width="132" height="76" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"></rect>
+      <text x="836.0" y="834" font-size="10.5" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Platform</text>
+      <text x="836.0" y="847" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">PLATFORM DEPT</text>
+      <text x="836.0" y="866" font-size="7.5" font-weight="400" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">agents $12.5k · 400h saved</text>
+      <text x="836.0" y="882" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">internal · serves all teams</text>
+      <rect x="948" y="816" width="212" height="76" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"></rect>
+      <text x="960" y="836" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">DEPARTMENTS</text>
+      <text x="960" y="856" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Delivery</text>
+      <text x="1148" y="856" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">4 teams · 11</text>
+      <text x="960" y="874" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Platform</text>
+      <text x="1148" y="874" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">1 team · 2</text>
+      <line x1="40" y1="924" x2="1160" y2="924" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="948" y="942" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LAYER 5 · LANES</text>
+      <text x="948" y="955" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">people + agents · time flows up</text>
+      <line x1="40" y1="968" x2="920" y2="968" stroke="rgba(45,49,66,0.12)" stroke-width="0.8" stroke-dasharray="2,3"/>
+      <text x="44" y="984" font-size="7.5" font-weight="500" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">NEXT</text>
+      <rect x="40" y="1088" width="880" height="120" fill="rgba(45,49,66,0.025)"/>
+      <line x1="40" y1="1088" x2="920" y2="1088" stroke="rgba(45,49,66,0.12)" stroke-width="0.8" stroke-dasharray="2,3"/>
+      <text x="44" y="1104" font-size="7.5" font-weight="500" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">NOW</text>
+      <line x1="40" y1="1208" x2="920" y2="1208" stroke="rgba(45,49,66,0.12)" stroke-width="0.8" stroke-dasharray="2,3"/>
+      <text x="44" y="1224" font-size="7.5" font-weight="500" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">DONE</text>
+      <line x1="40" y1="1328" x2="920" y2="1328" stroke="rgba(45,49,66,0.12)" stroke-width="0.8" stroke-dasharray="2,3"/>
+      <g opacity="1">
+      <path d="M 106.0,1348 V 936.0 Q 106.0,930.0 112.0,930.0 H 186.0 Q 192.0,930.0 192.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 106.0,1280 C 106.0,1270 118.0,1274 118.0,1262 V 1132 C 118.0,1120 106.0,1124 106.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>spec-drafter</title>
+      <polygon points="118.0,1234 122.0,1238 118.0,1242 114.0,1238" fill="#4f5d75"/>
+      <polygon points="118.0,1154 122.0,1158 118.0,1162 114.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 106.0,1290 C 106.0,1280 130.0,1284 130.0,1272 V 1122 C 130.0,1110 106.0,1114 106.0,1104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>outage-triage</title>
+      <polygon points="130.0,1228 134.0,1232 130.0,1236 126.0,1232" fill="#4f5d75"/>
+      <polygon points="130.0,1148 134.0,1152 130.0,1156 126.0,1152" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="106.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="106.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="106.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="106.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="106.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 160.0,1348 V 936.0 Q 160.0,930.0 166.0,930.0 H 186.0 Q 192.0,930.0 192.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 160.0,1280 C 160.0,1270 172.0,1274 172.0,1262 V 1132 C 172.0,1120 160.0,1124 160.0,1114" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>pipeline-builder (reused from the Agent Commons)</title>
+      <polygon points="172.0,1234 176.0,1238 172.0,1242 168.0,1238" fill="#2e5aa8"/>
+      <polygon points="172.0,1154 176.0,1158 172.0,1162 168.0,1158" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <path d="M 160.0,1290 C 160.0,1280 184.0,1284 184.0,1272 V 1122 C 184.0,1110 160.0,1114 160.0,1104" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>test-runner (reused from the Agent Commons)</title>
+      <polygon points="184.0,1228 188.0,1232 184.0,1236 180.0,1232" fill="#2e5aa8"/>
+      <polygon points="184.0,1148 188.0,1152 184.0,1156 180.0,1152" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <path d="M 160.0,1300 C 160.0,1290 196.0,1294 196.0,1282 V 1112 C 196.0,1100 160.0,1104 160.0,1094" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>doc-writer</title>
+      <polygon points="196.0,1222 200.0,1226 196.0,1230 192.0,1226" fill="#4f5d75"/>
+      <polygon points="196.0,1142 200.0,1146 196.0,1150 192.0,1146" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="160.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="160.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="160.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="160.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="160.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 226.0,1348 V 936.0 Q 226.0,930.0 220.0,930.0 H 198.0 Q 192.0,930.0 192.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 226.0,1280 C 226.0,1270 238.0,1274 238.0,1262 V 1132 C 238.0,1120 226.0,1124 226.0,1114" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>outage-triage (reused from the Agent Commons)</title>
+      <polygon points="238.0,1234 242.0,1238 238.0,1242 234.0,1238" fill="#2e5aa8"/>
+      <polygon points="238.0,1154 242.0,1158 238.0,1162 234.0,1158" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <circle cx="226.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="226.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="226.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="226.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="226.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="0.35">
+      <path d="M 268.0,1348 V 936.0 Q 268.0,930.0 262.0,930.0 H 198.0 Q 192.0,930.0 192.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <circle cx="268.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="268.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="268.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="268.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="268.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 332.0,1348 V 936.0 Q 332.0,930.0 338.0,930.0 H 364.0 Q 370.0,930.0 370.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 332.0,1280 C 332.0,1270 344.0,1274 344.0,1262 V 1132 C 344.0,1120 332.0,1124 332.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>sensor-mapper</title>
+      <polygon points="344.0,1234 348.0,1238 344.0,1242 340.0,1238" fill="#4f5d75"/>
+      <polygon points="344.0,1154 348.0,1158 344.0,1162 340.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="332.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="332.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="332.0" cy="1142" r="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="2"/><circle cx="332.0" cy="1142" r="2.2" fill="#bf4520"/>
+      <circle cx="332.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 374.0,1348 V 936.0 Q 374.0,930.0 368.0,930.0 H 376.0 Q 370.0,930.0 370.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 374.0,1280 C 374.0,1270 386.0,1274 386.0,1262 V 1132 C 386.0,1120 374.0,1124 374.0,1114" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>pipeline-builder (reused from the Agent Commons)</title>
+      <polygon points="386.0,1234 390.0,1238 386.0,1242 382.0,1238" fill="#2e5aa8"/>
+      <polygon points="386.0,1154 390.0,1158 386.0,1162 382.0,1158" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <path d="M 374.0,1290 C 374.0,1280 398.0,1284 398.0,1272 V 1122 C 398.0,1110 374.0,1114 374.0,1104" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>test-runner (reused from the Agent Commons)</title>
+      <polygon points="398.0,1228 402.0,1232 398.0,1236 394.0,1232" fill="#2e5aa8"/>
+      <polygon points="398.0,1148 402.0,1152 398.0,1156 394.0,1152" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <circle cx="374.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="374.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="374.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="374.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="374.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 462.0,1348 V 936.0 Q 462.0,930.0 468.0,930.0 H 521.0 Q 527.0,930.0 527.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 462.0,1280 C 462.0,1270 474.0,1274 474.0,1262 V 1132 C 474.0,1120 462.0,1124 462.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>capacity-forecast</title>
+      <polygon points="474.0,1234 478.0,1238 474.0,1242 470.0,1238" fill="#4f5d75"/>
+      <polygon points="474.0,1154 478.0,1158 474.0,1162 470.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 462.0,1290 C 462.0,1280 486.0,1284 486.0,1272 V 1122 C 486.0,1110 462.0,1114 462.0,1104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>update-drafter</title>
+      <polygon points="486.0,1228 490.0,1232 486.0,1236 482.0,1232" fill="#4f5d75"/>
+      <polygon points="486.0,1148 490.0,1152 486.0,1156 482.0,1152" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="462.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="462.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="462.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="462.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="462.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="0.35">
+      <path d="M 516.0,1348 V 936.0 Q 516.0,930.0 522.0,930.0 H 521.0 Q 527.0,930.0 527.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 516.0,1280 C 516.0,1270 528.0,1274 528.0,1262 V 1132 C 528.0,1120 516.0,1124 516.0,1114" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>test-runner (reused from the Agent Commons)</title>
+      <polygon points="528.0,1234 532.0,1238 528.0,1242 524.0,1238" fill="#2e5aa8"/>
+      <polygon points="528.0,1154 532.0,1158 528.0,1162 524.0,1158" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <circle cx="516.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="516.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="516.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="516.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="516.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 558.0,1348 V 936.0 Q 558.0,930.0 552.0,930.0 H 533.0 Q 527.0,930.0 527.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 558.0,1280 C 558.0,1270 570.0,1274 570.0,1262 V 1132 C 570.0,1120 558.0,1124 558.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>ui-builder</title>
+      <polygon points="570.0,1234 574.0,1238 570.0,1242 566.0,1238" fill="#4f5d75"/>
+      <polygon points="570.0,1154 574.0,1158 570.0,1162 566.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 558.0,1290 C 558.0,1280 582.0,1284 582.0,1272 V 1122 C 582.0,1110 558.0,1114 558.0,1104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>reviewer</title>
+      <polygon points="582.0,1228 586.0,1232 582.0,1236 578.0,1232" fill="#4f5d75"/>
+      <polygon points="582.0,1148 586.0,1152 582.0,1156 578.0,1152" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="558.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="558.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="558.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="558.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="558.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 646.0,1348 V 936.0 Q 646.0,930.0 652.0,930.0 H 678.0 Q 684.0,930.0 684.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 646.0,1280 C 646.0,1270 658.0,1274 658.0,1262 V 1132 C 658.0,1120 646.0,1124 646.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>schedule-optimizer</title>
+      <polygon points="658.0,1234 662.0,1238 658.0,1242 654.0,1238" fill="#4f5d75"/>
+      <polygon points="658.0,1154 662.0,1158 658.0,1162 654.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 646.0,1290 C 646.0,1280 670.0,1284 670.0,1272 V 1122 C 670.0,1110 646.0,1114 646.0,1104" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>update-drafter (reused from the Agent Commons)</title>
+      <polygon points="670.0,1228 674.0,1232 670.0,1236 666.0,1232" fill="#2e5aa8"/>
+      <polygon points="670.0,1148 674.0,1152 670.0,1156 666.0,1152" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <circle cx="646.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="646.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="646.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="646.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="646.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 700.0,1348 V 936.0 Q 700.0,930.0 694.0,930.0 H 690.0 Q 684.0,930.0 684.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 700.0,1280 C 700.0,1270 712.0,1274 712.0,1262 V 1132 C 712.0,1120 700.0,1124 700.0,1114" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <g><title>pipeline-builder (reused from the Agent Commons)</title>
+      <polygon points="712.0,1234 716.0,1238 712.0,1242 708.0,1238" fill="#2e5aa8"/>
+      <polygon points="712.0,1154 716.0,1158 712.0,1162 708.0,1158" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.4"/>
+      </g>
+      <circle cx="700.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="700.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="700.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="700.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="700.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 786.0,1348 V 936.0 Q 786.0,930.0 792.0,930.0 H 830.0 Q 836.0,930.0 836.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 786.0,1280 C 786.0,1270 798.0,1274 798.0,1262 V 1132 C 798.0,1120 786.0,1124 786.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>agent-registry</title>
+      <polygon points="798.0,1234 802.0,1238 798.0,1242 794.0,1238" fill="#4f5d75"/>
+      <polygon points="798.0,1154 802.0,1158 798.0,1162 794.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 786.0,1290 C 786.0,1280 810.0,1284 810.0,1272 V 1122 C 810.0,1110 786.0,1114 786.0,1104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>eval-harness</title>
+      <polygon points="810.0,1228 814.0,1232 810.0,1236 806.0,1232" fill="#4f5d75"/>
+      <polygon points="810.0,1148 814.0,1152 810.0,1156 806.0,1152" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 786.0,1300 C 786.0,1290 822.0,1294 822.0,1282 V 1112 C 822.0,1100 786.0,1104 786.0,1094" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>security-review</title>
+      <polygon points="822.0,1222 826.0,1226 822.0,1230 818.0,1226" fill="#4f5d75"/>
+      <polygon points="822.0,1142 826.0,1146 822.0,1150 818.0,1146" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="786.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="786.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="786.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="786.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="786.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <g opacity="1">
+      <path d="M 852.0,1348 V 936.0 Q 852.0,930.0 846.0,930.0 H 842.0 Q 836.0,930.0 836.0,924.0 V 892" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+      <path d="M 852.0,1280 C 852.0,1270 864.0,1274 864.0,1262 V 1132 C 864.0,1120 852.0,1124 852.0,1114" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>pipeline-builder</title>
+      <polygon points="864.0,1234 868.0,1238 864.0,1242 860.0,1238" fill="#4f5d75"/>
+      <polygon points="864.0,1154 868.0,1158 864.0,1162 860.0,1158" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <path d="M 852.0,1290 C 852.0,1280 876.0,1284 876.0,1272 V 1122 C 876.0,1110 852.0,1114 852.0,1104" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <g><title>test-runner</title>
+      <polygon points="876.0,1228 880.0,1232 876.0,1236 872.0,1232" fill="#4f5d75"/>
+      <polygon points="876.0,1148 880.0,1152 876.0,1156 872.0,1152" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.4"/>
+      </g>
+      <circle cx="852.0" cy="1300" r="4" fill="#2d3142"/>
+      <circle cx="852.0" cy="1254" r="4" fill="#2d3142"/>
+      <circle cx="852.0" cy="1142" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="852.0" cy="1142" r="2.2" fill="#2d3142"/>
+      <circle cx="852.0" cy="1028" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      </g>
+      <path d="M 340.0,1142 H 778.0" fill="none" stroke="#bf4520" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-accent)"/>
+      <rect x="495.0" y="1122" width="128" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="559.0" y="1131" font-size="7.5" font-weight="400" fill="#bf4520" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">BLOCKED ON · DATA ACCESS</text>
+      <path d="M 154.0,1028 H 113.0" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+      <rect x="112.0" y="1006" width="42" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="133.0" y="1015" font-size="7.5" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">WAITS</text>
+      <rect x="948" y="968" width="212" height="360" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"></rect>
+      <text x="960" y="988" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">AGENT COMMONS</text>
+      <text x="960" y="1002" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">shared agents, ranked by ROI</text>
+      <line x1="960" y1="1014" x2="1148" y2="1014" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="960" y="1030" font-size="10" font-weight="600" fill="#2e5aa8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">pipeline-builder</text>
+      <text x="1148" y="1030" font-size="14" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="end">14×</text>
+      <text x="960" y="1046" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">4 users · 3 teams</text>
+      <text x="960" y="1060" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">credit → Marta</text>
+      <line x1="960" y1="1078" x2="1148" y2="1078" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="960" y="1094" font-size="10" font-weight="600" fill="#2e5aa8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">test-runner</text>
+      <text x="1148" y="1094" font-size="14" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="end">11×</text>
+      <text x="960" y="1110" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">4 users · 3 teams</text>
+      <text x="960" y="1124" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">credit → Marta</text>
+      <line x1="960" y1="1142" x2="1148" y2="1142" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="960" y="1158" font-size="10" font-weight="600" fill="#2e5aa8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">update-drafter</text>
+      <text x="1148" y="1158" font-size="14" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="end">8×</text>
+      <text x="960" y="1174" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">2 users · 2 teams</text>
+      <text x="960" y="1188" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">credit → Gabriela</text>
+      <line x1="960" y1="1206" x2="1148" y2="1206" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="960" y="1222" font-size="10" font-weight="600" fill="#2e5aa8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">outage-triage</text>
+      <text x="1148" y="1222" font-size="14" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="end">6×</text>
+      <text x="960" y="1238" font-size="8" font-weight="400" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">2 users · 1 team</text>
+      <text x="960" y="1252" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">credit → Ana</text>
+      <text x="960" y="1316" font-size="7.5" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">reuse sends credit to the creator</text>
+      <g opacity="1"><circle cx="106.0" cy="1358" r="5" fill="#2d3142"/><path d="M 97.0,1374 Q 97.0,1365 106.0,1365 Q 115.0,1365 115.0,1374 Z" fill="#2d3142"/></g>
+      <text x="106.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ana</text>
+      <text x="106.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <g opacity="1"><circle cx="160.0" cy="1358" r="5" fill="#2d3142"/><path d="M 151.0,1374 Q 151.0,1365 160.0,1365 Q 169.0,1365 169.0,1374 Z" fill="#2d3142"/></g>
+      <text x="160.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Bruno</text>
+      <text x="160.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3 ag</text>
+      <g opacity="1"><circle cx="226.0" cy="1358" r="5" fill="#2d3142"/><path d="M 217.0,1374 Q 217.0,1365 226.0,1365 Q 235.0,1365 235.0,1374 Z" fill="#2d3142"/></g>
+      <text x="226.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Carla</text>
+      <text x="226.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 ag</text>
+      <g opacity="0.45"><circle cx="268.0" cy="1358" r="5" fill="#5a6580"/><path d="M 259.0,1374 Q 259.0,1365 268.0,1365 Q 277.0,1365 277.0,1374 Z" fill="#5a6580"/></g>
+      <text x="268.0" y="1390" font-size="9" font-weight="600" fill="#5a6580" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Diego</text>
+      <text x="268.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">team only</text>
+      <path d="M 100,1412 V 1418 H 284 V 1412" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="192.0" y="1432" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">GRID OPS</text>
+      <g opacity="1"><circle cx="332.0" cy="1358" r="5" fill="#2d3142"/><path d="M 323.0,1374 Q 323.0,1365 332.0,1365 Q 341.0,1365 341.0,1374 Z" fill="#2d3142"/></g>
+      <text x="332.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Elena</text>
+      <text x="332.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 ag</text>
+      <g opacity="1"><circle cx="374.0" cy="1358" r="5" fill="#2d3142"/><path d="M 365.0,1374 Q 365.0,1365 374.0,1365 Q 383.0,1365 383.0,1374 Z" fill="#2d3142"/></g>
+      <text x="374.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Felipe</text>
+      <text x="374.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <path d="M 304,1412 V 1418 H 436 V 1412" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="370.0" y="1432" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ASSET HEALTH</text>
+      <g opacity="1"><circle cx="462.0" cy="1358" r="5" fill="#2d3142"/><path d="M 453.0,1374 Q 453.0,1365 462.0,1365 Q 471.0,1365 471.0,1374 Z" fill="#2d3142"/></g>
+      <text x="462.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Gabriela</text>
+      <text x="462.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <g opacity="0.45"><circle cx="516.0" cy="1358" r="5" fill="#5a6580"/><path d="M 507.0,1374 Q 507.0,1365 516.0,1365 Q 525.0,1365 525.0,1374 Z" fill="#5a6580"/></g>
+      <text x="516.0" y="1390" font-size="9" font-weight="600" fill="#5a6580" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hugo</text>
+      <text x="516.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">team only</text>
+      <g opacity="1"><circle cx="558.0" cy="1358" r="5" fill="#2d3142"/><path d="M 549.0,1374 Q 549.0,1365 558.0,1365 Q 567.0,1365 567.0,1374 Z" fill="#2d3142"/></g>
+      <text x="558.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Irene</text>
+      <text x="558.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <path d="M 456,1412 V 1418 H 598 V 1412" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="527.0" y="1432" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BED FLOW</text>
+      <g opacity="1"><circle cx="646.0" cy="1358" r="5" fill="#2d3142"/><path d="M 637.0,1374 Q 637.0,1365 646.0,1365 Q 655.0,1365 655.0,1374 Z" fill="#2d3142"/></g>
+      <text x="646.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Javier</text>
+      <text x="646.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <g opacity="1"><circle cx="700.0" cy="1358" r="5" fill="#2d3142"/><path d="M 691.0,1374 Q 691.0,1365 700.0,1365 Q 709.0,1365 709.0,1374 Z" fill="#2d3142"/></g>
+      <text x="700.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Karla</text>
+      <text x="700.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">1 ag</text>
+      <path d="M 618,1412 V 1418 H 750 V 1412" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="684.0" y="1432" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">PORT PLANNING</text>
+      <g opacity="1"><circle cx="786.0" cy="1358" r="5" fill="#2d3142"/><path d="M 777.0,1374 Q 777.0,1365 786.0,1365 Q 795.0,1365 795.0,1374 Z" fill="#2d3142"/></g>
+      <text x="786.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Luis</text>
+      <text x="786.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">3 ag</text>
+      <g opacity="1"><circle cx="852.0" cy="1358" r="5" fill="#2d3142"/><path d="M 843.0,1374 Q 843.0,1365 852.0,1365 Q 861.0,1365 861.0,1374 Z" fill="#2d3142"/></g>
+      <text x="852.0" y="1390" font-size="9" font-weight="600" fill="#2d3142" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Marta</text>
+      <text x="852.0" y="1402" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2 ag</text>
+      <path d="M 770,1412 V 1418 H 902 V 1412" fill="none" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="836.0" y="1432" font-size="7" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">PLATFORM</text>
+      <rect x="948" y="1344" width="212" height="96" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"></rect>
+      <text x="960" y="1364" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">PEOPLE AND AGENTS</text>
+      <text x="960" y="1386" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">13 people</text>
+      <text x="1148" y="1386" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">22 agents</text>
+      <text x="960" y="1404" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">agents reused</text>
+      <text x="1148" y="1404" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">9 of 22</text>
+      <text x="960" y="1422" font-size="9.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">lanes shared</text>
+      <text x="1148" y="1422" font-size="9.5" font-weight="600" fill="#2d3142" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">11 of 13</text>
+      <line x1="40" y1="1468" x2="1160" y2="1468" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <text x="40" y="1488" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">THE CONSTITUTION, BUILT INTO THIS VIEW</text>
+      <text x="40" y="1512" font-size="13" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start" font-style="italic">Measure value, not activity: no keystrokes, commits or messages as performance.</text>
+      <text x="40" y="1532" font-size="13" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start" font-style="italic">Teams by default, individuals by consent: Diego and Hugo show as team-only.</text>
+      <text x="40" y="1552" font-size="13" font-weight="400" fill="#2d3142" font-family="'Instrument Serif', serif" text-anchor="start" font-style="italic">Agents suggest and draft. Valeria and the leads decide. No automated decisions about people.</text>
+      <line x1="40" y1="1588" x2="1160" y2="1588" stroke="rgba(45,49,66,0.12)" stroke-width="0.8"/>
+      <text x="40" y="1604" font-size="8" font-weight="500" fill="#4f5d75" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start" letter-spacing="0.18em">LEGEND</text>
+      <line x1="40" y1="1624" x2="64" y2="1624" stroke="#2d3142" stroke-width="1.4"/>
+      <text x="70" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Person lane</text>
+      <path d="M 160,1624 H 184" fill="none" stroke="#4f5d75" stroke-width="1"/>
+      <text x="190" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Agent branch</text>
+      <path d="M 280,1624 H 304" fill="none" stroke="#2e5aa8" stroke-width="1"/>
+      <text x="310" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Agent reused from the Commons</text>
+      <circle cx="480" cy="1624" r="4" fill="#2d3142"/>
+      <text x="490" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Done</text>
+      <circle cx="540" cy="1624" r="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="2"/><circle cx="540" cy="1624" r="2.2" fill="#2d3142"/>
+      <text x="552" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Now</text>
+      <circle cx="600" cy="1624" r="5" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2" stroke-dasharray="2,2"/>
+      <text x="612" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Next</text>
+      <circle cx="660" cy="1624" r="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="2"/>
+      <text x="672" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Blocked / at risk</text>
+      <polygon points="770,1620 774,1624 770,1628 766,1624" fill="#4f5d75"/>
+      <text x="780" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Agent run</text>
+      <g opacity="0.45"><circle cx="860" cy="1618" r="5" fill="#5a6580"/><path d="M 851,1634 Q 851,1625 860,1625 Q 869,1625 869,1634 Z" fill="#5a6580"/></g>
+      <text x="874" y="1627" font-size="8.5" font-weight="400" fill="#4f5d75" font-family="'Geist', system-ui, sans-serif" text-anchor="start">Lane not shared (team-only)</text>
+      <text x="40" y="1660" font-size="8" font-weight="400" fill="#5a6580" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">All names, clients and numbers are fictional and illustrative. Hover an agent diamond to see its name.</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

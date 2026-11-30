@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phase B: execution loop · Swimlane</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1000px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Phase B · per ticket, in parallel · Company Graph</p>
+    <h1>Execution loop: agents run it, Andrei handles exceptions and merges</h1>
+
+    <div class="scroll">
+    <svg viewBox="0 0 960 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="phase-b-execution-loop-title phase-b-execution-loop-desc">
+      <title id="phase-b-execution-loop-title">Phase B: the per-ticket execution loop</title>
+      <desc id="phase-b-execution-loop-desc">The coordinator briefs an implementer, whose work is tested and reviewed; the coordinator checks the results and either sends it back for fixes, escalates to Andrei, or passes it to Andrei for merge and acceptance, then briefs the next ticket.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Lane dividers -->
+      <line x1="40" y1="80" x2="920" y2="80" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <line x1="40" y1="176" x2="920" y2="176" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+      <line x1="40" y1="272" x2="920" y2="272" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+      <line x1="40" y1="368" x2="920" y2="368" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+      <line x1="40" y1="464" x2="920" y2="464" stroke="rgba(45,49,66,0.10)" stroke-width="1"/>
+      <line x1="40" y1="560" x2="920" y2="560" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <line x1="160" y1="80" x2="160" y2="560" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+
+      <!-- Lane labels -->
+      <text x="52" y="124" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">ANDREI</text>
+      <text x="52" y="138" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">owner</text>
+      <text x="52" y="220" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">COORDINATOR</text>
+      <text x="52" y="234" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">board · gates</text>
+      <text x="52" y="316" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">IMPLEMENTER</text>
+      <text x="52" y="330" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">own worktree</text>
+      <text x="52" y="412" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">TESTER</text>
+      <text x="52" y="426" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">criteria · golden</text>
+      <text x="52" y="508" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.18em">REVIEWER</text>
+      <text x="52" y="522" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">+ security</text>
+
+      <!-- Arrows (drawn before boxes) -->
+      <!-- Brief -> implementer -->
+      <path d="M 252,248 V 312 Q 252,320 260,320 H 280" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Implementer -> tester -->
+      <path d="M 424,320 H 440 Q 448,320 448,328 V 392" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Tester -> reviewer -->
+      <path d="M 520,416 H 536 Q 544,416 544,424 V 488" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Reviewer -> check results -->
+      <path d="M 616,512 H 676 Q 684,512 684,504 V 248" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Fix loop: check -> implementer -->
+      <path d="M 636,248 V 256 Q 636,264 628,264 H 360 Q 352,264 352,272 V 296" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <!-- Next ticket: check -> brief -->
+      <line x1="588" y1="224" x2="324" y2="224" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <!-- Escalate: check -> decide -->
+      <line x1="660" y1="200" x2="660" y2="152" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Pass: check -> merge -->
+      <path d="M 732,224 H 788 Q 796,224 796,216 V 152" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+      <!-- Arrow labels -->
+      <rect x="200" y="276" width="44" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="222" y="285" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">BRIEF</text>
+      <rect x="692" y="380" width="56" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="720" y="389" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REPORTS</text>
+      <rect x="456" y="272" width="80" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="496" y="281" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">FIX · MAX 3</text>
+      <rect x="412" y="204" width="84" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="454" y="213" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">NEXT TICKET</text>
+      <rect x="668" y="164" width="64" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="700" y="173" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">ESCALATE</text>
+      <rect x="804" y="180" width="36" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="822" y="189" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PASS</text>
+
+      <!-- Andrei lane -->
+      <text x="180" y="132" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Andrei steps in only for exceptions and merges.</text>
+      <rect x="608" y="104" width="104" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+      <text x="660" y="126" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Decide</text>
+      <text x="660" y="140" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">3 fails · budget</text>
+
+      <rect x="724" y="104" width="144" height="48" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+      <text x="796" y="126" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Merge + G5</text>
+      <text x="796" y="140" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">acceptance test</text>
+
+      <!-- Coordinator lane -->
+      <rect x="180" y="200" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="252" y="222" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Brief next ticket</text>
+      <text x="252" y="236" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">TASKS.md → brief</text>
+
+      <rect x="588" y="200" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="660" y="222" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Check results</text>
+      <text x="660" y="236" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">update board + spec</text>
+
+      <!-- Implementer lane -->
+      <rect x="280" y="296" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="352" y="318" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Build the ticket</text>
+      <text x="352" y="332" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">plan → code → verify</text>
+
+      <!-- Tester lane -->
+      <rect x="376" y="392" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="448" y="414" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Test</text>
+      <text x="448" y="428" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">criteria · golden set</text>
+
+      <!-- Reviewer lane -->
+      <rect x="472" y="488" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="544" y="510" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Review</text>
+      <text x="544" y="524" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">fresh context</text>
+
+      <!-- Callout -->
+      <text x="180" y="596" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Every agent starts with a fresh context: brief in, artifacts out. The coordinator checks results, not claims.</text>
+
+      <!-- Legend -->
+      <line x1="40" y1="620" x2="920" y2="620" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <text x="40" y="636" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+      <rect x="40" y="652" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="60" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Agent step</text>
+      <rect x="140" y="652" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+      <text x="160" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Andrei decides</text>
+      <rect x="260" y="652" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+      <text x="280" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Outcome: merged, accepted</text>
+      <line x1="420" y1="658" x2="448" y2="658" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="456" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Handoff</text>
+      <line x1="520" y1="658" x2="548" y2="658" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+      <text x="556" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Loop back</text>
+      <line x1="628" y1="658" x2="656" y2="658" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="664" y="660" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">All checks pass</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

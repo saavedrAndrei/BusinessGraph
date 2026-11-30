@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Graph vision · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;
+      --color-ink:     #2d3142;
+      --color-muted:   #4f5d75;
+      --color-accent:  #bf4520;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .scroll { overflow-x: auto; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Vision · docs/VISION.md · Company Graph</p>
+    <h1>A company that knows itself</h1>
+
+    <div class="scroll">
+    <svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="vision-company-graph-title vision-company-graph-desc">
+      <title id="vision-company-graph-title">Company Graph: the utopia from VISION.md</title>
+      <desc id="vision-company-graph-desc">People and their agents enter through the Guide, which keeps one living Company Graph of customers, projects, teams, people, agents and value current; lanes, the Agent Commons, the Value Ledger and signals are projections of that graph, shown to each role at its own height, all inside a constitution of trust rules.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <!-- Zone: the constitution wraps everything -->
+      <rect x="40" y="56" width="1128" height="420" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <rect x="480" y="60" width="248" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="604" y="69" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.14em">THE CONSTITUTION · TRUST LAYER</text>
+
+      <!-- Arrows (drawn before boxes) -->
+      <!-- People / Agents -> Guide -->
+      <path d="M 208,176 H 324 Q 332,176 332,184 V 244" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 208,360 H 324 Q 332,360 332,352 V 292" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Guide -> Graph -->
+      <line x1="404" y1="268" x2="488" y2="268" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <!-- Graph -> capabilities (fanned ports on the right edge) -->
+      <path d="M 688,236 H 712 Q 720,236 720,228 V 120 Q 720,112 728,112 H 768" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 688,256 H 732 Q 740,256 740,248 V 216 Q 740,208 748,208 H 768" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 688,280 H 732 Q 740,280 740,288 V 320 Q 740,328 748,328 H 768" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 688,300 H 712 Q 720,300 720,308 V 416 Q 720,424 728,424 H 768" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <!-- Capabilities -> views by height (fanned ports on the left edge) -->
+      <path d="M 928,112 H 968 Q 976,112 976,120 V 232 Q 976,240 984,240 H 1000" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 928,208 H 952 Q 960,208 960,216 V 248 Q 960,256 968,256 H 1000" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 928,328 H 952 Q 960,328 960,320 V 288 Q 960,280 968,280 H 1000" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <path d="M 928,424 H 968 Q 976,424 976,416 V 304 Q 976,296 984,296 H 1000" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+      <!-- Arrow labels -->
+      <rect x="340" y="204" width="68" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="374" y="213" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JOIN · ASK</text>
+      <rect x="340" y="316" width="60" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="370" y="325" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">REGISTER</text>
+      <rect x="420" y="248" width="52" height="12" rx="2" fill="#f5f5f5"/>
+      <text x="446" y="257" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">UPDATES</text>
+
+      <!-- Actors -->
+      <rect x="64" y="152" width="144" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+      <text x="136" y="174" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">People</text>
+      <text x="136" y="188" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">any role, any time zone</text>
+
+      <rect x="64" y="336" width="144" height="48" rx="6" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+      <text x="136" y="358" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Agents</text>
+      <text x="136" y="372" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">each person runs many</text>
+
+      <!-- The Guide -->
+      <rect x="260" y="244" width="144" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="332" y="266" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">The Guide</text>
+      <text x="332" y="280" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">one agent to enter</text>
+
+      <!-- The Company Graph (focal) -->
+      <rect x="488" y="216" width="200" height="104" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/>
+      <text x="588" y="256" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Company Graph</text>
+      <text x="588" y="276" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">customers · projects · phases</text>
+      <text x="588" y="290" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">teams · people · agents</text>
+      <text x="588" y="304" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">work → value</text>
+
+      <!-- Projections of the graph -->
+      <rect x="768" y="88" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="848" y="110" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Lanes</text>
+      <text x="848" y="124" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">done · now · next · blocked</text>
+
+      <rect x="768" y="184" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="848" y="206" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Agent Commons</text>
+      <text x="848" y="220" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">agents as company capital</text>
+
+      <rect x="768" y="304" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="848" y="326" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Value Ledger</text>
+      <text x="848" y="340" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">effort → outcomes</text>
+
+      <rect x="768" y="400" width="160" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="848" y="422" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Signals + loops</text>
+      <text x="848" y="436" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">customer truth · reallocate</text>
+
+      <!-- Views by height -->
+      <rect x="1000" y="220" width="144" height="96" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <text x="1072" y="256" fill="#2d3142" font-size="11" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Views by height</text>
+      <text x="1072" y="274" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">individual · lead</text>
+      <text x="1072" y="288" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">management · CEO</text>
+
+      <!-- Callout -->
+      <text x="40" y="508" fill="#2d3142" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Measure value, not activity. Teams by default, individuals by consent. Agents suggest; humans hold authority.</text>
+
+      <!-- Legend -->
+      <line x1="40" y1="532" x2="1168" y2="532" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+      <text x="40" y="548" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+      <rect x="40" y="564" width="14" height="10" rx="2" fill="rgba(79,93,117,0.10)" stroke="#5a6580" stroke-width="1"/>
+      <text x="60" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Actors</text>
+      <rect x="128" y="564" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+      <text x="148" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">The one source of truth</text>
+      <rect x="284" y="564" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+      <text x="304" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Product capability</text>
+      <rect x="420" y="564" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <text x="440" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Permissioned views</text>
+      <line x1="556" y1="570" x2="584" y2="570" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+      <text x="592" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Feeds / projects to</text>
+      <line x1="704" y1="570" x2="732" y2="570" stroke="#bf4520" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+      <text x="740" y="572" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Kept current without status reports</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

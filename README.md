@@ -35,6 +35,7 @@ company-graph/
 │   ├── VISION.md          north star (stable)
 │   ├── WORKFLOW.md        operating manual for the agent system (stable)
 │   ├── ROADMAP.md         setup checklist + build sequence
+│   ├── diagrams/          vision + workflow diagrams (HTML, made with diagram-design)
 │   ├── BUSINESS.md        Gate 1: user, decision, value, metrics
 │   ├── ARCHITECTURE.md    Gate 2: stack, data model, components
 │   ├── SPEC.md            Gate 3: release scope, user stories, contracts, acceptance criteria
