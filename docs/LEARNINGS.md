@@ -62,3 +62,10 @@ Format:
 - How it was fixed: used Edit instead of a Bash heredoc.
 - Proposed system fix: see L-003.
 - Status: open
+
+## L-008 (2026-11-30) · T-002 · implementer
+- What went wrong: round 1 code imported `defaultServerConditions` from `vitest/config`, which does not export it in Vitest 5.1.2. All three Vitest configs failed typecheck on the first real run. Round 1 also guessed the MCP SDK zero-tools behavior instead of reading the installed source.
+- Root cause: wrong assumption. The code was written from memory of the API without installed packages to check against.
+- How it was fixed: import `defaultServerConditions` from `vite` (8.4.0, now an explicit root devDependency) and read `McpServer`'s constructor in SDK 1.32.2, which installs `tools/list` when `capabilities.tools` is declared (branch a).
+- Proposed system fix: when a build round can't install, don't write code against unverified APIs; or let the plan round install deps so APIs can be checked in `node_modules`.
+- Status: fixed

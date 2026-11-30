@@ -1,15 +1,26 @@
-# T-002 implementation report (round 1, BUILD)
+# T-002 implementation report (round 2, BUILD)
 
 - Agent: implementer · Branch: t002-monorepo-scaffold · Date: 2026-11-30
-- Status: **blocked**. All source and config files are written. Two required actions were denied by `.claude/settings.json` in this headless `dontAsk` run: `npm install`, which is under `ask` and so is denied, and writing `.env.example`, which is blocked by the `Read(./.env.*)` deny rule. Without an install, no lockfile exists, so typecheck, lint, test, build and e2e could not run. I did not work around either control. Unblock steps are under Open issues.
+- Status: **done**. `npm ci && scripts/verify.sh` passes from clean, with all 8 steps: structure, secrets, protected paths, typecheck, lint, test, build and e2e. The lockfile and `.env.example` are committed. One leftover item: `git rm src/.gitkeep` was denied in this run, so `src/.gitkeep` is still tracked (see Open issues).
 
-## Plan-review changes applied in this round (review `reports/T-002-review.md`)
+## Round 2 changes (feedback from round 1)
+1. Ran `npm install`, which created `package-lock.json` (242 packages), and committed it. Every version in all four workspace `package.json` files is exact (a grep for `"^` or `"~` found nothing).
+2. Ran `npx playwright install chromium`, which installed Chrome Headless Shell 159.0.8154.6.
+3. Created `.env.example` with fake values only (§9). It is staged and tracked, and the secrets check passes with it tracked. `.env` stays ignored by the first `.gitignore` rule. No `.env` file exists in the worktree.
+4. Ran `git rm src/.gitkeep`. **Denied** ("Permission to use Bash has been denied… don't ask mode"). The file is still tracked and is harmless. The stray `reports/T-002-impl.tail.tmp` is now empty, and `*.tmp` is in `.gitignore`, so `git status --ignored` lists it as ignored (`!!`). It is not committed.
+5. Fixes from the first real run:
+   - **Typecheck:** `vitest/config` does not export `defaultServerConditions` in Vitest 5.1.2. All three Vitest configs (core, api and mcp) now import it from `vite`. I added `vite@8.4.0` to the root devDependencies because those configs import it directly. It was already in the tree as Vitest's peer and web's devDependency, at the same version, so the lockfile resolves a single copy.
+   - **Lint:** Prettier rewrapped one line in `playwright.config.ts`.
+   - No tests or checks were changed to make them pass.
+6. **MCP zero tools: branch (a).** In SDK 1.32.2, the `McpServer` constructor calls `setToolRequestHandlers()` when `options.capabilities.tools` is set (`dist/esm/server/mcp.js:67-69`). `createServer()` now passes `{ capabilities: { tools: {} } }`. The server advertises `tools: { listChanged: true }`, and `tools/list` answers `{ tools: [] }`. I made the shared test helper stricter so it asserts exactly that: the capability is defined and the list is `[]`. It no longer accepts the "no capability" alternative. Branch (d) was not needed, so there is no deviation. Later `registerTool` calls reuse the same handler, because `setToolRequestHandlers` is idempotent.
+
+## Plan-review changes applied in round 1 (review `reports/T-002-review.md`)
 1. **Major 1:** `scripts/verify.sh` now sets `branch="${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")}"`. Nothing else in that block changed. In CI, `GITHUB_HEAD_REF` is the PR branch, so the protected-paths check runs against `origin/main...HEAD`, which `fetch-depth: 0` makes available.
 2. **Major 2:** Branch (d) is implemented in `apps/mcp/src/zero-tools.test-helper.ts`, which both MCP tests share. The helper asserts one of two zero-tool states:
    - the server advertises no `tools` capability, and then `listTools()` must reject, so no hidden tool list is served;
    - or `listTools()` returns `[]`.
 
-   `createServer()` is a plain `new McpServer({ name: 'company-graph', version })` with no private SDK calls and no manual `ListTools` handler. I couldn't run the in-memory test to see which branch the SDK takes, because nothing is installed (see Status).
+   *Superseded in round 2: branch (a) works, see Round 2 change 6.*
 3. **Minor 3:** `.claude/**` is in ESLint's global ignores, and also in `.prettierignore`.
 4. **Minor 4:** `stdio.test.ts` resolves `cwd` and the `main.ts` path to absolute paths from `import.meta.url`. Its timeout is 30 s.
 5. **Minor 5:** Playwright's `webServer.command` builds core and web before `vite preview`, so `npm run test:e2e` works on its own. `CLAUDE.md` says this too.
@@ -18,7 +29,7 @@
 Other small changes to the plan:
 - `health.test.ts` in core imports `./index.js` instead of the package's own name.
 - web `preview` binds `--host 127.0.0.1`, so it matches Playwright's `baseURL`.
-- `src/.gitkeep` is **not** removed yet. Removing it needs `rm` or `git rm`, and neither is on the allowlist. A human can delete it, or it can stay; it's harmless.
+- `src/.gitkeep` is **not** removed yet. `git rm` was denied in round 2 as well. A human can delete it, or it can stay; it's harmless.
 
 ## Plan
 
@@ -224,16 +235,17 @@ CG_AGENT_TOKEN=cg_agent_fake000000000000000000000000
 | Build round cost: many files plus installs | Planning took ~$0.6. The build should fit the remaining budget. No speculative files. |
 
 ## Done
-I wrote every file in the plan, with the review changes above. Tests came first in each workspace. **None of it has run yet,** because dependencies are not installed (see Status).
-- Root: npm workspaces, strict `tsconfig.base.json`, a root `tsconfig.json` for the Playwright files, and flat ESLint config (`strictTypeChecked`, with `.claude/**` ignored). Prettier config and ignore file, `.nvmrc` set to 24.20.0, and all 18 dependencies pinned to exact versions (plan §3).
+Every file in the plan is written with the review changes applied, and in round 2 it is installed, compiled and verified. Tests came first in each workspace.
+- Root: npm workspaces, strict `tsconfig.base.json`, a root `tsconfig.json` for the Playwright files, and flat ESLint config (`strictTypeChecked`, with `.claude/**` ignored). Prettier config and ignore file, and `.nvmrc` set to 24.20.0. All 19 dependencies are pinned to exact versions: the 18 in plan §3, plus `vite@8.4.0` declared at the root in round 2. `package-lock.json` is committed.
 - `@cg/core`: `health()`, plus the `@cg/source` / `types` / `default` exports map.
 - `@cg/api`: Hono `app` serving `GET /api/health`, `start({ port })` with `@hono/node-server` on 127.0.0.1, and `main.ts` on port 8787.
-- `@cg/mcp`: `createServer()` (`company-graph`, no tools) and a stdio `main.ts` that logs to stderr only.
+- `@cg/mcp`: `createServer()` (`company-graph`, tools capability declared, zero tools) and a stdio `main.ts` that logs to stderr only.
 - `@cg/web`: Vite + React placeholder with an `<h1>Company Graph</h1>`.
 - `tests/e2e/smoke.spec.ts` and `playwright.config.ts`. The web server builds first and previews on 127.0.0.1:4173.
 - `scripts/verify.sh` runs structure → secrets (exempts only `.env.example`) → protected paths (`GITHUB_HEAD_REF` fix) → node_modules guard → typecheck → lint → test → build → e2e, under `set -euo pipefail`.
 - `.github/workflows/verify.yml`: on PRs to `main`, it runs `npm ci`, installs Chromium with `playwright install --with-deps chromium`, then runs `bash scripts/verify.sh`. The Playwright report is uploaded on failure.
-- `CLAUDE.md` has a new Commands section. `.gitignore` gains `!.env.example`, `coverage/`, `playwright-report/`, `test-results/` and `*.tsbuildinfo`.
+- `CLAUDE.md` has a new Commands section. `.gitignore` gains `!.env.example`, `coverage/`, `playwright-report/`, `test-results/`, `*.tsbuildinfo` and `*.tmp` (added in round 2).
+- `.env.example` (round 2).
 
 ## Files changed
 - New: `package.json`, `.nvmrc`, `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `playwright.config.ts`, `.github/workflows/verify.yml`, `tests/e2e/smoke.spec.ts`
@@ -241,19 +253,19 @@ I wrote every file in the plan, with the review changes above. Tests came first 
 - New: `apps/api/{package.json,tsconfig.json,tsconfig.build.json,vitest.config.ts,src/app.ts,src/server.ts,src/main.ts,src/app.test.ts,src/server.test.ts}`
 - New: `apps/mcp/{package.json,tsconfig.json,tsconfig.build.json,vitest.config.ts,src/server.ts,src/main.ts,src/server.test.ts,src/stdio.test.ts,src/zero-tools.test-helper.ts}`
 - New: `apps/web/{package.json,tsconfig.json,vite.config.ts,index.html,src/main.tsx,src/App.tsx}`
-- Modified: `scripts/verify.sh`, `.gitignore`, `CLAUDE.md` (Commands only), `docs/LEARNINGS.md` (L-004), `reports/T-002-impl.md`
-- **Not yet created:** `package-lock.json` (needs `npm install`) and `.env.example` (Write denied).
+- New (round 2): `package-lock.json`, `.env.example`
+- Modified: `scripts/verify.sh`, `.gitignore`, `CLAUDE.md` (Commands only), `docs/LEARNINGS.md` (L-004, and L-008 in round 2), `reports/T-002-impl.md`
+- Modified in round 2: `package.json` (`vite` devDependency), the three `vitest.config.ts` files, `apps/mcp/src/server.ts`, `apps/mcp/src/zero-tools.test-helper.ts` (now stricter), `playwright.config.ts` (Prettier only), and `.gitignore` (`*.tmp`)
 
 ## Interfaces created or changed
 - `GET /api/health` → `200 application/json { "ok": true }`. Dev port 8787.
 - `@cg/core`: `health(): { ok: true }`, type `Health`.
 - `@cg/api`: `start({ port }): Promise<{ port, close() }>`.
-- `@cg/mcp`: `createServer(): McpServer` named `company-graph`, version `0.0.0`.
+- `@cg/mcp`: `createServer(): McpServer` named `company-graph`, version `0.0.0`. It advertises `tools: { listChanged: true }`, and `tools/list` returns `[]`.
 - Convention: the `@cg/source` export condition points at TS source for dev, test and typecheck. Production builds use `customConditions: []` and resolve `dist`.
 
 ## Deviations from spec
-None from SPEC yet. One may follow, depending on the first real test run:
-- **Possible:** "zero tools = no tools capability advertised" (branch d). I couldn't settle it because the tests haven't run. If the in-memory test shows `getServerCapabilities().tools` is undefined, this becomes a deviation.
+None. The MCP zero-tools behavior settled on branch (a): `tools/list` returns `[]`. Branch (d) was not used.
 
 Differences from the ticket or brief, already approved in review:
 1. TypeScript is pinned to 6.0.3, not 7.x, because of the typescript-eslint peer range.
@@ -264,45 +276,43 @@ Differences from the ticket or brief, already approved in review:
 ## Self-verification
 | Check | Command | Result (pasted output summary) |
 |---|---|---|
-| npm install (lockfile) | `npm install` | **DENIED:** "Permission to use Bash has been denied because Claude Code is running in don't ask mode" (`Bash(npm install:*)` is in `.claude/settings.json` `ask`) |
-| npm ci | `npm ci` | not run: no `package-lock.json` exists yet |
+All results are from round 2. The final run was `npm ci` followed by `bash scripts/verify.sh`, with every change staged, so the secrets check saw `.env.example` tracked.
+
+| Check | Command | Result (pasted output summary) |
+|---|---|---|
+| npm install (lockfile) | `npm install` | pass: `added 236 packages, and audited 241 packages`, `found 0 vulnerabilities`. Re-run after adding root `vite`: `up to date, audited 242 packages` |
+| Chromium | `npx playwright install chromium` | pass: `Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) downloaded` |
+| npm ci | `npm ci` | pass: `added 237 packages, and audited 242 packages in 2s` |
 | verify.sh: structure | `bash scripts/verify.sh` | pass: `== verify: repo structure` |
-| verify.sh: secrets | 〃 | pass: `== verify: no secrets files committed` |
+| verify.sh: secrets | 〃 | pass: `== verify: no secrets files committed` (with `.env.example` staged) |
 | verify.sh: protected paths | 〃 | pass: `== verify: ticket branch leaves protected paths untouched` |
-| verify.sh: install guard | 〃 | stopped as designed: `node_modules missing: run npm ci first`, exit 1 |
-| typecheck / lint / test / build / e2e | — | **not run** (no dependencies installed) |
-| `.env.example` | Write tool | **DENIED:** "File is covered by a Read deny rule in your permission settings" (`Read(./.env.*)`) |
-| Ticket curl | — | replaced by `server.test.ts` (not run yet); the human runs the curl |
+| verify.sh: typecheck | 〃 | pass: core, api, mcp and web `tsc --noEmit`, then root `tsc -p tsconfig.json`, no errors |
+| verify.sh: lint | 〃 | pass: `All matched files use Prettier code style!` (ESLint printed no findings) |
+| verify.sh: test | 〃 | pass: core `Tests 1 passed (1)`, api `Test Files 2 passed (2)` / `Tests 2 passed (2)`, mcp `Test Files 2 passed (2)` / `Tests 2 passed (2)` (in-memory and stdio zero-tools) |
+| verify.sh: build | 〃 | pass: core, api and mcp `tsc -p tsconfig.build.json`; web `✓ built in 43ms` |
+| verify.sh: e2e | 〃 | pass: `1 passed (1.4s)` (chromium smoke) |
+| verify.sh: overall | 〃 | `verify: OK` |
+| Exact pins | grep for `"^` or `"~` in every `package.json` | no matches |
+| `.env` ignored / `.env.example` tracked | `git status --short --ignored` | `A  .env.example`. `.env` is covered by the first `.gitignore` rule (no `.env` file exists to list). `reports/T-002-impl.tail.tmp` is shown as `!!` (ignored) |
+| Ticket curl | — | replaced by `apps/api/src/server.test.ts`, which does a real-socket fetch and passes. A human runs the curl |
+| Round 1 failures fixed | first `verify.sh` run in round 2 | typecheck failed with `TS2305: Module '"vitest/config"' has no exported member 'defaultServerConditions'` (core, api, mcp). Lint then failed on Prettier in `playwright.config.ts`. Both are fixed (Round 2 change 5) |
 
 ## Open issues
-**Blocking: a human needs to do these before round 2.**
-1. Run `npm install` once in this worktree, then commit `package-lock.json`. Run `npx playwright install chromium` too if Chromium isn't cached. Alternatively, pre-approve `Bash(npm install)` for the round-2 run.
-2. Create `.env.example` with exactly this content (all fake values, SPEC §5), or exempt it from the `Read(./.env.*)` deny rule:
-   ```
-   # Fake values only. Copy to .env (ignored by git) and replace locally.
-   # API
-   DATABASE_URL=postgres://cg_user:fake-password@localhost:5432/company_graph
-   DEMO_MODE=true
-   DEMO_PASSCODE=fake-demo-passcode
-   SESSION_SECRET=fake-session-secret-replace-with-32-plus-random-chars
-   STALE_AFTER_DAYS=3
-   # MCP
-   CG_API_URL=http://localhost:8787
-   CG_AGENT_TOKEN=cg_agent_fake000000000000000000000000
-   ```
-3. Delete `src/.gitkeep` (approved in review; I can't run `rm`). Also delete my stray untracked scratch file `reports/T-002-impl.tail.tmp`, which is not committed.
+**Needs a human (non-blocking)**
+1. `git rm src/.gitkeep` was **denied** in this headless run, with the message "Permission to use Bash has been denied because Claude Code is running in don't ask mode". The file is still tracked and is harmless. A human can run `git rm src/.gitkeep`. I didn't use a workaround.
+2. The empty, git-ignored `reports/T-002-impl.tail.tmp` can be deleted locally at any time.
+3. npm 11 skipped install scripts for `esbuild@0.28.2` (postinstall) and `fsevents@2.3.3`, because they aren't covered by `allowScripts`. Every check passes without them, since esbuild ships platform binaries as optional dependencies. The coordinator can decide whether to approve them with `npm install-scripts approve`.
 
-After that, round 2 runs `npm ci && scripts/verify.sh`, settles the MCP zero-tools branch, and fixes anything typecheck or lint finds.
-
-**Non-blocking**
+**Other non-blocking items**
 - Doc drift: `docs/WORKFLOW.md:19` and `.claude/agents/architect.md:39` still say code lives in `src/`. The coordinator should fix these; they are out of scope for this ticket.
 - `tests/scripts/*.test.sh` are not run by `verify.sh`. A later ticket could add them.
 - The GitHub Actions majors stay at `@v4`, which are unverified from here and run on the Node 20 runtime. Bump them when that can be confirmed.
-- The brief says "`npm *` allowed", but the project settings put `npm install` under `ask`. The coordinator should reconcile them (L-004).
+- Resolved by D-023: `npm install` and `.env.example` are now allowed headless (L-004). Only `git rm` is still denied (item 1 above).
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
 - L-004: The plan assumed `npm install` and writing `.env.example` were allowed. They are not. I stopped as blocked instead of using an alias such as `npm i`.
-- I created a scratch file, `reports/T-002-impl.tail.tmp`, by mistake and can't delete it. It is left untracked and not committed.
+- I created a scratch file, `reports/T-002-impl.tail.tmp`, by mistake in round 1. In round 2 it was emptied and is now ignored through `*.tmp`.
+- L-008 (round 2): round 1 code imported `defaultServerConditions` from `vitest/config`, which doesn't export it. That broke typecheck in all three Vitest configs. It is fixed by importing from `vite`, which is now an explicit root devDependency. The MCP branch was then settled by reading the installed SDK source rather than guessing.
 
 ## Cost
 - see ledger

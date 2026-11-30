@@ -12,7 +12,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // Builds first so `npm run test:e2e` works on its own.
-    command: 'npm run build -w packages/core && npm run build -w apps/web && npm run preview -w apps/web',
+    command:
+      'npm run build -w packages/core && npm run build -w apps/web && npm run preview -w apps/web',
     url: `http://127.0.0.1:${String(PORT)}`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
