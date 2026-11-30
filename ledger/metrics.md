@@ -5,7 +5,7 @@
 ## Release v1
 | Metric | Target | Actual |
 |---|---|---|
-| Budget (USD) | | |
+| Budget (USD) | 130 | |
 | Spent (USD) | | |
 | Wall-clock, G1 → G5 | | |
 | Tickets done | | |

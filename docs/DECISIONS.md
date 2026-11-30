@@ -105,3 +105,20 @@ Format:
 - Decision: Reading an object the caller can't see returns `404 NOT_FOUND`; `403` is only for writes the caller isn't allowed to make.
 - Why: Don't leak the existence of projects or items outside the caller's access.
 - Decided by: spec writer (approved by Andrei, G3)
+
+## D-017: Release 1 plan: demo 2026-12-14, $130 budget, 16 tickets (2026-11-30)
+- Decision: Demo deadline 2026-12-14. Per-ticket budget $5 ($10 for high-risk), all rounds included; release budget $130 including agent eval runs and contingency. 16 tickets in 10 waves per `tickets/README.md`. If late, cut hosted deploy (T-015) first, then the agent eval judge step.
+- Why: Fast feedback on a real demo; budgets make cost per ticket visible from the first run.
+- Alternatives considered: 3- or 4-week deadline; $3 or $10 default ticket budget.
+- Decided by: Andrei (G4)
+
+## D-018: Cost captured by script from headless JSON output (2026-11-30)
+- Decision: Agent runs go headless (`claude -p --output-format json`); `scripts/log-cost.sh` appends one row per run to `ledger/costs.csv` (T-001).
+- Why: Precise, automatic cost per ticket and round.
+- Alternatives considered: manual entry from session cost.
+- Decided by: Andrei (G4)
+
+## D-019: T-001 is the calibration ticket; no throwaway T-000 (2026-11-30)
+- Decision: The first ticket through the loop is T-001 (cost capture), run alone. It replaces the throwaway dry-run ticket in ROADMAP Part 1 §6.
+- Why: Small, low-risk and real; calibrates briefs, reports and gate checks without losing a day of a tight schedule.
+- Decided by: ticket writer (approved by Andrei, G4)

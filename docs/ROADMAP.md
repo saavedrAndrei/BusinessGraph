@@ -21,7 +21,7 @@ For each: purpose, when to use it, allowed tools, model, inputs it reads, output
 - [ ] `business-analyst`
 - [x] `architect` (draft, 2026-11-29; pending Andrei review)
 - [x] `spec-writer` (draft, 2026-11-30)
-- [ ] `ticket-writer`
+- [x] `ticket-writer` (draft, 2026-11-30)
 - [ ] `implementer` (plan → code → self-verify → report; runs in its own worktree)
 - [ ] `tester`
 - [ ] `reviewer` (fresh context, read-only on code)
@@ -40,20 +40,20 @@ For each: purpose, when to use it, allowed tools, model, inputs it reads, output
 - [ ] After G2: run `scripts/verify.sh` when an implementer says it's done; block "done" if it fails
 
 ### 4. Owner inputs (Andrei)
-- [ ] v1 demo deadline
+- [x] v1 demo deadline: 2026-12-14
 - [ ] Weekly hours
-- [ ] Monthly budget (tokens + hosting) and default per-ticket budget
-- [ ] How cost is captured per run (manual from session cost, or scripted from headless JSON output)
+- [x] Default per-ticket budget: $5 ($10 high-risk); release budget $130. Monthly hosting budget: open
+- [x] Cost capture: scripted from headless JSON (T-001)
 - [ ] Confirm Fourth Age IP / side-project terms
 - [ ] Product name (optional, can wait)
 
 ### 5. Repo and CI
-- [ ] First commit of the skeleton
-- [ ] Private GitHub repo + push (needs Andrei)
+- [x] First commit of the skeleton
+- [x] Private GitHub repo + push (saavedrAndrei/BusinessGraph)
 - [ ] CI later (after G2): run `scripts/verify.sh` on every pull request; later a reviewer agent on PRs
 
 ### 6. Dry run (prove the system before real work)
-- [ ] One tiny throwaway ticket (`T-000`) through the whole loop: brief → implementer → tester → reviewer → coordinator updates board and ledger
+- [ ] T-001 (cost capture, real but low-risk; D-019) through the whole loop: brief → implementer → tester → reviewer → coordinator updates board and ledger
 - [ ] Confirm permissions actually block golden-set and vision edits
 - [ ] Log what broke in `LEARNINGS.md` and fix it before A1
 
