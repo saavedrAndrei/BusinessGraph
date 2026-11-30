@@ -9,3 +9,7 @@ __pycache__/
 dist/
 build/
 .next/
+
+# Ticket worktrees (one per ticket, created by the coordinator)
+.claude/worktrees/
+runs/*/*.stderr

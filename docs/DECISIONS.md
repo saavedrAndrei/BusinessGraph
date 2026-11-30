@@ -122,3 +122,15 @@ Format:
 - Decision: The first ticket through the loop is T-001 (cost capture), run alone. It replaces the throwaway dry-run ticket in ROADMAP Part 1 §6.
 - Why: Small, low-risk and real; calibrates briefs, reports and gate checks without losing a day of a tight schedule.
 - Decided by: ticket writer (approved by Andrei, G4)
+
+## D-020: Coordinator is the main session; agents run headless (2026-11-30)
+- Decision: Start execution with `claude --agent coordinator`. The coordinator launches implementer, tester, reviewer and security-reviewer as headless runs (`scripts/run-agent.sh` → `claude -p --agent <role> --output-format json --permission-mode dontAsk --max-budget-usd <remaining>`), one git worktree and branch per ticket, up to 2 tickets in parallel. It pushes ticket branches and opens PRs; Andrei merges. Plan review for high-risk tickets is done by the reviewer agent; design concerns escalate to Andrei. Board and ledger updates go through a daily `coord-YYYY-MM-DD` PR.
+- Why: Headless runs report exact cost per run (subagent cost isn't exposed), enforce budgets with a hard cap, and isolate each agent's context and permissions.
+- Alternatives considered: subagents inside the coordinator session; subagents for T-001 then headless; 1 or 3 tickets in parallel; Andrei reviewing every high-risk plan.
+- Decided by: Andrei
+
+## D-021: Agent runs use Andrei's company Claude subscription (assumption, 2026-11-30)
+- Decision: Headless runs use the Claude account Claude Code is signed into (Andrei's company seat). Budgets are tracked as API-equivalent cost (`total_cost_usd` is an estimate at API prices).
+- Assumption (Andrei): learning use with fictional data only and no company IP shared is acceptable.
+- Open: written confirmation from Fourth Age on seat use and ownership of work built with company resources (ROADMAP Part 1 §4). Revisit before the product has commercial value or is shown publicly; switching to a personal plan or API key only changes how `claude` is signed in.
+- Decided by: Andrei

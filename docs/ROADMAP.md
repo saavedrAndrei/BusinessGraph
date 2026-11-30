@@ -17,25 +17,25 @@
 
 ### 1. Agents (`.claude/agents/*.md`)
 For each: purpose, when to use it, allowed tools, model, inputs it reads, outputs it writes, what it must never do, and the exact return format.
-- [ ] `coordinator` (most important: the loop, gate checks, briefs, board, ledger, escalation)
-- [ ] `business-analyst`
-- [x] `architect` (draft, 2026-11-29; pending Andrei review)
+- [x] `coordinator` (draft, 2026-11-30): main session via `claude --agent coordinator`, headless runs (D-020)
+- [ ] `business-analyst` (next release; G1 was done in session)
+- [x] `architect` (approved with G2)
 - [x] `spec-writer` (draft, 2026-11-30)
 - [x] `ticket-writer` (draft, 2026-11-30)
-- [ ] `implementer` (plan → code → self-verify → report; runs in its own worktree)
-- [ ] `tester`
-- [ ] `reviewer` (fresh context, read-only on code)
-- [ ] `security-reviewer`
-- [ ] Model choice per agent (strong model for architect, implementer, reviewer; cheaper for searches and simple checks)
+- [x] `implementer` (draft, 2026-11-30)
+- [x] `tester` (draft, 2026-11-30)
+- [x] `reviewer` (draft, 2026-11-30; plan + code modes)
+- [x] `security-reviewer` (draft, 2026-11-30)
+- [x] Models: Opus for coordinator, architect, spec/ticket writers, implementer, reviewer, security; Sonnet for tester
 
 ### 2. Coordinator mechanics
-- [ ] Brief template: what every brief contains (ticket, spec sections, branch, budget, return format)
-- [ ] How the coordinator session is started and how it runs the loop (a skill or slash command, e.g. `/run-loop`)
-- [ ] Gate-check procedure: how it reads reports and decides advance / send back / escalate
-- [ ] Worktree and branch convention for parallel implementers (`tNNN-<slug>`)
+- [x] Brief template: `briefs/_TEMPLATE.md`
+- [x] Start: `claude --agent coordinator`; loop in `.claude/agents/coordinator.md`; runs via `scripts/run-agent.sh`
+- [x] Gate-check procedure (in coordinator.md)
+- [x] Worktrees `.claude/worktrees/tNNN-<slug>`, max 2 tickets in parallel
 
 ### 3. Enforcement (hooks)
-- [ ] Now: hook that blocks edits to `evals/golden/` and `TASKS.md` by non-coordinator agents (backs up `settings.json`)
+- [x] `.claude/hooks/protect-paths.sh` (PreToolUse on Edit/Write/Bash, fails closed; tested with 20 simulated calls) + `verify.sh` fails ticket branches touching protected paths
 - [ ] After G2: run formatter/lint after each edit
 - [ ] After G2: run `scripts/verify.sh` when an implementer says it's done; block "done" if it fails
 
@@ -45,6 +45,7 @@ For each: purpose, when to use it, allowed tools, model, inputs it reads, output
 - [x] Default per-ticket budget: $5 ($10 high-risk); release budget $130. Monthly hosting budget: open
 - [x] Cost capture: scripted from headless JSON (T-001)
 - [ ] Confirm Fourth Age IP / side-project terms
+- [ ] After release 1: move agent runs to Andrei's personal Claude subscription (D-021)
 - [ ] Product name (optional, can wait)
 
 ### 5. Repo and CI
@@ -54,7 +55,7 @@ For each: purpose, when to use it, allowed tools, model, inputs it reads, output
 
 ### 6. Dry run (prove the system before real work)
 - [ ] T-001 (cost capture, real but low-risk; D-019) through the whole loop: brief → implementer → tester → reviewer → coordinator updates board and ledger
-- [ ] Confirm permissions actually block golden-set and vision edits
+- [ ] Confirm in a real headless run that the hook and `--allowedTools` behave as in the simulation
 - [ ] Log what broke in `LEARNINGS.md` and fix it before A1
 
 ---
