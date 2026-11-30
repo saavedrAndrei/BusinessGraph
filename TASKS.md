@@ -3,7 +3,7 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W2 (T-002) blocked on permissions** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $4.21
+Current phase: **B: execution, W2 (T-002) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $6.29
 
 ## Now
 -
@@ -25,10 +25,10 @@ Current phase: **B: execution, W2 (T-002) blocked on permissions** · Release: v
 - [T-016] Slack baseline — implementer — branch: t016-slack-baseline — depends on: — — budget: $3 · spent: $0
 
 ## Blocked
-- [T-002] Monorepo scaffold, verify.sh, CI — branch: t002-monorepo-scaffold — budget: $10 · spent: $2.71 — round 1/3 — plan APPROVED (2 major folded in); build blocked: project permissions put `npm install` under ask and deny writing `.env.example` in headless runs. Escalated to Andrei 2026-11-30
+-
 
 ## Ready to merge
--
+- [T-002] Monorepo scaffold, verify.sh, CI — PR #10 (CI green) — branch: t002-monorepo-scaffold — budget: $10 · spent: $4.79 — round 2/3 — gates: plan APPROVE · impl done · test PASS 7/7 · review NO BLOCKERS (7 minor). Andrei: optional `git rm src/.gitkeep`
 
 ## Done
 - [T-001] Cost capture (calibration) — PR #6 merged 2026-11-30 — spent $1.50 of $5 — 1 round. Scripts merged without +x; call them via `bash`

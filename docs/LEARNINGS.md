@@ -55,3 +55,17 @@ Format:
 - How it was fixed: used Edit instead of a Bash heredoc.
 - Proposed system fix: see L-003.
 - Status: open
+
+## L-009 (2026-11-30) · T-002 · coordinator
+- What went wrong: the round 2 tester was blocked ($0.10) because every Bash call was a compound command (pipes to tail/cat/grep, `;`, echo). The run-agent.sh allowlist only matches simple `npm`/`scripts`/`git status|diff|log|show` commands. The implementer hit the same denials but recovered; the tester stopped.
+- Root cause: missing context (briefs didn't state the command rules)
+- How it was fixed: re-ran the tester with a "How to run commands" section (one simple command per call; Read/Glob/Grep for inspection; `git status --ignored` instead of check-ignore).
+- Proposed system fix: put the command rules in briefs/_TEMPLATE.md and the tester/implementer agent definitions; consider allowing `Bash(git check-ignore*)` and `Bash(git rm *)` for implementer/tester.
+- Status: open
+
+## L-010 (2026-11-30) · settings · coordinator
+- What went wrong: with Andrei's authorisation I edited the project permission settings in a git worktree outside the project directory. The protect-paths hook didn't fire for Edit/Write there, because it only checks paths under `$CLAUDE_PROJECT_DIR`. Any worktree created outside the project bypasses the guard.
+- Root cause: tool or permission (hook scope)
+- How it was fixed: disclosed in PR #9; nothing else written outside the project.
+- Proposed system fix: hook: resolve the target with `git -C <dir> rev-parse --show-toplevel` and match protected paths relative to that worktree root.
+- Status: open

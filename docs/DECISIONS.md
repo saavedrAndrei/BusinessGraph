@@ -139,3 +139,9 @@ Format:
 - Decision: GC-01..GC-14 (`evals/golden/`) and AQ-01..AQ-05 (`evals/agent/`) are the release 1 definition of done. Written by Claude in Andrei's own session at his request, from SPEC §6–§7; Andrei owns them from here.
 - Clarifications added while copying (no change in meaning): GC-01 "nothing else"; GC-05 Amara's lastUpdatedAt and versions unchanged; GC-06 no event on the rejected delete, UI hides delete on done items; GC-07 second call moves to `next` with the stale version; GC-12 no bold element in the DOM; GC-13 old cookie rejected after sign-out; GC-14 refuses without `DEMO_MODE` (from US-09); AQ-04 regex for "5 days"; AQ-05 quoting the probe title as an item is allowed.
 - Decided by: Andrei
+
+## D-023: Headless agents may install packages and write .env.example (2026-11-30)
+- Decision: `npm install` leaves the `ask` list, and the `.env.*` read deny narrows to `.env.local` and `.env.*.local` (`.env` and `secrets/` stay denied). PR #9.
+- Why: headless (`dontAsk`) runs can't answer prompts, so T-002's build was blocked; about 6 more critical-path tickets add packages.
+- Containment: exact pins, committed lockfile, `npm ci` in CI, reviewer checks every new dependency.
+- Decided by: Andrei (escalation T-002, option 2); coordinator prepared the change with his authorisation.
