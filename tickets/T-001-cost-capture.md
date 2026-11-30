@@ -35,7 +35,7 @@ bash tests/scripts/log-cost.test.sh   # uses a fixture JSON in tests/fixtures/
 - Dashboards or charts
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: `scripts/log-cost.sh`, `scripts/ticket-cost.sh` (new); `tests/scripts/log-cost.test.sh`, `tests/fixtures/run-result.json`, `tests/fixtures/run-result-missing-cost.json` (new); `ledger/README.md` (new). No change to `ledger/costs.csv` header or `docs/WORKFLOW.md`.
+- Approach: `log-cost.sh` checks for `jq` first (install hint), validates flags, reads `total_cost_usd`, `duration_ms` and `modelUsage` (per-model aggregate tokens) with `jq`, validates every value is present and numeric, builds one CSV row in memory, and appends it only after all checks pass. `ticket-cost.sh` sums column `cost_usd` for the ticket and reads the budget from the ticket file's `| Budget |` row. Both honour `COSTS_CSV` / `TICKETS_DIR` env overrides so tests use temp copies, never the real ledger.
+- Tests to write first: append exactly one correct row + header unchanged; missing field → non-zero, message, nothing appended; missing required flag → non-zero, nothing appended; no `jq` on PATH → non-zero with install hint; `ticket-cost.sh` total + budget from a fixture ticket.
+- Plan review needed: no (low risk, calibration ticket) → reviewed by: n/a

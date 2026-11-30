@@ -1,0 +1,38 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "duration_ms": 754000,
+  "duration_api_ms": 612000,
+  "num_turns": 42,
+  "result": "Status: done (fictional fixture run)",
+  "session_id": "00000000-0000-4000-8000-000000000001",
+  "total_cost_usd": 0.8421,
+  "usage": {
+    "input_tokens": 4200,
+    "cache_creation_input_tokens": 30000,
+    "cache_read_input_tokens": 150000,
+    "output_tokens": 10300,
+    "server_tool_use": { "web_search_requests": 0 },
+    "service_tier": "standard"
+  },
+  "modelUsage": {
+    "claude-haiku-4-5": {
+      "inputTokens": 3000,
+      "outputTokens": 500,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.0421
+    },
+    "claude-opus-5-5": {
+      "inputTokens": 1200,
+      "outputTokens": 9800,
+      "cacheReadInputTokens": 150000,
+      "cacheCreationInputTokens": 30000,
+      "webSearchRequests": 0,
+      "costUSD": 0.8
+    }
+  },
+  "permission_denials": []
+}
