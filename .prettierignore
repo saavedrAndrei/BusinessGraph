@@ -1,0 +1,17 @@
+# Prettier formats code only. Docs and agent artifacts keep their hand formatting.
+*.md
+docs/
+tickets/
+reports/
+briefs/
+retros/
+runs/
+ledger/
+evals/
+tests/fixtures/
+.claude/
+package-lock.json
+**/dist/
+coverage/
+playwright-report/
+test-results/

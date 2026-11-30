@@ -37,7 +37,9 @@ npm run dev -w apps/api & curl -s localhost:PORT/api/health
 - Vercel/Neon setup (T-015)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+Full plan with versions, scripts, risks: `reports/T-002-impl.md` (round 1, PLAN ONLY). Summary:
+
+- Files to touch: root `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig.base.json`, `tsconfig.json`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore`, `playwright.config.ts`, `.env.example`, `.gitignore`, `scripts/verify.sh`, `.github/workflows/verify.yml`, `CLAUDE.md` (Commands section only); `packages/core/**`, `apps/api/**`, `apps/web/**`, `apps/mcp/**`, `tests/e2e/smoke.spec.ts`. Remove `src/.gitkeep` (empty placeholder replaced by workspaces).
+- Approach: npm workspaces `@cg/core`, `@cg/api`, `@cg/mcp`, `@cg/web`. One strict `tsconfig.base.json`. Workspaces import `@cg/core` through its `exports` map: a custom `@cg/source` condition points at `src/*.ts` (used by `tsc --noEmit`, Vitest, Vite, tsx dev), the default condition points at `dist/*.js` + `.d.ts` (used by production builds and `node dist/...`). Later tickets add subpaths to the same map; nothing gets rewired. Root scripts fan out with `--workspaces --if-present`; `build` runs core first. `verify.sh` keeps its three existing checks, then runs typecheck → lint → test → build → e2e under `set -e`.
+- Tests to write first: `packages/core/src/health.test.ts`; `apps/api/src/app.test.ts` (Hono `app.request('/api/health')` → 200 `{ ok: true }`) and `apps/api/src/server.test.ts` (real Node server on port 0 + `fetch`, the curl equivalent); `apps/mcp/src/server.test.ts` (in-process client lists zero tools) and `apps/mcp/src/stdio.test.ts` (spawns the server over stdio, lists zero tools); `tests/e2e/smoke.spec.ts` (Playwright opens `/`, sees the placeholder heading).
+- Plan review needed: yes → reviewed by: ____

@@ -35,6 +35,13 @@ Format:
 - Proposed system fix: hook: match only write verbs (>, tee, mv, cp, rm, sed -i) aimed at protected paths.
 - Status: open
 
+## L-004 (2026-11-30) · T-002 · implementer
+- What went wrong: the T-002 plan and build brief assumed `npm install` and writing `.env.example` would work in the headless build run. Both were denied. `.claude/settings.json` puts `Bash(npm install:*)` under `ask`, and `--permission-mode dontAsk` turns that into deny. `Read(./.env.*)` also blocks Write to `.env.example`. My first install attempt also used a pipe (`| tail`), which the allowlist doesn't cover. I stopped as blocked instead of using an alias like `npm i`.
+- Root cause: tool or permission (the brief's "`npm *` allowed" conflicts with the project-level `ask` rule; nobody checked the plan against settings.json)
+- How it was fixed: not fixed in-run. A human runs `npm install` once to create `package-lock.json` and creates `.env.example` from the report. The next round uses `npm ci` (not in `ask`).
+- Proposed system fix: the coordinator checks briefs against `.claude/settings.json` deny/ask rules; for dependency tickets, pre-approve one `npm install` run or have a human generate the lockfile; exempt `.env.example` from the `Read(./.env.*)` deny.
+- Status: open
+
 ## L-005 (2026-11-30) · T-002 · coordinator
 - What went wrong: my build brief told the implementer that `npm *` was allowed. The project permission settings put `npm install` under `ask` and `Read(./.env.*)` under `deny`, and both win over run-agent.sh `--allowedTools` in `dontAsk` mode. The build ran with no install, so it was blocked ($1.32).
 - Root cause: tool or permission. The project settings and the run-agent.sh allowlist were never checked against each other, and the plan-only run didn't try an install.
@@ -56,6 +63,12 @@ Format:
 - Proposed system fix: see L-003.
 - Status: open
 
+## L-008 (2026-11-30) · T-002 · implementer
+- What went wrong: round 1 code imported `defaultServerConditions` from `vitest/config`, which does not export it in Vitest 5.1.2. All three Vitest configs failed typecheck on the first real run. Round 1 also guessed the MCP SDK zero-tools behavior instead of reading the installed source.
+- Root cause: wrong assumption. The code was written from memory of the API without installed packages to check against.
+- How it was fixed: import `defaultServerConditions` from `vite` (8.4.0, now an explicit root devDependency) and read `McpServer`'s constructor in SDK 1.32.2, which installs `tools/list` when `capabilities.tools` is declared (branch a).
+- Proposed system fix: when a build round can't install, don't write code against unverified APIs; or let the plan round install deps so APIs can be checked in `node_modules`.
+- Status: fixed
 ## L-009 (2026-11-30) · T-002 · coordinator
 - What went wrong: the round 2 tester was blocked ($0.10) because every Bash call was a compound command (pipes to tail/cat/grep, `;`, echo). The run-agent.sh allowlist only matches simple `npm`/`scripts`/`git status|diff|log|show` commands. The implementer hit the same denials but recovered; the tester stopped.
 - Root cause: missing context (briefs didn't state the command rules)

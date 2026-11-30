@@ -5,6 +5,12 @@ Keep this file short. Every line costs attention. Rules that a hook or test enfo
 ## What this repo is
 Company Graph v1 and the agent system that builds it. The process is in `docs/WORKFLOW.md`. Read it if your brief doesn't tell you exactly what to do.
 
+## Commands
+- Setup: `npm ci`, then once `npx playwright install chromium`.
+- Verify everything: `scripts/verify.sh` (structure → secrets → protected paths → typecheck → lint → test → build → e2e).
+- Test one workspace: `npm test -w apps/api` (or `packages/core`, `apps/mcp`). E2E alone: `npm run test:e2e` (builds web first).
+- Run locally: `npm run dev -w apps/api` (http://127.0.0.1:8787/api/health), `npm run dev -w apps/web`, `npm run dev -w apps/mcp` (stdio).
+
 ## Before you start
 - Read your brief, your ticket in `tickets/`, and the `docs/SPEC.md` sections it points to. Read more only if you need it.
 - `docs/SPEC.md` is the source of truth. If the code and the spec disagree, stop and report it. Don't guess.
