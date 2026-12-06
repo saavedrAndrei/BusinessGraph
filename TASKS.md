@@ -3,13 +3,12 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W2 (T-002) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $6.29
+Current phase: **B: execution, W3 (T-003) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $11.17
 
 ## Now
 -
 
 ## Next
-- [T-003] Ontology schema — implementer — branch: t003-ontology-schema — depends on: T-002 — budget: $10 · spent: $0
 - [T-004] Actions, policy, events — implementer — branch: t004-actions-policy-events — depends on: T-003 — budget: $10 · spent: $0
 - [T-005] Auth — implementer — branch: t005-auth — depends on: T-003 — budget: $10 · spent: $0
 - [T-006] Seed + demo reset — implementer — branch: t006-seed-demo-reset — depends on: T-004, T-005 — budget: $5 · spent: $0
@@ -28,9 +27,10 @@ Current phase: **B: execution, W2 (T-002) ready to merge** · Release: v1 · Dem
 -
 
 ## Ready to merge
-- [T-002] Monorepo scaffold, verify.sh, CI — PR #10 (CI green) — branch: t002-monorepo-scaffold — budget: $10 · spent: $4.79 — round 2/3 — gates: plan APPROVE · impl done · test PASS 7/7 · review NO BLOCKERS (7 minor). Andrei: optional `git rm src/.gitkeep`
+- [T-003] Ontology schema, migrations, test DB helper — PR #12 — branch: t003-ontology-schema — budget: $10 · spent: $4.88 — round 1/3 — gates: plan APPROVE · impl done · test PASS (AC1–5; **AC6 real Postgres SKIPPED, leave unticked until a TEST_DATABASE_URL run is logged**) · review NO BLOCKERS (4 minor). Built locally (cloud run deferred).
 
 ## Done
+- [T-002] Monorepo scaffold, verify.sh, CI — PR #10 merged — spent $4.79 of $10 — 2 rounds
 - [T-001] Cost capture (calibration) — PR #6 merged 2026-11-30 — spent $1.50 of $5 — 1 round. Scripts merged without +x; call them via `bash`
 - [A0] System setup — agents, run-agent.sh, protect-paths hook (PR #4), golden + agent cases (PR #5) — 2026-11-30
 - [A3b] Golden GC-01..GC-14 and agent AQ-01..AQ-05 cases — 2026-11-30 (D-022)
