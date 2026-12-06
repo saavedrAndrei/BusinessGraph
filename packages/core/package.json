@@ -19,6 +19,11 @@
       "types": "./dist/actions/index.d.ts",
       "default": "./dist/actions/index.js"
     },
+    "./queries": {
+      "@cg/source": "./src/queries/index.ts",
+      "types": "./dist/queries/index.d.ts",
+      "default": "./dist/queries/index.js"
+    },
     "./auth": {
       "@cg/source": "./src/auth/index.ts",
       "types": "./dist/auth/index.d.ts",

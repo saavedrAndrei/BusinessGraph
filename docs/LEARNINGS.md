@@ -116,3 +116,10 @@ Format:
 - How it was fixed: test rewritten. Documented that concurrent in-flight sign-ins from one IP share the 10-slot budget.
 - Proposed system fix: the `createTestDb` cold-start bound (`< 3 s`) is flaky under load; T-003's owner could widen it or measure warm only.
 - Status: fixed
+
+## L-016 (2026-12-06) · T-007 · implementer
+- What went wrong: the first `scripts/verify.sh` failed lint with 4 errors in code that already typechecked and passed tests: a `kind !== 'agent'` guard after narrowing (`no-unnecessary-condition`), a number in a template literal (`restrict-template-expressions`), and a generic used once (`no-unnecessary-type-parameters`).
+- Root cause: model error (ran only the ticket's vitest filter while building; the strict type-aware ESLint rules weren't checked until the end).
+- How it was fixed: removed the redundant guard (DB check constraint already limits `kind`), `String(n)` in the template, `unknown` + cast at call sites. No rule disabled.
+- Proposed system fix: implementers run `npm run lint` alongside the ticket's test filter after the first file lands, not only at the end.
+- Status: fixed
