@@ -1,8 +1,9 @@
-# T-005 security report (round 2)
+# T-005 security report (round 2, plus round 3 re-check)
 
 - Agent: security reviewer · Date: 2026-12-06
 - Branch: `t005-auth` (final state after round 2), reviewed with `git diff main...HEAD`
-- Verdict: **FINDINGS** (0 high, 1 medium, 5 low). Nothing escalates to Andrei.
+- Verdict (round 2): **FINDINGS** (0 high, 1 medium, 5 low). Nothing escalates to Andrei.
+- **Final verdict (round 3 re-check): PASS** (0 high, 0 medium, 4 low open + 1 new low). See "Round 3 re-check" at the end.
 - Context: D-009 says this is demo auth over fictional data only. Each finding below also says whether it would still matter after the OIDC swap.
 
 ## Findings
@@ -40,6 +41,28 @@ No high findings. No secrets committed. No agent write path. No cross-lane write
 - [x] Secrets: none in code, logs or the client bundle; `.env.example` fake only; plaintext tokens appear nowhere.
 - [x] New dependencies reviewed: none added.
 - [ ] Audit: consequential actions are logged. N/A for T-005 (no domain writes). The auth-failure reason is put on the context for T-008's logger.
+
+## Round 3 re-check
+- Scope: commit `fee3ad3` only (`git diff bdfaf0a fee3ad3`). It touches `routes.ts`, `rate-limit.ts`, `config.ts`, `db.ts`, their tests, `.env.example`, `CLAUDE.md`, `docs/LEARNINGS.md` and the impl report. `csrf`, `middleware`, `session`, `passcode`, `client-ip` and token files are **not touched**.
+- **Verdict: PASS.** 0 high, 0 medium. Findings 1 and 3 are fixed. Findings 2, 4, 5 and 6 stay open as low (handed to D-010/T-008 as before). One new low (R3-1).
+
+### Finding 1 (medium): fixed
+- `routes.ts:44-53`: `clientIp` → `limiter.check(ip)` → `limiter.recordFailure(ip)` all run synchronously. The first `await` is `c.req.json()` at :57. JS runs one handler at a time between awaits, so the N-th concurrent request sees the N-1 reservations already in the store. `check` returns limited when there are ≥ 10 kept entries, so at most 10 reservations can exist per window (in one process).
+- Every failure path keeps the reservation: `400` (malformed body), `401` (wrong passcode/unknown/agent actor), and any throw from `findActorById`. That fails closed. `429` still records nothing, so a lockout doesn't extend itself (unchanged).
+- **Release can't be abused** (`rate-limit.ts:67-75`). It is called once, only after `passcodeOk && actor.kind === 'person'`, so only someone who already knows the passcode can trigger it, and it gives back only that request's own slot. It removes at most one entry equal to `at` (`lastIndexOf` + splice). If that entry already left the window or the key was evicted, it is a no-op. If two reservations share a millisecond, it removes one of the identical values, so the count is still right. It's an array removal, so the count can't go negative. It never adds entries and never resets the key. A known-passcode holder can't use releases to free slots for wrong guesses either: every wrong guess keeps its slot.
+- **Does the test really exercise concurrency?** Yes. `Promise.all` over 20 `app.request()` calls starts all 20 handlers before any of them gets past `await c.req.json()` and the DB lookup. Under the round 2 code all 20 would pass `check` and get `401`, so `n401 === 10` would fail. The test asserts exactly 10 × `401` + 10 × `429`, then a correct passcode → `429`. A second test (15 sequential successes, then 10 failures → `429`) confirms that release doesn't leak slots and that a success doesn't reset failures. A unit test covers double release, an unknown timestamp and a missing key.
+- **11+ simultaneous correct sign-ins from one IP → extras get `429`:** acceptable. A success holds a slot only for the length of one request (sub-second), and then gives it back. A real user retries and succeeds. The only realistic trigger is many demo viewers behind one NAT clicking at the same instant, which is a short, self-healing denial. It doesn't bypass anything.
+
+### Finding 3 (low): fixed
+- `isLocalDev` (`config.ts:39-47`) requires **all** of `CG_LOCAL_DEV === '1'` (exact string), `DEMO_MODE === 'true'`, no `DATABASE_URL`, `VERCEL !== '1'` and `NODE_ENV !== 'production'`. `loadAuthConfig` uses `strict = !isLocalDev(env)` for both `secureCookies` and the placeholder/`fake-` secret rejection. `openDb` uses the same predicate for PGlite. One predicate means the three can't drift apart.
+- Without `CG_LOCAL_DEV=1` all three fail closed: PGlite throws (`db.test.ts`: missing, `'yes'`), the cookie is `Secure`, and the placeholder is refused (`auth.config.test.ts`: missing, `'true'`, demo off, `DATABASE_URL` set, `VERCEL=1`, `NODE_ENV=production`).
+- **Accidental combinations:** none reach dev mode without someone setting `CG_LOCAL_DEV=1` on purpose. Setting `DATABASE_URL` turns local dev off, so a real-DB host always gets a `Secure` cookie and a strict secret, even if `CG_LOCAL_DEV=1` was left in.
+- **`.env.example` footgun (new low, R3-1):** the file now ships `CG_LOCAL_DEV=1` uncommented and `DATABASE_URL` commented out, next to the placeholder secret and passcode. If someone copies it verbatim to a **non-Vercel** host without `NODE_ENV=production`, they get exactly the round 2 failure mode: PGlite, a non-`Secure` cookie, and a publicly known `SESSION_SECRET`, so anyone could forge sessions. Mitigations: nothing in the repo loads `.env` automatically (no `dotenv` or `--env-file`, checked with grep). Vercel ignores the file and sets `VERCEL=1`. The comment says "Never set CG_LOCAL_DEV on a deployed host". The data is fictional and in-memory. It's low because it needs a deliberate manual deploy that ignores the comment. **Fix (optional, next touch of config/D-010):** ship `# CG_LOCAL_DEV=1` commented out in `.env.example`, or refuse the placeholder secret even in local dev once there's a dev script that generates a random one; and/or log a loud start-up warning whenever `isLocalDev` is true.
+
+### No regression
+- CSRF guard, allowlist, Bearer/token handling, the `401` body (`SIGN_IN_FAILED`) and the `404` when demo is off are unchanged (files not in the diff; `routes.ts` changes are limited to the limiter lines).
+- `scripts/verify.sh`: structure, secrets, protected paths, typecheck and lint pass. `apps/api` tests: **67/67 pass** (this includes the new concurrency, release and config tests). `apps/mcp`: 2/2 pass. `packages/core`: 1 failure, `ontology.testdb.test.ts` "warm < 1 s / cold < 3 s", which hit the 5 s vitest timeout. Round 3 doesn't touch `packages/core`, so this looks like a timing flake under machine load, not a regression. I couldn't re-run it (the command wasn't permitted in this session). Because verify stops at the first failure, build and e2e did **not** run here. The implementer or QA should confirm `packages/core` and e2e are green.
+- `npm audit`: not re-run. `package-lock.json` is unchanged in `fee3ad3`, so the round 2 result still holds.
 
 ## Cost
 - see ledger
