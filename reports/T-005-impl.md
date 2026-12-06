@@ -1,0 +1,219 @@
+# T-005 implementation report (round 1, PLAN ONLY)
+
+- Agent: implementer · Branch: t005-auth · Date: 2026-12-06
+- Status: done (plan written, waiting for plan review; no code written)
+
+## Plan
+
+I checked these installed APIs instead of guessing (L-008):
+- `hono@4.13.23` `hono/cookie`: `setSignedCookie`, `getSignedCookie`, `deleteCookie`. Signing is HMAC-SHA256 via WebCrypto (`crypto.subtle.sign`). Checking uses `crypto.subtle.verify`, which compares in constant time. A bad signature returns `false`.
+- `hono/vercel` `getConnInfo`: reads only `x-real-ip`.
+- `@hono/node-server/conninfo`: gets the address from the socket.
+- `node:crypto`: `randomBytes`, `createHash`, `timingSafeEqual`.
+
+**No new dependencies.**
+
+### 0. Files
+
+**Core.** Only `packages/core/src/auth/`, plus one export line in `packages/core/package.json`:
+| File | Contents |
+|---|---|
+| `src/auth/types.ts` | `Scope`, `CredentialKind`, `RequestIdentity`, `AuthResult`, `AuthProvider` |
+| `src/auth/tokens.ts` | `AGENT_TOKEN_PREFIX`, `generateAgentToken()`, `hashAgentToken()`, `createAgentToken(db, …)`, `resolveAgentToken(db, plaintext)` |
+| `src/auth/actors.ts` | `findActorById(db, id)`, `listPersonActors(db)`, plus a row → C-01 `Actor` mapper. This keeps `drizzle-orm` out of the API. |
+| `src/auth/index.ts` | Barrel |
+| `src/auth/*.test.ts` | Core tests |
+| `package.json` | Adds `"./auth"` with the same three conditions as `./db`. `src/index.ts` stays untouched: the subpath is enough. |
+
+I won't touch `schema.ts`, `drizzle/`, `actions/` or `policy/`.
+
+**API.** `apps/api/src/auth/`:
+| File | Contents |
+|---|---|
+| `config.ts` | `loadAuthConfig(env)` (fail closed, see §8) |
+| `errors.ts` | `errorBody(code, message)` in the C-02 error format. T-008 may move it. |
+| `session.ts` | Payload encode/decode, `SESSION_COOKIE = 'cg_session'`, `SESSION_TTL_S = 43_200` |
+| `passcode.ts` | `passcodeMatches(input, expected)` |
+| `rate-limit.ts` | `createFailureLimiter({ max: 10, windowMs: 600_000, now })` |
+| `client-ip.ts` | `defaultClientIp(c, { onVercel })` |
+| `demo-provider.ts` | `createDemoAuthProvider({ db, config, now })`, which implements `AuthProvider` |
+| `middleware.ts` | `requireAuth(provider)`, `csrfGuard()` |
+| `routes.ts` | `demoAuthRoutes(…)` |
+| `auth.*.test.ts` | API tests |
+
+`app.ts`, `server.ts` and `main.ts` change as well (see §6, "Wiring").
+
+### 1. `AuthProvider` (core, `@cg/core/auth`)
+```ts
+export type Scope = 'read' | 'write';                // 'write' is internal only, never stored
+export type CredentialKind = 'session' | 'token';
+export interface RequestIdentity {
+  actor: Actor;                                      // C-01 Actor (Zod type from ontology/types.ts)
+  kind: CredentialKind;                              // how the caller authenticated
+  scopes: readonly Scope[];
+}
+export type AuthResult =
+  | { ok: true; identity: RequestIdentity }
+  | { ok: false; reason: 'missing' | 'invalid' | 'expired' | 'revoked' };  // for logs only, never sent to the client
+export interface AuthProvider {
+  /** Resolves the caller from request headers. Never throws on bad credentials. */
+  authenticate(headers: Headers): Promise<AuthResult>;
+}
+```
+- **`kind`** is the credential kind, not the actor kind, because `actor.kind` already holds the actor kind. CSRF depends on the credential kind.
+- **Scopes.** A person session gets `['read','write']`. An agent token gets the scopes stored on its row (`['read']` in R1). `write` only means the caller may *attempt* actions: lane ownership is still checked by T-004 policy. T-008 can then reject agent writes (GC-09) with `scopes.includes('write')`, without special-casing agents.
+- **Wiring to T-004.** T-008 does `runAction(db, identity.actor, …)`, so the policy gets exactly the C-01 `Actor`.
+- **Replacing the demo with OIDC (D-009).** `authenticate` takes standard Web `Headers` and returns a framework-neutral identity, so nothing about Hono or the demo leaks out of it. An OIDC provider would:
+  - implement `authenticate`, validating its own session or JWT and mapping the subject to an `Actor` row;
+  - mount its own login and callback routes in place of `demoAuthRoutes`;
+  - keep calling the shared `resolveAgentToken` for Bearer tokens.
+
+  `requireAuth`, the CSRF guard, T-008 routes and policy don't change.
+
+### 2. Session cookie `cg_session`
+- **Value.** `base64url(JSON.stringify({ v: 1, sub: actorId, iat, exp }))`, where `iat` and `exp` are Unix seconds and `exp = iat + 43_200`. Hono's `setSignedCookie` appends `.` + base64 HMAC-SHA256 computed with `SESSION_SECRET`. The cookie holds no name, no passcode and no scopes.
+- **Checks on every request**, in this order:
+  1. `getSignedCookie(...)` returns a string; `false` means the signature is bad → `invalid`.
+  2. Base64url and JSON decode; `v === 1`; `sub` is a UUID.
+  3. **`exp > now()`**. This uses the injected clock, so expiry is enforced inside the signed payload and not only by `Max-Age`.
+  4. `findActorById(sub)` exists and has `kind === 'person'`. Otherwise → `invalid`, which covers an actor deleted by `demo:reset`.
+- **Flags.** `httpOnly`, `sameSite: 'Lax'`, `path: '/'`, `maxAge: 43200`, and `secure: config.secureCookies`.
+  - `secureCookies = env.NODE_ENV === 'production'`. Vercel sets this, while local `tsx`, Vitest and the Playwright preview don't, so plain-http localhost keeps working.
+  - Tests inject `secureCookies` directly. I didn't use a `__Host-` prefix because the cookie name is fixed by C-04.
+- **Sign-out.** `DELETE /api/session` sends `Max-Age=0` with the same path and flags, then returns `204`. It's public and idempotent, so it returns `204` even with no session.
+  - Because the cookie is stateless, **a copied cookie stays valid until its `exp` (at most 12 h)**.
+  - I think that's acceptable for R1: the data is fictional and the passcode already lets anyone become any actor (ARCHITECTURE §6).
+  - Real revocation would need server state, either a per-actor `session_epoch` or a session table. That's a schema change, so it's out of scope → **Question 1.**
+
+### 3. Passcode
+- **Constant-time compare.** `passcodeMatches(input, expected)` = `timingSafeEqual(sha256(input), sha256(expected))`. Both digests are always 32 bytes, so neither the length nor a shared prefix leaks. The expected digest is computed once, at startup.
+- **Body schema (Zod).** `{ passcode: string(1..256), actorId: uuid }`. A malformed body → `400 VALIDATION_FAILED`, and **counts as a failed attempt** so it can't be used to probe for free.
+- **Handler order:**
+  1. Rate-limit check.
+  2. Compute the passcode match *and* run `findActorById`. Both always run, whatever the first result, so the timing doesn't depend on which one failed.
+  3. If the passcode is wrong, or the actor is missing or not a `person` → record a failure, then return `401` with **one identical body**: `{ ok:false, error:{ code:'UNAUTHENTICATED', message:'Wrong passcode or unknown person.' } }`. No `Set-Cookie` is sent.
+  4. On success → set the cookie and return `204`.
+
+  The test asserts that the three failure cases return byte-identical bodies and headers, apart from `Date`.
+- **Logs.** The passcode is never logged. No code path logs request bodies.
+
+### 4. Rate limit
+- **Rule.** A sliding window of failure timestamps per IP key. If a key has 10 or more failures in the last 10 minutes, the request gets `429` *before* the passcode is checked, with a `Retry-After` header in seconds until the oldest failure expires. Requests rejected with `429` aren't recorded, so the lockout doesn't extend itself.
+- **Body.** `{ ok:false, error:{ code:'RATE_LIMITED', message:'Too many attempts, try again later.' } }`. C-02 has no code for 429 → **deviation + Question 3.**
+- **Success doesn't reset the counter.** If it did, someone sharing a NAT with a real user would get fresh attempts every time that user signed in. A real user only hits the limit by mistyping 10 times.
+- **Client IP** comes from `defaultClientIp`, which is injected into `createApp`:
+  - **On Vercel** (`env.VERCEL === '1'`, set by the platform): trust **`x-real-ip`**, which Vercel's edge overwrites with the real client address. I don't read `X-Forwarded-For`.
+  - **Anywhere else** (local node): use the socket address from `@hono/node-server/conninfo`. **No header is trusted**, because without a trusted proxy any header can be forged.
+  - **If neither works** (for example `app.request()` in tests): use the key `'unknown'`. That's one shared bucket, which fails safe.
+  - If we move to containers (D-010), the trusted-proxy rule has to be revisited.
+- **Store.** An in-process `Map<ip, number[]>`, pruned on every access and capped at 10 000 keys (the oldest is evicted). On serverless, each instance has its own map, so the real limit is 10 × the number of warm instances, and it resets on cold start.
+  - That's acceptable for a fictional demo where the passcode only unlocks fictional data.
+  - A durable limiter would need a table, which is a schema change → **Question 2.**
+
+### 5. Agent tokens (core `src/auth/tokens.ts`)
+- **Format.** `cg_agent_` + `randomBytes(32).toString('base64url')`: 256 bits, 43 characters, matching `^cg_agent_[A-Za-z0-9_-]{43}$`.
+- **Hash.** `hashAgentToken(t)` = `createHash('sha256').update(t).digest('hex')`, computed over the full string including the prefix.
+- **`createAgentToken(db, { actorId, now? })`** returns `{ tokenId, token }`. It's in core at `@cg/core/auth`, and **the seed (T-006) calls it**.
+  - It inserts only `{ orgId (from the actor), actorId, tokenHash, scopes:['read'], createdAt }`.
+  - It refuses (throws) unless the actor exists and is an `agent`.
+  - The plaintext exists only in the return value. Core never logs it.
+  - **Printing it once is the seed CLI's job** (T-006 / `demo:reset`, US-09). This AC is met by the function returning the plaintext exactly once: it can't be recovered later because only the hash is stored.
+- **`resolveAgentToken(db, plaintext)`** returns `RequestIdentity | AuthResult-failure`:
+  1. Regex check (a malformed token → `invalid`, without touching the DB).
+  2. Hash.
+  3. `SELECT … FROM actor_token JOIN actor ON … WHERE token_hash = $1`.
+
+  It returns `invalid` if there's no row, and `revoked` if `revoked_at` is set. Both become `401`. It also requires `actor.kind === 'agent'`. On success it returns `{ actor, kind:'token', scopes: row.scopes }`.
+
+  Looking up by hash is safe against timing attacks: an attacker would need preimages of a 256-bit secret.
+
+### 6. Middleware and CSRF
+- **`requireAuth(provider)`**: on `ok` it sets `c.set('identity', identity)`. Otherwise it returns `401` with `{ ok:false, error:{ code:'UNAUTHENTICATED', message:'Sign in required.' } }`. The `reason` goes only to the structured request log, never to the body.
+- **Precedence.** If an `Authorization` header is present, **only** the Bearer token is considered and the cookie is ignored:
+  - an invalid Bearer is `401` even when a valid cookie is also present (no fallback);
+  - a non-`Bearer` scheme is `401`.
+
+  That way, a failing explicit credential can never quietly fall back to the ambient cookie.
+- **CSRF** (`csrfGuard`): every request whose method isn't GET, HEAD or OPTIONS must send `X-CG-CSRF: 1` unless it is Bearer-authenticated. Missing → `403 FORBIDDEN`, `'Missing CSRF header.'`.
+  - **Bearer requests skip it**: the token isn't sent automatically by the browser, so CSRF doesn't apply.
+  - **I propose also requiring it on `POST` and `DELETE /api/session`.** It prevents login-CSRF and logout-CSRF and costs T-010 one header. It's stricter than C-04's wording ("with a session cookie") → **Question 4.**
+  - The guard runs before auth, so a forged write doesn't even get to the DB.
+- **Default deny.** `requireAuth` is mounted on `/api/*`. Only `GET /api/health`, `GET /api/demo/actors`, `POST /api/session` and `DELETE /api/session` are allowlisted, so every route T-008 adds is protected automatically.
+- **GC-13 API part.** `GET /api/projects/<uuid>/board` with no credentials → `401`, even though the route doesn't exist yet: auth runs before routing reaches a 404.
+- **Wiring.** `app.ts` becomes `createApp({ db, config, now?, clientIp? })` and returns a typed `Hono<{ Variables: { identity: RequestIdentity } }>`.
+  - `main.ts` builds `db` with `createDb()` and `config` with `loadAuthConfig(process.env)`, and passes the app to `start({ port, app })`.
+  - The existing `app.test.ts` and `server.test.ts` switch to `createApp(testDeps)`. Their assertions stay the same: health stays public, `200 { ok: true }`.
+
+### 7. `GET /api/demo/actors`
+- Public. Returns `{ actors: Actor[] }` with `kind = 'person'` only, ordered by `displayName`, in C-01 shape (agents never appear).
+- **Gated on `DEMO_MODE === 'true'`**, as is `POST /api/session`. When the flag is off, both return `404 NOT_FOUND`, so a non-demo deployment exposes no passcode endpoint at all.
+- `GET` and `DELETE /api/session` and Bearer auth work regardless of the flag → **Question 5.**
+
+### 8. Missing configuration (fail closed)
+`loadAuthConfig(env)` throws `AuthConfigError`, which lists the *names* of the bad variables and never their values. `createApp` requires a config object, and `main.ts` crashes at startup when the config is bad. **There is no default secret anywhere.** The rules:
+| Variable | Rule |
+|---|---|
+| `SESSION_SECRET` | Always required, at least 32 characters |
+| `DEMO_PASSCODE` | Required, non-empty, when `DEMO_MODE=true` |
+| `DEMO_MODE` | Only the exact string `true` enables demo sign-in |
+
+Tests build configs with fictional values in code; `.env` is never read.
+
+### 9. Tests first
+All tests use `createTestDb()` and a fixture built inside the test, through Drizzle in core: org Meridian Labs (fictional), Ana Ríos and Kenji Sato (`person`), Status Agent (`agent`, owner Ana), and one token from `createAgentToken`. The clock is injected. File names contain `auth`, so `npm test -w apps/api -- auth` selects them.
+
+| Test | Proves |
+|---|---|
+| core `auth.tokens.test.ts`: format regex; the stored row has `token_hash = sha256(plaintext)` and no column contains the plaintext; resolve OK → `{actor, kind:'token', scopes:['read']}`; revoked → `revoked`; unknown or malformed → `invalid`; `createAgentToken` on a person throws; nothing is logged (`console` spies) | AC4, AC6 |
+| core `auth.actors.test.ts`: `listPersonActors` excludes agents and returns the C-01 shape (`Actor.parse`) | AC2, US-01 picker |
+| api `auth.demo-actors.test.ts`: `200`, persons only, public; `404` when `DEMO_MODE` is off | AC2 |
+| api `auth.session.test.ts`: correct sign-in → `204` and a `Set-Cookie` with `cg_session`, `HttpOnly`, `SameSite=Lax`, `Max-Age=43200`, `Path=/`, and `Secure` only when `secureCookies`; `GET /api/session` → `{ actor }`; wrong passcode, agent actorId and unknown actorId → identical `401` with no `Set-Cookie`; invalid body → `400`; tampered cookie → `401`; clock advanced 12 h + 1 s with the cookie re-sent → `401` (expiry inside the payload); `DELETE` → `204` with `Max-Age=0`, after which a jar without the cookie gets `401` | AC2 |
+| api `auth.passcode.test.ts`: `passcodeMatches` true/false, and different lengths don't throw | AC2 constant time |
+| api `auth.rate-limit.test.ts`: 10 wrong → each `401`; 11th, even with the correct passcode → `429 RATE_LIMITED` with `Retry-After`; another IP (injected `clientIp`) is unaffected; after the clock moves 10 min → allowed again; a success doesn't reset; unit tests for the limiter's pruning and cap; `defaultClientIp` ignores `x-forwarded-for` and `x-real-ip` when off Vercel and reads `x-real-ip` on Vercel | AC3 |
+| api `auth.middleware.test.ts`: no credentials → `401` in C-02 body format; a valid Bearer resolves the agent identity (probe route that echoes `c.var.identity`); revoked Bearer → `401`; invalid Bearer plus valid cookie → `401`; valid Bearer plus no CSRF header on POST → not `403`; cookie plus POST without `X-CG-CSRF` → `403 FORBIDDEN`; cookie plus POST with the header → passes; GET doesn't need it | AC4, AC5 |
+| api `auth.gc13.test.ts`: `GET /api/projects/<uuid>/board` with no credentials → `401`; wrong passcode → `401` and no cookie; correct → `204` plus cookie, then `GET /api/session` → `200`; `DELETE` → cookie cleared; the protected call again (without the cookie) → `401` | GC-13 API part |
+| api `auth.config.test.ts`: a missing or short `SESSION_SECRET` throws; `DEMO_MODE=true` without `DEMO_PASSCODE` throws; the error message contains no values | §8 |
+| api `auth.logging.test.ts`: across a full sign-in, a Bearer call and a failed call, no `console` output contains the passcode, the token plaintext or the cookie value | AC4, §5 Security |
+
+The existing `app.test.ts` and `server.test.ts` are updated to use `createApp`, with unchanged assertions.
+
+### 10. Dependencies
+None. I'm using `node:crypto`, `hono/cookie` and `@hono/node-server/conninfo`, which are already installed and pinned, plus `zod` and `drizzle-orm` from core.
+
+## Questions for plan review
+1. Sign-out is stateless: a copied cookie stays valid for up to 12 h. Is that acceptable for R1 with fictional data, or do you want server-side revocation (a schema change, so a new ticket)?
+2. The in-memory rate limiter is per serverless instance, so the effective limit is 10 × instances. Is that acceptable for R1, or do you want a durable limiter (needs a table)?
+3. 429 needs an error code that C-02 doesn't list. I propose `RATE_LIMITED` (deviation). OK?
+4. Should `X-CG-CSRF: 1` also be required on `POST` and `DELETE /api/session` (stricter than C-04), with Bearer requests exempt?
+5. Gate `GET /api/demo/actors` and `POST /api/session` on `DEMO_MODE=true` (otherwise `404`)? This means Vercel must set `DEMO_MODE=true`.
+6. `RequestIdentity.kind` is the credential kind (`session` | `token`), and person sessions get an internal `write` scope. OK for T-008?
+
+## Done
+Plan only. No code yet.
+
+## Files changed
+- `tickets/T-005-auth.md` (Plan section)
+- `reports/T-005-impl.md` (this file)
+
+## Interfaces created or changed
+Proposed, not yet built: `@cg/core/auth` (`AuthProvider`, `RequestIdentity`, `createAgentToken`, `resolveAgentToken`, `hashAgentToken`), and `createApp(deps)` in `apps/api`.
+
+## Deviations from spec
+- Proposed: a `429 RATE_LIMITED` error code, which isn't in the C-02 table (Question 3).
+- Proposed: the CSRF header is also required on `POST` and `DELETE /api/session` (Question 4).
+
+## Self-verification
+| Check | Command | Result |
+|---|---|---|
+| deps install | `npm ci` | added 253 packages, OK |
+| verify.sh | not run (plan only, no code changed) | n/a |
+| Ticket checks | not run (plan only) | n/a |
+
+## Open issues
+- The six questions above.
+
+## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
+- None this round.
+
+## Cost
+- see ledger
