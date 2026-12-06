@@ -82,3 +82,10 @@ Format:
 - How it was fixed: disclosed in PR #9; nothing else written outside the project.
 - Proposed system fix: hook: resolve the target with `git -C <dir> rev-parse --show-toplevel` and match protected paths relative to that worktree root.
 - Status: open
+
+## L-011 (2026-12-06) · T-003 · implementer
+- What went wrong: the real-Postgres test first read `db.execute<{ table_name }>()` rows, which failed typecheck: with the driver-neutral `Db` type (`PgDatabase<PgQueryResultHKT, schema>`), `execute()` returns `unknown`. I only caught it in `scripts/verify.sh`, because the test is skipped at runtime and I had run typecheck before writing it. Also, `npx drizzle-kit generate --custom ...` from the repo root fails (no config there); it must run in the workspace (`npm run db:generate -w packages/core -- --custom --name x`).
+- Root cause: wrong assumption (driver-neutral Drizzle type loses the driver's result shape)
+- How it was fixed: the test asserts each table through typed `db.select().from(table)` instead of raw `execute()` rows.
+- Proposed system fix: none for the code. Note for T-004/T-007: use the query builder on `Db`, or narrow to the driver handle for raw SQL results. Briefs should call drizzle-kit via the workspace script.
+- Status: fixed
