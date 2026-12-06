@@ -1,55 +1,50 @@
-# T-005 review report (round 1, PLAN mode)
+# T-005 review report (round 1, CODE mode)
 
-- Agent: reviewer (fresh context: read only the ticket Plan, `reports/T-005-impl.md` §Plan, SPEC C-02/C-04/§5/§6, DECISIONS D-008/9/10/14, ARCHITECTURE §6, `schema.ts`, current `apps/api/src`, T-004/6/8/9 tickets) · Date: 2026-12-06
-- Verdict: **APPROVE** (0 blockers, 0 major, 7 minor suggestions). No design problem that would be costly to undo.
+- Agent: reviewer (fresh context: ticket, SPEC C-02/C-04/§5, `git diff main...HEAD`, the touched files; impl/test reports read only for their claims) · Date: 2026-12-06
+- Plan review (round 1, PLAN mode, APPROVE): see commit `4bd1d3f`.
+- Verdict: **NO BLOCKERS** (0 blockers, 1 major, 6 minor)
+- `scripts/verify.sh` run by me: **OK** (typecheck, lint, core 31 passed/1 skipped, api 50 passed, mcp 2, build, e2e 1).
 
-## Threat-model summary
-I judged the plan against three attackers: a curious user, a stolen cookie and a spoofed header.
-- **Curious user.** Default deny on `/api/*` with an exact allowlist. Identical `401` for a wrong passcode, an unknown actor and an agent actor. Passcode compared as `timingSafeEqual` over two 32-byte SHA-256 digests, so neither length nor prefix leaks. Malformed bodies count as failures. Agents never appear in `/api/demo/actors`. Bearer takes precedence over the cookie and never falls back to it. Holds up.
-- **Stolen cookie.** The HMAC-SHA256 signature is verified with `crypto.subtle.verify`. `exp` sits inside the signed payload and is checked against the injected clock, so a client can't extend the session by editing `Max-Age`. Every request re-checks that the actor exists and has `kind = person`. The cookie is httpOnly + SameSite=Lax. Residual risk: a copied cookie stays valid until `exp` (≤ 12 h). That's accepted for R1 (Q1).
-- **Spoofed header.** `X-Forwarded-For` is never read. `x-real-ip` is trusted only when `VERCEL=1`, where Vercel's edge overwrites it. Anywhere else the socket address is used. CSRF uses a custom header, which forces a CORS preflight, and SameSite=Lax adds a second layer. A Bearer request can't be forged cross-site without a preflight. Holds up.
-- **Tokens.** 256-bit `randomBytes` in base64url, regex pre-check, SHA-256 hex lookup, plaintext only in the return value. The DB check constraint already limits stored scopes to `read`, and the plan requires `actor.kind = agent`. Revoked → `401`. Good.
-- **Config.** Fails closed: no default secret, `SESSION_SECRET` ≥ 32 chars, `DEMO_PASSCODE` required when demo mode is on, and errors name variables but never their values. Good.
+## Plan findings 1–7: did they land?
+| # | Landed | Evidence |
+|---|---|---|
+| 1 `kind` vs `actor.kind` | yes | `packages/core/src/auth/types.ts:16-21` TSDoc; `CredentialKind` type |
+| 2 Secure on Vercel | yes | `config.ts:37,57`; tests `auth.config.test.ts:46,52` |
+| 3 missing `x-real-ip` + `::ffff:` | yes | `client-ip.ts:30-37`, anomaly put on context in `routes.ts:45`; tests `auth.rate-limit.test.ts:86-103` |
+| 4 exact allowlist | yes | `middleware.ts:21-26` Set of `"METHOD /path"`; test `auth.middleware.test.ts:78` |
+| 5 no logger, reason on context | yes | `middleware.ts:61` `c.set('authFailure', …)`; nothing in `src/auth` logs |
+| 6 refuse example secret in prod | yes | `config.ts:40-45`; test `auth.config.test.ts:58` |
+| 7 `iat`/`exp` checks | yes | `session.ts:83-84`; test `auth.session.test.ts:170` |
 
-## Answers to the implementer's questions
-1. **Accept.** Data is fictional (D-009) and anyone with the passcode can already become any actor, so revocation adds no real protection in R1. Rotating `SESSION_SECRET` is the emergency "revoke all" lever; write that down in the README/ops note. Server-side revocation belongs with the OIDC replacement, not a new R1 ticket.
-2. **Accept.** The passcode only unlocks fictional data, and a durable limiter would need a schema change for no demo value. Record the 10 × instances caveat in the code comment and in Deviations.
-3. **Yes.** Use `RATE_LIMITED` / `429`, listed under Deviations so the coordinator can fold it into the C-02 table. It never reaches MCP, because Bearer requests aren't passcode-limited.
-4. **Yes.** It blocks login-CSRF (being signed in as an attacker-chosen actor) and logout-CSRF for the cost of one header in T-010. Bearer stays exempt. This is stricter than C-04 and still consistent with its intent.
-5. **Yes.** With the flag off, a deployment has no passcode surface at all, which matches T-006 (`demo:reset` also requires `DEMO_MODE=true`). The deploy checklist must set `DEMO_MODE=true` on Vercel.
-6. **Consistent.** C-04 says nothing about the shape. T-004 checks `actor.kind === 'agent'` on the C-01 `Actor`, which `identity.actor` carries unchanged. T-008 gets two independent layers: a scope check at the route and the actor-kind check in policy, which is defence in depth for GC-09. The `'session'|'token'` literal type makes a mistaken `identity.kind === 'agent'` a TypeScript error. See minor finding 1 for the logging field.
+## Contract deviations (as claimed)
+- **RATE_LIMITED 429**: `routes.ts:47-50`, with `Retry-After`; tested (`auth.rate-limit.test.ts:22`). The coordinator still has to add `RATE_LIMITED` to the C-02 code table in SPEC.
+- **CSRF on `/api/session` writes**: `csrfGuard` runs before auth on all `/api/*` non-safe methods, including the public POST/DELETE; tested (`auth.middleware.test.ts:122`). A Bearer header exempts the request, which is safe because a cross-site page can't set `Authorization` without a preflight.
+- **DEMO_MODE gating**: `routes.ts:37,42` return 404 when demo mode is off, and Bearer still works; tested (`auth.session.test.ts:42,54`). Only the exact string `"true"` turns it on (`config.ts:47`).
 
 ## Findings
 | # | Severity | File:line | Issue | Suggested fix |
 |---|---|---|---|---|
-| 1 | minor | `reports/T-005-impl.md:50-54` (`RequestIdentity.kind`) | The NFR log field `actorKind` must come from `identity.actor.kind`. `identity.kind` is a different thing, and T-008 could confuse the two. | Add a TSDoc on `kind` ("credential kind, NOT actor kind; log `actor.kind` as actorKind"), or rename it `credential`. Either is cheap now. |
-| 2 | minor | `reports/T-005-impl.md:81` (`secureCookies`) | `Secure` depends only on `NODE_ENV === 'production'`. A Vercel preview or a future container (D-010) without that variable would send the cookie without `Secure`. | Use `secureCookies = NODE_ENV === 'production' \|\| VERCEL === '1'`, and add a config test for each case. |
-| 3 | minor | `reports/T-005-impl.md:107` (`'unknown'` bucket) | If `VERCEL=1` but `x-real-ip` is missing, every client shares one bucket, so 10 bad attempts lock out everyone (cheap DoS). | On Vercel, treat a missing `x-real-ip` as an anomaly: log it, keep the `'unknown'` bucket (still fails safe), and cover the case with a test. Also normalise IPv6-mapped IPv4 (`::ffff:`) for socket addresses. |
-| 4 | minor | `reports/T-005-impl.md:141` (public allowlist) | The allowlist is only safe if it matches method plus exact path. A prefix match (`startsWith('/api/demo')`, `/api/session*`) would open routes T-008 adds later. | Implement it as a `Set` of `"METHOD /path"` strings. Add tests that `/api/session/x`, `/api/demo/actors/extra` and `PUT /api/session` all get `401`. |
-| 5 | minor | `reports/T-005-impl.md:131` (logging `reason`) | T-008 owns the single structured request log line. A separate auth logger here would produce a second line, or one that T-008 has to undo. | Put `reason` on the context (`c.set('authFailure', reason)`) and have T-008's logger emit it. Log nothing in T-005 except through that path. The logging test still applies. |
-| 6 | minor | `.env.example:6` · `config.ts` (planned) | The example `SESSION_SECRET` is at least 32 characters, so a copied `.env.example` passes validation with a publicly known secret. | Reject a `SESSION_SECRET` that equals the `.env.example` placeholder (or contains `fake-`) when `NODE_ENV=production` or `VERCEL=1`, and test it. |
-| 7 | minor | `reports/T-005-impl.md:75-79` (session checks) | `iat` isn't validated, so a forged payload is impossible but a clock-skewed one is accepted. Not exploitable without the secret. | Optionally check `iat <= now + 60s` and `exp - iat === 43200`. That's cheap, and it rejects payloads written by a future format by mistake. |
+| 1 | **major** | `apps/api/src/main.ts:9-10` · `CLAUDE.md` "Run locally" | The command `CLAUDE.md` documents, `npm run dev -w apps/api`, no longer starts: it throws on missing `SESSION_SECRET` and then on missing `DATABASE_URL`. Even with Postgres, `main.ts` never runs migrations, so the first query fails on an empty DB. This PR causes the breakage, and every later agent (T-006, T-008, T-010) follows that doc line. I don't rate it a blocker because no contract or security property is affected and production stays fail-closed. Fix it this round anyway; it's ~15 lines. | Extract `export async function openDb(env)` (e.g. `apps/api/src/db.ts`). If `DATABASE_URL` is set, use `createDb({url})` (migrations stay a deploy step, unchanged). Else, if `DEMO_MODE==='true' && NODE_ENV!=='production' && VERCEL!=='1'`, use `createPgliteDb()` + `await handle.migrate()` and print one line: "in-memory PGlite, empty until seeded (T-006)". Else throw (fail closed). Add 3 small tests (url / dev PGlite / prod without url throws). **Yes, update `CLAUDE.md` "Run locally" in this PR**: `SESSION_SECRET=<32+ chars> DEMO_MODE=true DEMO_PASSCODE=<any> npm run dev -w apps/api`, or point at `.env.example` if the dev script loads it. |
+| 2 | minor | `apps/api/src/auth/auth.logging.test.ts:49-60` | The console half of the test passes vacuously, because nothing in T-005 writes to the console. The context half (`authFailure === 'invalid'`, undefined on success) is real and worth keeping. The no-secrets guarantee can only be tested once a logger exists. | Keep the test as a regression guard and rename it to say what it proves. Add an explicit T-008 acceptance item: "the request log line for these same requests (good/bad passcode, cookie, good/bad bearer) contains none of the secrets", reusing this test's secret list. |
+| 3 | minor | `apps/api/src/app.ts` (no `onError`) | If the DB throws inside `authenticate` or the routes, Hono's default plain-text 500 is returned, not the C-02 `INTERNAL` body. | Hand off to T-008 (shared error handler + logger). No change needed here. |
+| 4 | minor | `apps/api/src/auth/middleware.ts:53` | `HEAD /api/health` gets 401: Hono serves HEAD through GET routes, but the allowlist key is `HEAD /api/health`. Harmless (fails closed), but a health probe using HEAD would see 401. | Map `HEAD` → `GET` when building the allowlist key, or document that health checks use GET. |
+| 5 | minor | `apps/api/src/auth/test-fixture.ts` · `apps/api/tsconfig.build.json:10` | The test fixture isn't `*.test.ts`, so it compiles into `dist/` and pulls `@cg/core/testing` (PGlite) into the production build output. | Rename it to `test-fixture.test-utils.ts` and add `src/**/test-*.ts` to `exclude`, or move it under `src/__tests__/`. |
+| 6 | minor | `packages/core/package.json:17-21` · `docs/LEARNINGS.md:93` | Merge risk with T-004: both branches append an export block at the same spot in `package.json`, and both append to LEARNINGS (L-012 may collide). T-005 doesn't touch `packages/core/src/index.ts`, `src/actions/` or `src/policy/`. Both conflicts are textual and trivial. I couldn't inspect the T-004 branch from here. | Whoever merges second keeps both export blocks and renumbers its LEARNINGS entry. |
+| 7 | minor | `apps/api/src/auth/routes.ts:66-69` | `Promise.all` with a sync `matches()` doesn't make the two checks parallel or equal in time. The comment claims timing parity, but the DB lookup dominates either way. Not exploitable: the body is identical and actor IDs are public via `/api/demo/actors`. | Reword the comment ("both checks always run") or drop `Promise.all`. |
 
-## AC → test mapping (plan)
-| AC | Planned test | OK |
-|---|---|---|
-| AC1 AuthProvider in core, demo impl in api | types in `@cg/core/auth`, `demo-provider.ts`; exercised by middleware tests | yes |
-| AC2 C-04 routes, flags, 12 h, constant time | `auth.session`, `auth.passcode`, `auth.demo-actors` | yes |
-| AC3 rate limit 10/IP/10 min → 429 | `auth.rate-limit` (incl. IP source and spoofing) | yes |
-| AC4 tokens hashed, never stored or logged, revoked → 401, scopes | core `auth.tokens`, `auth.middleware`, `auth.logging` | yes |
-| AC5 middleware `{actor,kind,scopes}` / 401; CSRF | `auth.middleware` | yes |
-| AC6 creation function returns plaintext once | core `auth.tokens` (printing is T-006's job, which is a reasonable split) | yes |
-| GC-13 API part | `auth.gc13` | yes |
+## Fit with T-004 / T-006 / T-008
+- **T-008**: `c.var.identity` is typed through `AppEnv`, `identity.actor` is the C-01 `Actor` (so `runAction(identity.actor, …)` works directly), and `identity.scopes.includes('write')` gives a route-level scope check. New routes are protected by default (exact allowlist). LEARNINGS L-012 explains how to mount the logger outside `csrfGuard`/`requireAuth` and read `authFailure`/`clientIpAnomaly`. Good.
+- **T-006**: `createAgentToken(db, {actorId})` from `@cg/core/auth` returns `{tokenId, token}` once and stores only the SHA-256 hex. It refuses non-agent actors. Good.
+- **T-004**: policy receives the same `Actor` object; agent tokens carry only `read`, which gives GC-09 two layers. No overlap in files except finding 6.
 
 ## Checks
-- [x] Meets the ticket's acceptance criteria and contracts (C-02 error shape, C-04 routes, flags and limits)
-- [x] Fits ARCHITECTURE: core stays framework-free (`Headers` in, Zod `Actor` out, no Hono in core), policy stays on the server, actions untouched
-- [x] Stays in scope: no `schema.ts`/`drizzle/`/`actions/`/`policy/` changes, no action or read routes, no UI, no new dependencies. Changes to `app.ts`/`server.ts`/`main.ts` are limited to `createApp(deps)` wiring and are justified.
-- [x] Names its tests; tests come first
-- [x] No weakened tests (existing `app.test.ts`/`server.test.ts` assertions stay the same)
-- [x] Error, empty, denied and conflict states are covered: 400/401/403/404/429, missing config
-- [x] No secrets, real names or client data (fictional Meridian Labs fixture; config built in code, `.env` never read)
-- [ ] Not checked: the installed Hono API behaviour the implementer cites (`getSignedCookie` returning `false` vs `undefined`, `hono/vercel` reading only `x-real-ip`). The tester/code review should confirm both with tests, which the plan already includes.
+- [x] Matches the ticket's acceptance criteria and contracts (AC1–AC6, C-04 routes/flags/12 h/constant time/429/Bearer/CSRF; GC-13 API part tested)
+- [x] Plan vs. what was built: 3 deviations explained and tested (RATE_LIMITED needs a SPEC C-02 update from the coordinator)
+- [x] No out-of-scope changes (no action/read routes, schema, actions or policy; `app/server/main` changes are wiring only)
+- [x] No weakened or deleted tests (`app.test.ts`/`server.test.ts` keep their assertions; one socket sign-in test added)
+- [x] Error, empty and permission states handled: 400/401/403/404/429; missing config fails closed. Gaps: finding 3 (500 shape → T-008) and finding 1 (local dev).
+- [x] No secrets, real names or client data (fictional fixture; test secrets built in code)
+- [x] Plan-review open item confirmed by tests: Hono signed-cookie tamper/invalid handling (`auth.session.test.ts:142`) and socket-only IP off Vercel (`server.test.ts:34`, `auth.tester.test.ts:24`)
 
 ## Cost
 - see ledger
