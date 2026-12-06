@@ -1,7 +1,7 @@
-# T-004 implementation report (round 1, PLAN ONLY)
+# T-004 implementation report (round 1, BUILD)
 
 - Agent: implementer · Branch: t004-actions-policy-events · Date: 2026-12-06
-- Status: done (plan only; waiting for plan review before any code)
+- Status: done. Plan approved in `reports/T-004-review.md`; every finding (M1, M2, m1–m4) and answer (Q1–Q5) is applied (see "Review findings applied").
 
 ## Plan
 
@@ -36,6 +36,8 @@ export function runAction(ctx: ActionContext, actor: Actor, name: string, input:
 - The ticket AC writes `runAction(actor, name, input)`. The extra leading `ctx` carries the injected DB and clock (AC 6). The brief asks for this, so I don't count it as a contract deviation.
 
 ### 3. Policy order and why
+> Built order swaps rows 1 and 2 (plan review m1): the actor check runs first, so agents get FORBIDDEN even for unknown names.
+
 | # | Check | Result | What it could leak |
 |---|---|---|---|
 | 1 | `name` not in the registry | `NOT_FOUND` | nothing (the action list is public) |
@@ -59,7 +61,7 @@ All of this runs in one `db.transaction` at default READ COMMITTED:
 - **Lane lock.** `SELECT … FROM lane WHERE id = $lane FOR UPDATE` comes first, for every action. For item actions: a non-locking read gets `item.lane_id` and does the policy checks, then the lane is locked, then `SELECT item … FOR UPDATE` re-reads it. Lock order is always lane → item, so there's no deadlock. If the item vanished in between → `NOT_FOUND`. Only the owner can write a lane, so the lock only serializes one person's double-submits; contention is negligible.
 - **Version.** Rename and move run `UPDATE item SET …, version = version + 1, updated_at = $now WHERE id = $1 AND version = $2 RETURNING *`. Delete runs `DELETE FROM item WHERE id = $1 AND version = $2 RETURNING *`. Zero rows → throw `VERSION_CONFLICT` → rollback. Because of the lane lock, the re-read already shows the current version. The conditional write is the authoritative check anyway (defense in depth), so GC-07's second call fails even if the lock strategy changes later.
 - **Position-append race.** `position = COALESCE(MAX(position), -1) + 1` over `(lane_id, stage)` is computed *after* the lane lock, so two concurrent creates or moves into the same column get distinct, consecutive positions. Positions start at 0 (schema check `>= 0`). Gaps left by moves or deletes are fine, because only order matters. The schema has no unique `(lane, stage, position)`, so it can't enforce this, and adding it would mean a schema change, which is out of scope.
-- **Double-submit create (US-03).** Two creates with the same title are two valid actions and both succeed. Preventing duplicates is the UI's job (disable while pending) and T-009's. Core can't dedupe without an idempotency key, which isn't in C-02 (question 3).
+- **Double-submit create (US-03).** Two creates with the same title are two valid actions and both succeed. Preventing duplicates is the UI's job (disable while pending), in the web tickets (T-010+), not T-009 (MCP) (plan review m4). Core can't dedupe without an idempotency key, which isn't in C-02 (question 3).
 
 ### 5. Rules
 - **Title.** `z.string().trim().min(1).max(200)` in the input schema → `VALIDATION_FAILED` (C-02: "input fails schema"). The stored title is the trimmed one. Length is counted in UTF-16 code units (Zod default); see Open issues.
@@ -119,33 +121,74 @@ A test replays the rule over the event log and checks it against the action resu
 | `actions.postgres.test.ts` (`describe.skipIf(!TEST_DATABASE_URL)`, same pattern as `ontology.postgres.test.ts`): a real parallel race, with two moves on the same version → exactly one ok and one VERSION_CONFLICT, and two creates → distinct positions | §4 race on a real MVCC DB |
 
 ## Done
-Plan only. No code written and no commands run besides git.
+`item.create`, `item.rename`, `item.move` and `item.delete` are built in `packages/core` as the only write path, through `runAction(ctx, actor, name, input)`. Every AC has tests, and GC-04 to GC-07 pass at core level.
+
+| AC | Where it's proven |
+|---|---|
+| AC1 registry `{ ok, result, eventId }` / typed C-02 errors | `actions.golden.test.ts` › registry (shape, unknown name, INTERNAL hides details and goes to `onInternalError`) |
+| AC2 owner-only, agents always FORBIDDEN | `policy.test.ts`: agent × 4 actions × valid and invalid input, plus unknown name; a forged person-shaped agent; other org or unknown actor; Kenji on Amara's item and lane; lead Ana; hidden vs missing give identical NOT_FOUND; non-owner gets FORBIDDEN before RULE and VERSION. GC-05 in `actions.golden.test.ts`. |
+| AC3 title / phase / done-delete / version | `actions.rules.test.ts` (pure schemas: trim, 0/blank/201/non-string, exactly 200, strict keys, uuid, version int ≥ 1) + `actions.golden.test.ts` (trimmed title stored, `phase_not_in_project` for a foreign or random phase, `done_items_cannot_be_deleted`, rename done and move out of done allowed, stale version × 3 actions; GC-06, GC-07) |
+| AC4 append positions | `actions.golden.test.ts` › positions (0, 1, 2; after existing items; move to the end of the target; same-stage re-append; `Promise.all` creates) |
+| AC5 one event, lane freshness, failures write nothing | `actions.events.test.ts` (pure exact C-06 payloads) + `actions.golden.test.ts` (4 actions → 4 events with ids, actor, org and times; delete bumps the lane; before/after snapshots of `item`/`lane`/`event` for all 6 core error codes; event-insert trigger → INTERNAL and full rollback) |
+| AC6 injected clock | `actions.golden.test.ts` › clock: `item.updatedAt = lane.lastUpdatedAt = event.occurredAt = clock`, clock read **exactly once**, and failures before the lock never read it |
+
+### Review findings applied
+- **Q1** Validation runs before the state-dependent checks. **Q2** A same-stage move re-appends and writes one event (tested). **Q3** No idempotency key. **Q4** Payloads include `version` and `updatedAt`. **Q5** The UTF-16 note is on `ItemTitle` in `schemas.ts`.
+- **M1** `ctx.clock()` is read once, inside `lockLane()`, right after `SELECT … FOR UPDATE` on the lane succeeds. A test asserts one read per success and zero reads for failures before the lock. The Postgres race test asserts `lane.last_updated_at` = the highest-`seq` event's `occurred_at`, and that `occurred_at` rises with `seq`.
+- **M2** The PGlite `Promise.all` test has a comment saying it checks positions, not locking. `actions.postgres.test.ts` holds the real race (2 moves on one version → exactly one OK + one VERSION_CONFLICT; 4 parallel creates → distinct positions). **It was SKIPPED here (no `TEST_DATABASE_URL`, no Postgres on this machine). Race safety on real Postgres is unverified.**
+- **m1** Actor check before the name lookup: an agent calling `item.explode` gets FORBIDDEN (tested).
+- **m2** The `doneAt` rule lives in one helper, `deriveDoneAt(db, { id, stage })` in `src/actions/done-at.ts`, exported from `@cg/core/actions`. Action results use it, and a test cross-checks it against an independent replay of the event log. **T-007 should reuse `deriveDoneAt` instead of writing its own copy.**
+- **m3** The fixture lives in `actions.fixture.test.ts`, covered by `tsconfig.build.json`'s `*.test.ts` exclude. Confirmed: `dist/actions/` has no fixture file. No tsconfig edit.
+- **m4** Double-submit points to the web tickets (T-010+), §4 above.
+
+### Test layout differs from §8 (same coverage)
+§8 planned 5 PGlite test files. Run in parallel, they pushed the existing `createTestDb` cold-start check (< 3 s) to 3.4–4.0 s (see Mistakes). There are now **2** DB-backed files: `policy.test.ts`, and `actions.golden.test.ts`, which holds registry, rules, positions, events, clock, atomicity, doneAt and GC-04..07. `actions.rules.test.ts` (input schemas) and `actions.events.test.ts` (C-06 payload builders, which moved into pure `payloads.ts`) are DB-free.
 
 ## Files changed
-- `tickets/T-004-actions-policy-events.md` (Plan section)
-- `reports/T-004-impl.md` (this file)
+- `packages/core/src/actions/schemas.ts`: input schemas, `ItemTitle`, `ActionErrorCode`, `ActionRule`, result/response types (no DB imports)
+- `packages/core/src/actions/errors.ts`: `ActionError`, `notFound()`
+- `packages/core/src/actions/payloads.ts`: pure C-06 payload builders, `ItemRecord`
+- `packages/core/src/actions/done-at.ts`: `deriveDoneAt` (single implementation of the C-01 rule)
+- `packages/core/src/actions/run-action.ts`: `runAction`, registry, handlers, lane lock, events
+- `packages/core/src/actions/index.ts`: `@cg/core/actions` barrel
+- `packages/core/src/policy/write-policy.ts`: `isWritingPerson`, `isProjectMember`, `canWriteLane`, `DbOrTx`
+- Tests: `src/actions/actions.{fixture,rules,events,golden,postgres}.test.ts`, `src/policy/policy.test.ts`
+- `packages/core/package.json`: +1 `exports` entry `./actions`. `packages/core/src/index.ts`: +1 line `export * from './actions/schemas.js'`.
+- `tickets/T-004-actions-policy-events.md` (Plan, from the plan round), `reports/T-004-impl.md`, `docs/LEARNINGS.md` (L-012)
+- Not touched: `schema.ts`, `drizzle/`, `src/auth/`, `src/testing/`, tsconfig, vitest config.
 
 ## Interfaces created or changed
-None yet. The proposals are `@cg/core/actions` (`runAction`, `ActionContext`, policy helpers) and the root exports (input schemas, `ActionErrorCode`, result types).
+- `@cg/core/actions` (new subpath; DB code):
+  - `runAction<N>(ctx: ActionContext, actor: Actor, name: N | string, input: unknown): Promise<ActionResponse<N>>`. It never throws.
+  - `ActionContext = { db: Db; clock: () => Date; onInternalError?: (err) => void }`
+  - `deriveDoneAt(db: DbOrTx, { id, stage }): Promise<string | null>`
+  - `isWritingPerson`, `isProjectMember(db, actorId, projectId)`, `canWriteLane(actor, lane)`, `type DbOrTx`
+  - Everything from `schemas.ts`.
+- `@cg/core` root (DB-free, safe for web): `ItemTitle`, `ItemCreateInput`, `ItemRenameInput`, `ItemMoveInput`, `ItemDeleteInput`, `ActionInputSchemas`, `ActionInputMap`, `ActionErrorCode`, `ActionRule`, `ActionResultMap`, `ActionSuccess`, `ActionFailure`, `ActionResponse`.
+- For T-008: map `error.code` to HTTP status 1:1 (C-02 table). `UNAUTHENTICATED` is in the enum but core never produces it. The `FORBIDDEN` message for agents/non-persons is "Only people can change items, and only in their own lane". `NOT_FOUND` is always "Not found" (unknown action: "Unknown action").
+- For T-006 (seed via actions): pass a per-call `clock` to back-date events (e.g. done at −5 days).
 
 ## Deviations from spec
-None planned. The policy order puts state-independent `VALIDATION_FAILED` before NOT_FOUND/FORBIDDEN, which differs from the order listed in the brief but not from SPEC (question 1).
+None. Two notes:
+- `runAction` takes a leading `ctx` (DB and clock injection, AC6) on top of the ticket's `(actor, name, input)`.
+- `VALIDATION_FAILED` (state-independent) comes before NOT_FOUND/FORBIDDEN, as approved in Q1.
 
 ## Self-verification
 | Check | Command | Result (pasted output summary) |
 |---|---|---|
-| verify.sh | `scripts/verify.sh` | not run: plan only, no code changed |
-| Ticket checks | `npm test -w packages/core -- actions policy` | not run: no tests yet |
+| verify.sh | `scripts/verify.sh` | `verify: OK`: structure, secrets, protected paths, typecheck (4 workspaces), lint + prettier, test (core 13 files: 87 passed, 2 skipped; api 2; mcp 2), build, e2e 1 passed |
+| Ticket checks | `npm test -w packages/core -- actions policy` | `Test Files 6 passed (6) · Tests 65 passed | 1 skipped (66)`. The skipped test is `actions.postgres.test.ts` |
+| Real-Postgres race | `actions.postgres.test.ts` (needs `TEST_DATABASE_URL`) | **SKIPPED: race safety on real Postgres is unverified** (no Postgres on this machine) |
+| Fixture not in build | Glob `packages/core/dist/actions/*` after build | only schemas, errors, payloads, done-at, run-action, index |
 
-## Open issues / questions for plan review
-1. Policy order: is validation (state-independent) before NOT_FOUND/FORBIDDEN acceptable? The alternative maps a malformed UUID to NOT_FOUND.
-2. `item.move` to the current stage: re-append with an event (my proposal), a new `RULE_VIOLATION item_already_in_stage`, or something else?
-3. Double-submit create (US-03): is UI-side prevention enough for R1, or should C-02 get an optional idempotency key? That would be a contract change, which I won't make.
-4. Event payload "changed fields": should it include `version`/`updatedAt` (my literal reading) or only business fields?
-5. Title length counts UTF-16 code units (Zod default), not grapheme clusters. Is that acceptable for R1?
+## Open issues
+1. **Race safety on real Postgres: SKIPPED / unverified.** Run `TEST_DATABASE_URL=… npm test -w packages/core -- actions.postgres` on a machine or CI job with Postgres (CREATEDB needed) before T-008 ships writes.
+2. **Fragile timing check (test infra).** `testing/ontology.testdb.test.ts` asserts cold `createTestDb` < 3 s while every test file cold-migrates PGlite in parallel. This ticket stays green only by keeping to 2 DB test files. T-005/T-007 adding DB test files will likely trip it on merge. That needs a coordinator or test-infra decision, and I didn't change it (L-012).
+3. Done items with no events (for example, rows inserted outside actions, as in this fixture) derive `doneAt = null`. The seed must create them through actions (T-006), as planned.
+4. Double-submit prevention ("Enter twice creates one item", US-03) is for the web tickets (T-010+).
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
-- None this round.
+- L-012: I split the DB tests into 4 PGlite files, plus a fixture sanity test that cold-started PGlite in every importer, including the Postgres-only file. The ticket filter passed, but the full suite failed the existing `createTestDb` cold-start check (3.4–4.0 s > 3 s) and one 5 s timeout. Fix: one DB-backed action test file plus the policy file, pure payload builders, and a DB-free fixture test. No test was weakened.
 
 ## Cost
 - see ledger

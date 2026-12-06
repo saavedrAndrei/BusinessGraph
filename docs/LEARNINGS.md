@@ -89,3 +89,10 @@ Format:
 - How it was fixed: the test asserts each table through typed `db.select().from(table)` instead of raw `execute()` rows.
 - Proposed system fix: none for the code. Note for T-004/T-007: use the query builder on `Db`, or narrow to the driver handle for raw SQL results. Briefs should call drizzle-kit via the workspace script.
 - Status: fixed
+
+## L-012 (2026-12-06) · T-004 · implementer
+- What went wrong: I split the PGlite-backed tests into 4 files (plus a fixture whose DB sanity test registered in every importer). The ticket filter (`-- actions policy`) passed, but the full suite failed: the existing `createTestDb` check (cold call < 3 s, `testing/ontology.testdb.test.ts`) measured 3.4–4.0 s, because every test file pays its own PGlite cold migration in parallel. Baseline + 2 DB files passed; + 3 failed.
+- Root cause: wrong assumption (test files are free; each one is a parallel cold migration that the timing check feels)
+- How it was fixed: one DB-backed action test file (`actions.golden.test.ts`) plus `policy.test.ts`. Payload builders moved to pure `payloads.ts`, so `actions.events.test.ts` and `actions.rules.test.ts` are DB-free. The fixture's own test is DB-free. No test was weakened.
+- Proposed system fix: test: measure the cold call in isolation or share one migrated template across files (vitest `globalSetup` writing a PGlite dump), owned by a test-infra ticket. Until then, briefs should say "add at most one PGlite test file per ticket", and the coordinator should expect T-005/T-007 merges to push this check over again.
+- Status: open

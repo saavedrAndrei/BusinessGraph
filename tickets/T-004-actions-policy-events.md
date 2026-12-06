@@ -60,4 +60,4 @@ Full plan with rationale: `reports/T-004-impl.md` (round 1, plan only).
 
   Positions are `COALESCE(MAX(position), -1) + 1` while holding the lane lock, which serializes the append race. `item.move` to the item's current stage re-appends it to the end of that column (version +1, one event).
 - Tests to write first: a table-driven AC matrix and GC-05/06/07 at core level, on a small in-test fixture (Harbor: Ana lead, Kenji, Amara; Internal Tools: Priya; Status Agent). Every failure path snapshot-compares `item`, `lane` and `event` before and after. An atomicity test adds a test-only trigger that makes the event insert raise, then checks for `INTERNAL` and no state change. Concurrency: `Promise.all` on PGlite, plus a real-Postgres race test gated on `TEST_DATABASE_URL`. Clock: frozen injected clock, asserting `updatedAt = lastUpdatedAt = occurredAt`. Also a doneAt-derivability check on the payloads.
-- Plan review needed: yes → reviewed by: ____
+- Plan review needed: yes → reviewed by: reviewer, APPROVE (`reports/T-004-review.md`)
