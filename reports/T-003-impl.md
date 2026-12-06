@@ -137,6 +137,7 @@ None planned. Additions beyond the ticket's text, for review: a TRUNCATE trigger
 |---|---|---|
 | verify.sh | `scripts/verify.sh` | not run: plan-only round, no code changed |
 | Ticket checks | `npm test -w packages/core -- ontology` | not run: no tests exist yet |
+| Lockfile consistent | `npm ci` | pass: 253 packages added; audit 5 (1 low, 4 moderate). The lockfile diff is large (+2271/−1120) because of npm re-nesting; root devDeps (vitest, eslint, playwright, typescript, hono) still present |
 | Dependency versions | `npm view <pkg> version` ×5 | drizzle-orm 0.45.4, drizzle-kit 0.31.11, pglite 0.6.1, zod 4.6.7, postgres 4.2.0 |
 
 ## Open issues (questions for plan review)
