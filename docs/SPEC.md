@@ -166,6 +166,7 @@ Error body: `{ "ok": false, "error": { "code", "message", "details"? } }`
 | `NOT_FOUND` | 404 | object doesn't exist **or** caller can't read it (don't leak existence) |
 | `VERSION_CONFLICT` | 409 | `version` doesn't match |
 | `RULE_VIOLATION` | 422 | business rule, `details.rule` names it (e.g. `done_items_cannot_be_deleted`, `phase_not_in_project`) |
+| `RATE_LIMITED` | 429 | too many sign-in attempts from one IP (C-04) |
 | `INTERNAL` | 500 | anything else; no stack traces in the body |
 
 Unknown `:name` → `404 NOT_FOUND`.
@@ -202,9 +203,10 @@ type Board = {
 | `GET /api/session` | — | `{ actor }` or `401` |
 | `DELETE /api/session` | — | `204`, cookie cleared |
 
-- Passcode from env `DEMO_PASSCODE`; compared in constant time; 10 failed attempts per IP per 10 min → `429`.
+- Passcode from env `DEMO_PASSCODE`; compared in constant time; 10 attempts per IP per 10 min → `429 RATE_LIMITED`. An attempt is counted when it starts (in-flight attempts count too) and a successful sign-in releases its own slot. Per serverless instance in R1 (D-024).
+- `GET /api/demo/actors` and `POST /api/session` exist only when `DEMO_MODE=true`; otherwise `404` (D-024).
 - Agent auth: header `Authorization: Bearer cg_agent_<random>`; stored as SHA-256 hash in `ActorToken`; scopes `["read"]`; revoked tokens → `401`.
-- Write requests with a session cookie must send header `X-CG-CSRF: 1` (simple CSRF guard); missing → `403`.
+- Write requests with a session cookie must send header `X-CG-CSRF: 1` (simple CSRF guard); missing → `403`. This includes `POST` and `DELETE /api/session` (blocks login and logout CSRF). Bearer-token requests are exempt (D-024).
 
 ### C-05: MCP tools (stdio, server name `company-graph`)
 Config: env `CG_API_URL`, `CG_AGENT_TOKEN`. Each tool returns one `text` content block containing JSON (and `structuredContent` with the same object). Errors return `isError: true` with `{ code, message }` using C-02 codes.
@@ -247,7 +249,7 @@ Org **Meridian Labs**. `STALE_AFTER_DAYS = 3`. Offsets are days before demo now 
 - **Accessibility:** all actions keyboard-operable with visible focus; labels on all controls; Stale shown as text; WCAG AA contrast; usable at 375 px width.
 - **Security:** user text rendered as text (no `dangerouslySetInnerHTML`); CSRF header on writes; no secrets in the web bundle; `.env` never committed; errors without stack traces.
 - **Observability:** API logs one structured line per request (`method, path, actorId, actorKind, status, ms`); MCP server logs each tool call (`tool, status, ms`) to stderr.
-- **Configuration:** `DATABASE_URL`, `DEMO_MODE`, `DEMO_PASSCODE`, `SESSION_SECRET`, `STALE_AFTER_DAYS` (API); `CG_API_URL`, `CG_AGENT_TOKEN` (MCP).
+- **Configuration:** `DATABASE_URL`, `DEMO_MODE`, `DEMO_PASSCODE`, `SESSION_SECRET`, `STALE_AFTER_DAYS`, `CG_LOCAL_DEV` (dev only: `1` opts into in-memory PGlite, non-Secure cookie and the placeholder secret; never set on a deployed host) (API); `CG_API_URL`, `CG_AGENT_TOKEN` (MCP).
 
 ## 6. Proposed golden cases (blocking, deterministic)
 
@@ -310,6 +312,7 @@ Maps to BUSINESS §5. Run by Andrei with ≥ 3 viewers who didn't build the prod
 | Date | Change | Reason | Ticket | Approved by |
 |---|---|---|---|---|
 | 2026-11-30 | v1 | G3 | — | Andrei |
+| 2026-12-06 | v1.1: C-02 `RATE_LIMITED` 429; C-04 CSRF on `/api/session` writes, demo routes gated on `DEMO_MODE`, attempt counting; §5 `CG_LOCAL_DEV` | Deviations from T-005 plan review and security review | T-005 | Andrei (D-024) |
 
 ## Approval
 - [x] G3 approved by Andrei on: 2026-11-30
