@@ -36,7 +36,16 @@ npm test -w packages/core -- ontology
 - Seed data
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+Full plan (tables, IDs, migrations, test DB, real Postgres, risks): `reports/T-003-impl.md` §Plan. Summary:
+
+- Files to touch (all in `packages/core/` unless noted):
+  - `package.json` (deps, `exports` for `.`, `./db`, `./testing`, scripts `db:generate`, `db:migrate`), `drizzle.config.ts`, `tsconfig.json` (include `drizzle.config.ts`)
+  - `src/ontology/types.ts` (Zod + TS types for C-01/C-06; moved from `src/domain/` per plan review F7), `src/ids.ts` (UUIDv7, no dependency)
+  - `src/db/schema.ts` (8 Drizzle tables), `src/db/client.ts` (`createDb`, `migrateDb`, `Db` type), `src/db/migrate.ts` (CLI), `src/testing/test-db.ts` (`createTestDb`)
+  - `drizzle/0000_<generated>.sql` (drizzle-kit), `drizzle/0001_event_immutable.sql` (hand-written via `drizzle-kit generate --custom`), `drizzle/meta/*`
+  - `src/index.ts`, `src/db/index.ts`, `src/testing/index.ts` (exports)
+  - tests: `src/**/ontology.*.test.ts`
+  - root `.prettierignore` (ignore generated `packages/core/drizzle/meta/`)
+- Approach: Drizzle `pg-core` schema is the single DB definition; drizzle-kit generates SQL; one custom migration adds the event guard trigger. Zod schemas mirror C-01 exactly; DB-only columns (`org_id` on phase/lane/item) stay out of the API types; `doneAt` exists only in Zod. UUIDv7 generated in the app (`$defaultFn`). Timestamps are `timestamptz` in `mode: 'date'`, converted with `toISOString()` by the read layer. `createTestDb()` migrates one in-memory template per test file once, then returns `template.clone()`. Real Postgres via `postgres` (postgres.js) through `createDb({ url })`, which throws without a URL; PGlite only via explicit `createPgliteDb()` (plan review F2). Real-PG test gated on `TEST_DATABASE_URL` (F3/Q6).
+- Tests to write first: `ontology.types.test.ts` (compile-time type equality + parse), `ontology.schema.test.ts` (columns, constraints, FKs, no `done_at`), `ontology.event-guard.test.ts` (UPDATE/DELETE/TRUNCATE blocked; drop + re-migrate works), `ontology.testdb.test.ts` (timing < 1 s, isolation), `ontology.postgres.test.ts` (skipped unless `DATABASE_URL`).
+- Plan review needed: yes → reviewed by: reviewer, round 1 PLAN mode: APPROVE (`reports/T-003-review.md`)
