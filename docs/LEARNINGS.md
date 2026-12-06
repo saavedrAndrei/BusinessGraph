@@ -89,3 +89,10 @@ Format:
 - How it was fixed: the test asserts each table through typed `db.select().from(table)` instead of raw `execute()` rows.
 - Proposed system fix: none for the code. Note for T-004/T-007: use the query builder on `Db`, or narrow to the driver handle for raw SQL results. Briefs should call drizzle-kit via the workspace script.
 - Status: fixed
+
+## L-012 (2026-12-06) · T-005 · implementer
+- What went wrong: two test mistakes, both caught by running the tests. (1) A file-level `afterEach(close)` also ran after a `describe` that had no DB setup, so it closed an already-closed PGlite ("PGlite is closed"). (2) A logging test registered its observer middleware *after* `requireAuth`, so it never ran on the `401` short-circuit. Also, `prettier --write` needed two passes on one file before `--check` passed.
+- Root cause: model error (Hono runs middleware in registration order; a handler that returns without `next()` skips everything registered later)
+- How it was fixed: moved the pure passcode test into its own file; the observer wraps the app from outside (`outer.use(...)` then `outer.route('/', app)`), like T-008's request logger will.
+- Proposed system fix: none. Note for T-008: mount the request logger *before* `csrfGuard`/`requireAuth` and read `authFailure` / `clientIpAnomaly` after `await next()`.
+- Status: fixed

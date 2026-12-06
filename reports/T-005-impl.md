@@ -1,7 +1,9 @@
-# T-005 implementation report (round 1, PLAN ONLY)
+# T-005 implementation report (round 1, BUILD)
 
 - Agent: implementer · Branch: t005-auth · Date: 2026-12-06
-- Status: done (plan written, waiting for plan review; no code written)
+- Status: done (built from the approved plan; all 7 plan-review findings and Q1–Q6 decisions applied)
+
+The plan below is the approved plan, kept as written. Where the build differs from it, the change is listed under "Done" → "Changes from the plan".
 
 ## Plan
 
@@ -188,32 +190,67 @@ None. I'm using `node:crypto`, `hono/cookie` and `@hono/node-server/conninfo`, w
 5. Gate `GET /api/demo/actors` and `POST /api/session` on `DEMO_MODE=true` (otherwise `404`)? This means Vercel must set `DEMO_MODE=true`.
 6. `RequestIdentity.kind` is the credential kind (`session` | `token`), and person sessions get an internal `write` scope. OK for T-008?
 
+## Plan review decisions applied
+| Item | Applied as |
+|---|---|
+| Q1 stateless sign-out | Accepted. Ops note in `apps/api/src/auth/config.ts` header: a copied cookie stays valid until `exp` (≤ 12 h); rotating `SESSION_SECRET` revokes every session. |
+| Q2 per-instance limiter | Accepted. "10 × warm instances, resets on cold start" caveat in the `rate-limit.ts` header comment and under Deviations. |
+| Q3 `RATE_LIMITED` / 429 | Built (`errors.ts`, `routes.ts`), with `Retry-After`. Deviation. |
+| Q4 CSRF on `POST`/`DELETE /api/session` | Built; Bearer exempt. Deviation. |
+| Q5 `DEMO_MODE` gate | `GET /api/demo/actors` and `POST /api/session` → `404 NOT_FOUND` unless `DEMO_MODE=true`. Deviation. |
+| Q6 / F1 `kind` | TSDoc on `RequestIdentity.kind`: credential kind, NOT actor kind; log `actorKind` from `identity.actor.kind`. |
+| F2 `Secure` | `secureCookies = NODE_ENV==='production' \|\| VERCEL==='1'`; one config test for each. |
+| F3 client IP | On Vercel, a missing `x-real-ip` → `{ ip: 'unknown', anomaly: 'missing_x_real_ip' }`; routes put it on `c.set('clientIpAnomaly', …)` (no logging, per F5). `::ffff:a.b.c.d` normalised. Tested. |
+| F4 allowlist | `PUBLIC_ROUTES` is an exact `Set` of `"METHOD /path"`. Tests: `/api/session/x`, `/api/demo/actors/extra`, `PUT /api/session` → `401`. |
+| F5 logging | No logger in T-005. `requireAuth` does `c.set('authFailure', reason)`. Logging test asserts no passcode, token, cookie or secret reaches `console`, and that an outer middleware (T-008's logger stand-in) reads `authFailure`. |
+| F6 placeholder secret | With `NODE_ENV=production` or `VERCEL=1`, a `SESSION_SECRET` equal to the `.env.example` placeholder (or containing `fake-`) is refused. Tested both ways; still allowed locally. |
+| F7 `iat` / `exp` | `iat <= now + 60 s` and `exp - iat === 43200` enforced in `readSessionCookie`. Tested. |
+
 ## Done
-Plan only. No code yet.
+- **Core `@cg/core/auth`** (new subpath export): `AuthProvider`, `RequestIdentity`, `AuthResult`, `Scope`, `CredentialKind`; `createAgentToken`, `resolveAgentToken`, `hashAgentToken`, `generateAgentToken`, `AGENT_TOKEN_RE`; `findActorById`, `listPersonActors`, `toActor`; `SessionRequest` (Zod body schema for `POST /api/session`).
+- **API** `apps/api/src/auth/`: config (fail closed), C-02 error body, signed `cg_session` cookie with payload expiry, constant-time passcode, sliding-window failure limiter, client-IP resolver, demo `AuthProvider`, `csrfGuard` + default-deny `requireAuth`, demo routes. `createApp({ db, config, now?, clientIp? })` replaces the old module-level `app`; `start({ port, app })`; `main.ts` builds `db` via `createDb({ url: DATABASE_URL })` and `config` via `loadAuthConfig(process.env)`.
+- **GC-13 API part** passes (`auth.gc13.test.ts`).
+
+**Changes from the plan (all small):**
+- Session cookie verification uses `parseSigned` / `serializeSigned` from `hono/utils/cookie` (the same HMAC-SHA256 + `crypto.subtle.verify` code as `setSignedCookie`), so the provider works from plain `Headers`, with no Hono context. Checked in `node_modules/hono/dist/utils/cookie.js`: a malformed signature makes the key absent (not `false`), so both cases map to `invalid`.
+- The socket address is read from `c.env.incoming.socket.remoteAddress` with safe narrowing instead of `@hono/node-server/conninfo`, which throws when `c.env` is empty (`app.request()` in tests).
+- `SessionRequest` lives in core so the API validates with Zod without a new direct `zod` dependency.
+- Test files: `demo-actors` cases are in `auth.session.test.ts`; core actor tests are in `auth.tokens.test.ts`. `server.test.ts` gained one extra case (sign-in over a real socket); existing assertions unchanged.
+- `src/index.ts` in core is untouched (the subpath export is enough).
 
 ## Files changed
-- `tickets/T-005-auth.md` (Plan section)
-- `reports/T-005-impl.md` (this file)
+- Core: `packages/core/package.json` (`./auth` export), `packages/core/src/auth/{types,actors,tokens,session-request,index}.ts`, `packages/core/src/auth/auth.tokens.test.ts`
+- API: `apps/api/src/{app,server,main}.ts`, `apps/api/src/{app,server}.test.ts`, `apps/api/src/auth/{config,errors,session,passcode,rate-limit,client-ip,demo-provider,middleware,routes,test-fixture}.ts`, `apps/api/src/auth/auth.{session,passcode,rate-limit,middleware,gc13,config,logging}.test.ts`
+- `docs/LEARNINGS.md` (L-012), `reports/T-005-impl.md`
 
 ## Interfaces created or changed
-Proposed, not yet built: `@cg/core/auth` (`AuthProvider`, `RequestIdentity`, `createAgentToken`, `resolveAgentToken`, `hashAgentToken`), and `createApp(deps)` in `apps/api`.
+- `@cg/core/auth` as listed above. `RequestIdentity = { actor: Actor; kind: 'session'|'token'; scopes: readonly ('read'|'write')[] }`. Sessions get `['read','write']`, tokens their row scopes (`['read']`).
+- `createAgentToken(db, { actorId, now? }) → { tokenId, token }` for the T-006 seed. It throws unless the actor is an agent. The seed CLI prints `token` once.
+- `apps/api`: `createApp(deps): Hono<AppEnv>`, where `AppEnv.Variables = { identity, authFailure, clientIpAnomaly }`. T-008 mounts its routes on this app; they are protected by default. `start({ port, app })`.
+- `main.ts` now needs `DATABASE_URL` and a valid `SESSION_SECRET` (plus `DEMO_PASSCODE` when `DEMO_MODE=true`) at startup.
 
 ## Deviations from spec
-- Proposed: a `429 RATE_LIMITED` error code, which isn't in the C-02 table (Question 3).
-- Proposed: the CSRF header is also required on `POST` and `DELETE /api/session` (Question 4).
+- **C-02:** new error code `RATE_LIMITED` / `429` (with `Retry-After`) for the passcode limit. Approved in plan review Q3; needs folding into the C-02 table.
+- **C-04:** `X-CG-CSRF: 1` is also required on `POST` and `DELETE /api/session` (not only on cookie-authenticated writes); Bearer requests are exempt. Approved Q4.
+- **C-04:** `GET /api/demo/actors` and `POST /api/session` return `404 NOT_FOUND` unless `DEMO_MODE=true`. Vercel must set `DEMO_MODE=true`. Approved Q5.
+- **C-04 rate limit:** in memory and per instance, so the effective limit is 10 × warm instances and resets on cold start. Approved Q2.
+- **C-04 sign-out:** stateless; a copied cookie stays valid until `exp` (≤ 12 h). Rotating `SESSION_SECRET` revokes all sessions. Approved Q1.
 
 ## Self-verification
 | Check | Command | Result |
 |---|---|---|
-| deps install | `npm ci` | added 253 packages, OK |
-| verify.sh | not run (plan only, no code changed) | n/a |
-| Ticket checks | not run (plan only) | n/a |
+| Full verify | `scripts/verify.sh` | `verify: OK` (structure, secrets, protected paths, typecheck, lint + prettier, tests: core 31 passed / 1 skipped, api 44 passed, mcp 2 passed; build; e2e 1 passed) |
+| Ticket check | `npm test -w apps/api -- auth` | 7 files, 41 passed |
+| Core auth | `npm test -w packages/core -- auth` | 1 file, 9 passed |
 
 ## Open issues
-- The six questions above.
+- `npm run dev -w apps/api` now needs `DATABASE_URL` (by design `createDb` has no silent PGlite fallback). Update the CLAUDE.md "Run locally" line, or T-006 adds a local-dev path.
+- `HEAD /api/health` gets `401` (the allowlist is an exact `GET`). Harmless; say if you want `HEAD` allowed.
+- `apps/api/src/auth/test-fixture.ts` isn't a `*.test.ts`, so `tsc -p tsconfig.build.json` emits it into `dist/`. It's harmless (it only imports `@cg/core/testing`), but T-008 could exclude it.
+- L-012 might clash with an entry number from the parallel T-004 branch at merge.
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
-- None this round.
+- L-012: a file-level `afterEach` closed a DB twice, and the logging observer was registered after `requireAuth`, so it never ran on the 401. Both were caught by running the tests. Fixed by moving the passcode test into its own file and wrapping the app from outside.
 
 ## Cost
 - see ledger
