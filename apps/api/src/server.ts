@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server';
+import type { Hono } from 'hono';
 import type { AddressInfo } from 'node:net';
-import { app } from './app.js';
+import type { AppEnv } from './app.js';
 
 export interface RunningServer {
   port: number;
@@ -8,10 +9,10 @@ export interface RunningServer {
 }
 
 /** Starts the API on 127.0.0.1. Port 0 picks a free port (tests). */
-export function start(opts: { port: number }): Promise<RunningServer> {
+export function start(opts: { port: number; app: Hono<AppEnv> }): Promise<RunningServer> {
   return new Promise((resolve) => {
     const server = serve(
-      { fetch: app.fetch, port: opts.port, hostname: '127.0.0.1' },
+      { fetch: opts.app.fetch, port: opts.port, hostname: '127.0.0.1' },
       (info: AddressInfo) => {
         resolve({
           port: info.port,

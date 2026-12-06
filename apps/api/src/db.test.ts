@@ -1,0 +1,59 @@
+// openDb picks the database the way main.ts needs it (review T-005 finding 1).
+// Env values are fictional and built in code; .env is never read.
+import { describe, expect, it, vi } from 'vitest';
+import { createApp } from './app.js';
+import { loadAuthConfig } from './auth/config.js';
+import { openDb, PGLITE_NOTICE } from './db.js';
+
+const DEV_ENV = {
+  SESSION_SECRET: 'dev-only-fake-session-secret-0123456789',
+  DEMO_MODE: 'true',
+  DEMO_PASSCODE: 'fake-demo-passcode',
+  CG_LOCAL_DEV: '1',
+};
+
+describe('openDb', () => {
+  it('uses Postgres when DATABASE_URL is set (no connection until the first query)', async () => {
+    const log = vi.fn();
+    const handle = await openDb(
+      { DATABASE_URL: 'postgres://fake:fake@127.0.0.1:1/fake', NODE_ENV: 'production' },
+      log,
+    );
+    expect('client' in handle).toBe(false); // not the PGlite handle
+    expect(log).not.toHaveBeenCalled();
+    await handle.close();
+  });
+
+  it('local demo dev: migrated in-memory PGlite, one notice line, and the main.ts startup path serves requests', async () => {
+    const log = vi.fn();
+    // Same steps as main.ts, minus the socket.
+    const config = loadAuthConfig(DEV_ENV);
+    const handle = await openDb(DEV_ENV, log);
+    try {
+      expect('client' in handle).toBe(true);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledWith(PGLITE_NOTICE);
+
+      const app = createApp({ db: handle.db, config });
+      const health = await app.request('/api/health');
+      expect(health.status).toBe(200);
+      expect(await health.json()).toEqual({ ok: true });
+      // Hits the actor table: proves migrations ran (empty until T-006 seeds).
+      const actors = await app.request('/api/demo/actors');
+      expect(actors.status).toBe(200);
+      expect(await actors.json()).toEqual({ actors: [] });
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it.each([
+    ['production', { ...DEV_ENV, NODE_ENV: 'production' }],
+    ['Vercel', { ...DEV_ENV, VERCEL: '1' }],
+    ['demo mode off', { ...DEV_ENV, DEMO_MODE: 'false' }],
+    ['CG_LOCAL_DEV missing, NODE_ENV unset (security #3)', { ...DEV_ENV, CG_LOCAL_DEV: undefined }],
+    ['CG_LOCAL_DEV not exactly "1"', { ...DEV_ENV, CG_LOCAL_DEV: 'yes' }],
+  ])('throws without DATABASE_URL (%s)', async (_name, env) => {
+    await expect(openDb(env, vi.fn())).rejects.toThrow(/DATABASE_URL is required/);
+  });
+});

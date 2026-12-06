@@ -19,6 +19,11 @@
       "types": "./dist/actions/index.d.ts",
       "default": "./dist/actions/index.js"
     },
+    "./auth": {
+      "@cg/source": "./src/auth/index.ts",
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
     "./testing": {
       "@cg/source": "./src/testing/index.ts",
       "types": "./dist/testing/index.d.ts",

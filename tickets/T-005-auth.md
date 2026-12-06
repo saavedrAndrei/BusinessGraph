@@ -37,7 +37,18 @@ npm test -w apps/api -- auth
 - Real OIDC
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+The full plan, with its rationale and six review questions, is in `reports/T-005-impl.md` §Plan.
+
+- **Files to touch:**
+  - Core: `packages/core/src/auth/{types,tokens,actors,index}.ts` plus tests, and one `"./auth"` export in `packages/core/package.json`. Nothing else in core: no `schema.ts`, `drizzle/`, `actions/` or `policy/`.
+  - API: `apps/api/src/auth/{config,errors,session,passcode,rate-limit,client-ip,demo-provider,middleware,routes}.ts` plus `auth.*.test.ts`. Also `app.ts`, `server.ts` and `main.ts` for the `createApp(deps)` wiring, and the existing `app.test.ts` and `server.test.ts`, whose assertions stay the same.
+- **Approach:**
+  - `AuthProvider.authenticate(headers) → AuthResult` returns `{ actor: Actor, kind: 'session'|'token', scopes }`. A demo provider in the API implements it.
+  - `cg_session` is signed with Hono's `setSignedCookie` (HMAC-SHA256 with `SESSION_SECRET`). The payload `{v,sub,iat,exp}` carries the expiry, which is checked against the injected clock. The cookie is httpOnly, SameSite=Lax, `Max-Age=43200`, and Secure when `NODE_ENV=production`.
+  - The passcode is checked with `timingSafeEqual` on SHA-256 digests. All three failure cases return one identical `401` body.
+  - Rate limit: a sliding window in memory, 10 failures per IP per 10 min → `429`. The IP is the socket address locally and `x-real-ip` only on Vercel. A success doesn't reset the counter.
+  - Agent tokens are `cg_agent_` + 32 random bytes in base64url. The SHA-256 hex is stored, and lookup is by hash; revoked → `401`. The seed calls `createAgentToken(db, {actorId})` from `@cg/core/auth`, which returns the plaintext once.
+  - Middleware is default-deny on `/api/*` with a public allowlist. A Bearer header takes precedence over the cookie, with no fallback. A non-GET request without Bearer must send `X-CG-CSRF: 1`, otherwise `403`.
+  - Demo routes are gated on `DEMO_MODE=true`. Configuration fails closed: there is no default secret.
+- **Tests to write first:** core token and actor tests. API tests for session, passcode, rate limit, middleware/CSRF, demo actors, config and logging, plus GC-13 (API part). All use `createTestDb()`, a fixture built in the test, an injected clock and `app.request()`.
+- **Plan review needed:** yes → reviewed by: ____
