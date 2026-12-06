@@ -3,14 +3,12 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W3 (T-003) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $11.17
+Current phase: **B: execution, W4 (T-004 ∥ T-005) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $27.14
 
 ## Now
 -
 
 ## Next
-- [T-004] Actions, policy, events — implementer — branch: t004-actions-policy-events — depends on: T-003 — budget: $10 · spent: $0
-- [T-005] Auth — implementer — branch: t005-auth — depends on: T-003 — budget: $10 · spent: $0
 - [T-006] Seed + demo reset — implementer — branch: t006-seed-demo-reset — depends on: T-004, T-005 — budget: $5 · spent: $0
 - [T-007] Read queries — implementer — branch: t007-read-queries — depends on: T-004 — budget: $5 · spent: $0
 - [T-008] API routes — implementer — branch: t008-api-routes — depends on: T-005, T-006, T-007 — budget: $5 · spent: $0
@@ -27,9 +25,11 @@ Current phase: **B: execution, W3 (T-003) ready to merge** · Release: v1 · Dem
 -
 
 ## Ready to merge
-- [T-003] Ontology schema, migrations, test DB helper — PR #12 — branch: t003-ontology-schema — budget: $10 · spent: $4.88 — round 1/3 — gates: plan APPROVE · impl done · test PASS (AC1–5; **AC6 real Postgres SKIPPED, leave unticked until a TEST_DATABASE_URL run is logged**) · review NO BLOCKERS (4 minor). Built locally (cloud run deferred).
+- [T-004] Actions, policy, events — PR #14 — branch: t004-actions-policy-events — budget: $10 · spent: $7.47 — round 2/3 — gates: plan APPROVE · test PASS (AC1–6, GC-05/06/07) · review NO BLOCKERS · security PASS (0H/0M/4L). R2 fixed flaky core suite (timing test isolated). **Gate for T-008: run actions.postgres with TEST_DATABASE_URL before exposing writes.** Merge FIRST.
+- [T-005] Auth — PR #15 — branch: t005-auth — budget: $10 · spent: $8.50 — round 3/3 — gates: plan APPROVE · test PASS (AC1–6, GC-13 API) · review NO BLOCKERS · security PASS after R3 (rate-limit race fixed). **Waiting on Andrei:** approve 4 contract deviations (429 RATE_LIMITED, CSRF on /api/session, DEMO_MODE gating, CG_LOCAL_DEV) and decide the open low (.env.example ships CG_LOCAL_DEV=1). Conflicts after #14: package.json exports + LEARNINGS numbering (trial merge green).
 
 ## Done
+- [T-003] Ontology schema, migrations, test DB helper — PR #12 merged 2026-12-06 — spent $4.88 of $10 — 1 round. AC6 (real Postgres) still unproven: run with TEST_DATABASE_URL
 - [T-002] Monorepo scaffold, verify.sh, CI — PR #10 merged — spent $4.79 of $10 — 2 rounds
 - [T-001] Cost capture (calibration) — PR #6 merged 2026-11-30 — spent $1.50 of $5 — 1 round. Scripts merged without +x; call them via `bash`
 - [A0] System setup — agents, run-agent.sh, protect-paths hook (PR #4), golden + agent cases (PR #5) — 2026-11-30
