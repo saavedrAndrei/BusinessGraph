@@ -37,7 +37,27 @@ npm test -w packages/core -- actions policy
 - Auth/session (T-005)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+Full plan with rationale: `reports/T-004-impl.md` (round 1, plan only).
+
+- Files to touch (only `src/actions/`, `src/policy/`, tests, one export line each in `package.json` and `src/index.ts`; no `schema.ts`/`drizzle/` change):
+  - `packages/core/src/actions/schemas.ts`: Zod input schemas, `ActionErrorCode`, result types. No DB imports, so it's safe for the web bundle and re-exported from the root (`src/index.ts`, +1 line).
+  - `packages/core/src/actions/run-action.ts`: `runAction`, the registry, the transaction, events.
+  - `packages/core/src/actions/errors.ts`: the `ActionError` class, thrown inside the transaction to roll back.
+  - `packages/core/src/actions/index.ts`: new subpath `@cg/core/actions` (+1 `exports` entry in `package.json`). Exports `runAction`, types and the policy helpers.
+  - `packages/core/src/policy/write-policy.ts`: `isProjectMember`, `canWriteLane` and `assertPersonActor`. These are pure checks plus one membership query.
+  - Tests: `src/actions/actions.fixture.ts` (test-only), `src/actions/actions.*.test.ts`, `src/policy/policy.test.ts`.
+- Approach: `runAction(ctx: { db, clock, onInternalError? }, actor: Actor, name: string, input: unknown)` returns `Promise<ActionSuccess | ActionFailure>`, which mirrors the C-02 body. The order of checks:
+  1. Unknown name → `NOT_FOUND`.
+  2. Actor is an agent (or missing in DB) → `FORBIDDEN`.
+  3. Zod input schema fails → `VALIDATION_FAILED`. It's state-independent, so it leaks nothing.
+  4. Open a transaction. Target doesn't exist, or caller isn't a `project_member` → `NOT_FOUND`.
+  5. Not the caller's lane → `FORBIDDEN`.
+  6. Lock the lane row `FOR UPDATE`, then re-read the item `FOR UPDATE`.
+  7. Rules → `RULE_VIOLATION`.
+  8. Conditional `UPDATE`/`DELETE … WHERE id AND version` returns 0 rows → `VERSION_CONFLICT`.
+  9. Write `lane.last_updated_at`.
+  10. Insert exactly one event (C-06 payload, checked with `EventPayload.parse`). All timestamps come from one `ctx.clock()` read.
+
+  Positions are `COALESCE(MAX(position), -1) + 1` while holding the lane lock, which serializes the append race. `item.move` to the item's current stage re-appends it to the end of that column (version +1, one event).
+- Tests to write first: a table-driven AC matrix and GC-05/06/07 at core level, on a small in-test fixture (Harbor: Ana lead, Kenji, Amara; Internal Tools: Priya; Status Agent). Every failure path snapshot-compares `item`, `lane` and `event` before and after. An atomicity test adds a test-only trigger that makes the event insert raise, then checks for `INTERNAL` and no state change. Concurrency: `Promise.all` on PGlite, plus a real-Postgres race test gated on `TEST_DATABASE_URL`. Clock: frozen injected clock, asserting `updatedAt = lastUpdatedAt = occurredAt`. Also a doneAt-derivability check on the payloads.
+- Plan review needed: yes → reviewed by: reviewer, APPROVE (`reports/T-004-review.md`)

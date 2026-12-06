@@ -14,3 +14,19 @@ date,release,phase,ticket,round,agent,model,input_tokens,output_tokens,cost_usd,
 2026-12-06,v1,B,T-003,1,implementer,claude-opus-5-5,2796678,42036,2.2158803999999996,6.1,,done,build
 2026-12-06,v1,B,T-003,1,tester,claude-sonnet-5-5,456057,5663,0.2818919000000001,1,,PASS,
 2026-12-06,v1,B,T-003,1,reviewer,claude-opus-5-5,631090,7427,0.7355247999999999,1.5,,NO BLOCKERS,code review
+2026-12-06,v1,B,T-004,1,implementer,claude-opus-5-5,449536,17676,0.831475,2.8,,plan done,plan only
+2026-12-06,v1,B,T-005,1,implementer,claude-opus-5-5,705952,20420,1.0074315999999999,3.3,,plan done,plan only
+2026-12-06,v1,B,T-004,1,reviewer,claude-opus-5-5,824684,13236,0.8539575999999998,2.1,,approve,plan review
+2026-12-06,v1,B,T-005,1,reviewer,claude-opus-5-5,472518,9471,0.6234084,1.7,,approve,plan review
+2026-12-06,v1,B,T-005,1,implementer,claude-opus-5-5,2835207,50420,2.4434414000000007,7.5,,done,build
+2026-12-06,v1,B,T-005,1,tester,claude-sonnet-5-5,690285,8536,0.359761,1.5,,pass,
+2026-12-06,v1,B,T-005,1,reviewer,claude-opus-5-5,667227,7951,0.7266730000000001,1.8,,NO BLOCKERS,code review
+2026-12-06,v1,B,T-004,1,implementer,claude-opus-5-5,5066552,77101,3.6575844,12.7,,done,build
+2026-12-06,v1,B,T-004,1,tester,claude-sonnet-5-5,454312,5245,0.2802207,1.6,,PASS (THE CORE TEST SUITE IS FLAKY; THIS IS OUTSIDE T-004'S CODE),
+2026-12-06,v1,B,T-005,2,implementer,claude-opus-5-5,1209814,16262,0.9916653999999999,3.4,,done,fix review findings
+2026-12-06,v1,B,T-004,2,implementer,claude-opus-5-5,433918,6072,0.4570406000000001,1.9,,"done. The core suite passed every run. The `createTestDb` timing test now runs alone, after all the other core tests finish. Only `packages/core/vitest.config.ts` changed: it now has two Vitest projects, the parallel `core` set and the `timing` file. The timing limits and all other tests are unchanged, and new test files join `core` automatically. I didn't cap `maxWorkers` because no test came close to the 5 s timeout (slowest about 1.7 s).",suite stability fix
+2026-12-06,v1,B,T-005,2,security-reviewer,claude-opus-5-5,328711,10865,0.6193139999999999,1.9,,FINDINGS,
+2026-12-06,v1,B,T-004,2,reviewer,claude-opus-5-5,974207,11953,0.9325983999999999,1.9,,NO BLOCKERS,code review
+2026-12-06,v1,B,T-004,2,security-reviewer,claude-opus-5-5,255418,6342,0.460867,1.2,,PASS,
+2026-12-06,v1,B,T-005,3,implementer,claude-opus-5-5,1351716,17108,1.0981724000000004,3.6,,done,security fix
+2026-12-06,v1,B,T-005,3,security-reviewer,claude-opus-5-5,403112,10162,0.6300317999999999,1.9,,PASS,re-check

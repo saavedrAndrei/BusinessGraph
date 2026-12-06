@@ -90,21 +90,27 @@ Format:
 - Proposed system fix: none for the code. Note for T-004/T-007: use the query builder on `Db`, or narrow to the driver handle for raw SQL results. Briefs should call drizzle-kit via the workspace script.
 - Status: fixed
 
-## L-012 (2026-12-06) · T-005 · implementer
+## L-012 (2026-12-06) · T-004 · implementer
+- What went wrong: I split the PGlite-backed tests into 4 files (plus a fixture whose DB sanity test registered in every importer). The ticket filter (`-- actions policy`) passed, but the full suite failed: the existing `createTestDb` check (cold call < 3 s, `testing/ontology.testdb.test.ts`) measured 3.4–4.0 s, because every test file pays its own PGlite cold migration in parallel. Baseline + 2 DB files passed; + 3 failed.
+- Root cause: wrong assumption (test files are free; each one is a parallel cold migration that the timing check feels)
+- How it was fixed: one DB-backed action test file (`actions.golden.test.ts`) plus `policy.test.ts`. Payload builders moved to pure `payloads.ts`, so `actions.events.test.ts` and `actions.rules.test.ts` are DB-free. The fixture's own test is DB-free. No test was weakened.
+- Proposed system fix: test: measure the cold call in isolation or share one migrated template across files (vitest `globalSetup` writing a PGlite dump), owned by a test-infra ticket. Until then, briefs should say "add at most one PGlite test file per ticket", and the coordinator should expect T-005/T-007 merges to push this check over again.
+- Round 2 fix (T-004): the round 1 suite still failed 2/3 runs under load. `packages/core/vitest.config.ts` now has two Vitest projects: `core` (every `src/**/*.test.ts` except timing files, parallel, `groupOrder: 0`) and `timing` (`ontology.testdb.test.ts` alone, `groupOrder: 1`, no file parallelism). The measurement runs after the rest finishes, without contention. The timing assertions are unchanged. New test files join `core` automatically, so the "one PGlite file per ticket" limit is lifted. Rule: a test that measures wall-clock time goes in `TIMING_FILES` and nowhere else.
+## L-013 (2026-12-06) · T-005 · implementer
 - What went wrong: two test mistakes, both caught by running the tests. (1) A file-level `afterEach(close)` also ran after a `describe` that had no DB setup, so it closed an already-closed PGlite ("PGlite is closed"). (2) A logging test registered its observer middleware *after* `requireAuth`, so it never ran on the `401` short-circuit. Also, `prettier --write` needed two passes on one file before `--check` passed.
 - Root cause: model error (Hono runs middleware in registration order; a handler that returns without `next()` skips everything registered later)
 - How it was fixed: moved the pure passcode test into its own file; the observer wraps the app from outside (`outer.use(...)` then `outer.route('/', app)`), like T-008's request logger will.
 - Proposed system fix: none. Note for T-008: mount the request logger *before* `csrfGuard`/`requireAuth` and read `authFailure` / `clientIpAnomaly` after `await next()`.
 - Status: fixed
 
-## L-013 (2026-12-06) · T-005 · implementer
+## L-014 (2026-12-06) · T-005 · implementer
 - What went wrong: adding one test file that boots a fresh PGlite made an unrelated test (`auth.tester.test.ts`, first test) time out at vitest's 5 s default. That test passed alone. Also, round 1 left a stale `dist/auth/test-fixture.js`; `tsc` never cleans `dist/`, so a new build exclude doesn't remove old output.
 - Root cause: tool behavior. Each test file builds its own migrated PGlite template (~5 s under parallel load), so the first test in each file was already near the limit, and more parallel boots push it over.
 - How it was fixed: `testTimeout: 30_000` in `apps/api/vitest.config.ts` (no assertions changed). I checked the exclude with `tsc --listFilesOnly`, not by looking at `dist/`.
 - Proposed system fix: if more PGlite test files are added, share one migrated template per worker (vitest `globalSetup`, or a cached dump) instead of raising timeouts again. Consider `rm -rf dist` (or `tsc --build --clean`) before `build` in `verify.sh`.
 - Status: fixed
 
-## L-014 (2026-12-06) · T-005 · implementer
+## L-015 (2026-12-06) · T-005 · implementer
 - What went wrong: for the rate-limit race fix (reserve the attempt before the first await) I first drafted a test asserting that 12 *parallel correct* sign-ins all get `204`. With reservations that can't hold: in-flight attempts count, so requests 11 and 12 get `429` until the earlier ones release. I caught it while re-reading, before running it, and replaced it with a sequential "successes release their reservation" test plus a `release` unit test. Separately, `scripts/verify.sh` failed once on an unrelated `packages/core` timing assertion (cold PGlite 3.4 s > 3 s) and passed on the re-run.
 - Root cause: model error (I kept the old "only failures count" mental model after changing the design to "every attempt counts until released")
 - How it was fixed: test rewritten. Documented that concurrent in-flight sign-ins from one IP share the 10-slot budget.
