@@ -254,3 +254,39 @@ None. I'm using `node:crypto`, `hono/cookie` and `@hono/node-server/conninfo`, w
 
 ## Cost
 - see ledger
+
+---
+
+# Round 2 (FIX, from `reports/T-005-review.md` round 1)
+
+## Plan
+Fix review findings 1, 2, 4, 5 and 7 only. Findings 3 (C-02 `INTERNAL` handler) and 6 (merge order with T-004) are handed off and untouched. Tests come first for each behavior change: `openDb` (3 paths plus the startup path), and `HEAD` on the allowlist.
+
+## Changes
+| Finding | Change | Test |
+|---|---|---|
+| 1 (major) local dev doesn't start | New `apps/api/src/db.ts` `openDb(env, log?)`: with `DATABASE_URL` → `createDb({url})` (migrations stay a deploy step). Else, if `DEMO_MODE==='true'`, `NODE_ENV!=='production'` and `VERCEL!=='1'` → `createPgliteDb()` + `migrate()`, and it logs one line, `db: in-memory PGlite, empty until seeded (T-006)`. Otherwise it throws (fail closed). `main.ts` uses it. `CLAUDE.md` "Run locally" now reads `SESSION_SECRET=<any 32+ chars> DEMO_MODE=true DEMO_PASSCODE=<any> npm run dev -w apps/api` (placeholders only), with a note to run `db:migrate` first when `DATABASE_URL` is set. | `apps/api/src/db.test.ts`: URL path (fake URL, `postgres` doesn't connect until the first query, no notice); PGlite dev path plus the **main.ts startup path** (`loadAuthConfig` → `openDb` → `createApp` → `GET /api/health` 200 `{ok:true}`, and `GET /api/demo/actors` 200 `{actors:[]}`, which proves the migrations ran); throws without a URL for production, Vercel and demo-off (3 cases). |
+| 2 logging test name | Renamed to `sets authFailure on the context for the outer logger (undefined on success, "invalid" on a bad bearer)`, with a comment that the console half is only a regression guard. No assertions changed. | same test |
+| 4 `HEAD /api/health` → 401 | `requireAuth` maps `HEAD` to `GET` when building the allowlist key. | `auth.middleware.test.ts`: `HEAD /api/health` → 200; `HEAD /api/session` (protected GET path) → 401 |
+| 5 fixture in `dist/` | A rename can't get it into the existing `*.test.ts` exclude: vitest would collect `*.test.ts` and fail on a file with no tests. So I added a narrow exclude, `src/auth/test-fixture.ts`, to `apps/api/tsconfig.build.json`. | `npx tsc -p apps/api/tsconfig.build.json --listFilesOnly` no longer lists `test-fixture.ts` (13 `apps/api/src` files, all production). A stale `dist/auth/test-fixture.js` from round 1 stays on disk because `tsc` doesn't clean, and `dist/` is gitignored. |
+| 7 timing comment | Now reads: "Both checks always run (no short-circuit), and either failure gets the same body." `Promise.all` is kept. | n/a |
+
+Also changed: `apps/api/vitest.config.ts` `testTimeout: 30_000`. With the new PGlite-booting test file, `auth.tester.test.ts`'s first test (which builds a PGlite template) timed out at the 5 s default under parallel load. It passed alone. No assertions changed. See L-013.
+
+## Self-verification (round 2)
+| Check | Command | Result |
+|---|---|---|
+| Full verify | `scripts/verify.sh` | `verify: OK` (typecheck, lint + prettier, core 31 passed / 1 skipped, api 11 files / 56 passed, mcp 2, build, e2e 1) |
+| Ticket check | `npm test -w apps/api -- auth` | 8 files, 48 passed |
+| API workspace | `npm test -w apps/api` | 11 files, 56 passed |
+| Build excludes fixture | `npx tsc -p apps/api/tsconfig.build.json --listFilesOnly` | `test-fixture.ts` not listed |
+
+## Hand-offs to T-008
+- **Acceptance item:** the request log line contains no secrets. For the same requests as `auth.logging.test.ts` (good and bad passcode, session cookie, good and bad bearer), the line T-008's logger writes must not contain any value in that test's secret list: `TEST_PASSCODE`, `'wrong-passcode-123'`, the agent token plaintext, the cookie value and `TEST_SECRET`. Reuse that list.
+- Finding 3: the shared `onError` should return the C-02 `INTERNAL` body instead of Hono's plain-text 500.
+
+## Deviations from spec
+- none in round 2
+
+## Mistakes and fixes
+- L-013: a new PGlite test file pushed an existing first test over vitest's 5 s timeout; there was also a stale `dist/` artifact.

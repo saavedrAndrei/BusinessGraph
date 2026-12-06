@@ -85,6 +85,12 @@ describe('requireAuth', () => {
     ).toBe(401);
     expect((await f.app.request('/api/session')).status).toBe(401);
   });
+
+  it('HEAD uses the GET allowlist entry (health probes), and only that', async () => {
+    expect((await f.app.request('/api/health', { method: 'HEAD' })).status).toBe(200);
+    // HEAD on a protected GET path still needs auth.
+    expect((await f.app.request('/api/session', { method: 'HEAD' })).status).toBe(401);
+  });
 });
 
 describe('CSRF guard', () => {

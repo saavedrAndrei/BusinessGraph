@@ -27,7 +27,9 @@ afterEach(async () => {
 });
 
 describe('auth logging', () => {
-  it('leaks no secrets to the console and exposes the failure reason on the context', async () => {
+  // Real guarantee today: `authFailure` on the context. The console half is a regression guard
+  // (T-005 writes nothing to the console); T-008 reuses the secret list for its request log line.
+  it('sets authFailure on the context for the outer logger (undefined on success, "invalid" on a bad bearer)', async () => {
     let seenReason: unknown;
     f.app.get('/api/probe', (c) => c.json({ ok: true }));
     // Stand-in for T-008's request logger: outermost middleware reading the context.

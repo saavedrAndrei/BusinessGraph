@@ -63,7 +63,7 @@ export function demoAuthRoutes(deps: {
       return c.json(errorBody('VALIDATION_FAILED', 'Invalid sign-in request.', { fields }), 400);
     }
 
-    // Both checks always run, so timing doesn't reveal which one failed.
+    // Both checks always run (no short-circuit), and either failure gets the same body.
     const [passcodeOk, actor] = await Promise.all([
       Promise.resolve(matches(parsed.data.passcode)),
       findActorById(db, parsed.data.actorId),

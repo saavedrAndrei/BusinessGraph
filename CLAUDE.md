@@ -9,7 +9,7 @@ Company Graph v1 and the agent system that builds it. The process is in `docs/WO
 - Setup: `npm ci`, then once `npx playwright install chromium`.
 - Verify everything: `scripts/verify.sh` (structure → secrets → protected paths → typecheck → lint → test → build → e2e).
 - Test one workspace: `npm test -w apps/api` (or `packages/core`, `apps/mcp`). E2E alone: `npm run test:e2e` (builds web first).
-- Run locally: `npm run dev -w apps/api` (http://127.0.0.1:8787/api/health), `npm run dev -w apps/web`, `npm run dev -w apps/mcp` (stdio).
+- Run locally: `SESSION_SECRET=<any 32+ chars> DEMO_MODE=true DEMO_PASSCODE=<any> npm run dev -w apps/api` (http://127.0.0.1:8787/api/health; in-memory PGlite unless `DATABASE_URL` is set, then run `npm run db:migrate -w packages/core` first), `npm run dev -w apps/web`, `npm run dev -w apps/mcp` (stdio).
 
 ## Before you start
 - Read your brief, your ticket in `tickets/`, and the `docs/SPEC.md` sections it points to. Read more only if you need it.

@@ -51,7 +51,9 @@ export function csrfGuard(): MiddlewareHandler<AppEnv> {
 
 export function requireAuth(provider: AuthProvider): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
-    if (PUBLIC_ROUTES.has(`${c.req.method} ${c.req.path}`)) {
+    // Hono serves HEAD through GET routes, so HEAD shares the GET allowlist entry.
+    const method = c.req.method === 'HEAD' ? 'GET' : c.req.method;
+    if (PUBLIC_ROUTES.has(`${method} ${c.req.path}`)) {
       await next();
       return;
     }

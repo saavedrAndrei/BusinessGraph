@@ -96,3 +96,10 @@ Format:
 - How it was fixed: moved the pure passcode test into its own file; the observer wraps the app from outside (`outer.use(...)` then `outer.route('/', app)`), like T-008's request logger will.
 - Proposed system fix: none. Note for T-008: mount the request logger *before* `csrfGuard`/`requireAuth` and read `authFailure` / `clientIpAnomaly` after `await next()`.
 - Status: fixed
+
+## L-013 (2026-12-06) · T-005 · implementer
+- What went wrong: adding one test file that boots a fresh PGlite made an unrelated test (`auth.tester.test.ts`, first test) time out at vitest's 5 s default. That test passed alone. Also, round 1 left a stale `dist/auth/test-fixture.js`; `tsc` never cleans `dist/`, so a new build exclude doesn't remove old output.
+- Root cause: tool behavior. Each test file builds its own migrated PGlite template (~5 s under parallel load), so the first test in each file was already near the limit, and more parallel boots push it over.
+- How it was fixed: `testTimeout: 30_000` in `apps/api/vitest.config.ts` (no assertions changed). I checked the exclude with `tsc --listFilesOnly`, not by looking at `dist/`.
+- Proposed system fix: if more PGlite test files are added, share one migrated template per worker (vitest `globalSetup`, or a cached dump) instead of raising timeouts again. Consider `rm -rf dist` (or `tsc --build --clean`) before `build` in `verify.sh`.
+- Status: fixed
