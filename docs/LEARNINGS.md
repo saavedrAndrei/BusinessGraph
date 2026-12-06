@@ -103,3 +103,10 @@ Format:
 - How it was fixed: `testTimeout: 30_000` in `apps/api/vitest.config.ts` (no assertions changed). I checked the exclude with `tsc --listFilesOnly`, not by looking at `dist/`.
 - Proposed system fix: if more PGlite test files are added, share one migrated template per worker (vitest `globalSetup`, or a cached dump) instead of raising timeouts again. Consider `rm -rf dist` (or `tsc --build --clean`) before `build` in `verify.sh`.
 - Status: fixed
+
+## L-014 (2026-12-06) · T-005 · implementer
+- What went wrong: for the rate-limit race fix (reserve the attempt before the first await) I first drafted a test asserting that 12 *parallel correct* sign-ins all get `204`. With reservations that can't hold: in-flight attempts count, so requests 11 and 12 get `429` until the earlier ones release. I caught it while re-reading, before running it, and replaced it with a sequential "successes release their reservation" test plus a `release` unit test. Separately, `scripts/verify.sh` failed once on an unrelated `packages/core` timing assertion (cold PGlite 3.4 s > 3 s) and passed on the re-run.
+- Root cause: model error (I kept the old "only failures count" mental model after changing the design to "every attempt counts until released")
+- How it was fixed: test rewritten. Documented that concurrent in-flight sign-ins from one IP share the 10-slot budget.
+- Proposed system fix: the `createTestDb` cold-start bound (`< 3 s`) is flaky under load; T-003's owner could widen it or measure warm only.
+- Status: fixed

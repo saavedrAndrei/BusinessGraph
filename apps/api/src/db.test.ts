@@ -9,6 +9,7 @@ const DEV_ENV = {
   SESSION_SECRET: 'dev-only-fake-session-secret-0123456789',
   DEMO_MODE: 'true',
   DEMO_PASSCODE: 'fake-demo-passcode',
+  CG_LOCAL_DEV: '1',
 };
 
 describe('openDb', () => {
@@ -50,6 +51,8 @@ describe('openDb', () => {
     ['production', { ...DEV_ENV, NODE_ENV: 'production' }],
     ['Vercel', { ...DEV_ENV, VERCEL: '1' }],
     ['demo mode off', { ...DEV_ENV, DEMO_MODE: 'false' }],
+    ['CG_LOCAL_DEV missing, NODE_ENV unset (security #3)', { ...DEV_ENV, CG_LOCAL_DEV: undefined }],
+    ['CG_LOCAL_DEV not exactly "1"', { ...DEV_ENV, CG_LOCAL_DEV: 'yes' }],
   ])('throws without DATABASE_URL (%s)', async (_name, env) => {
     await expect(openDb(env, vi.fn())).rejects.toThrow(/DATABASE_URL is required/);
   });

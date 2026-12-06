@@ -290,3 +290,33 @@ Also changed: `apps/api/vitest.config.ts` `testTimeout: 30_000`. With the new PG
 
 ## Mistakes and fixes
 - L-013: a new PGlite test file pushed an existing first test over vitest's 5 s timeout; there was also a stale `dist/` artifact.
+
+---
+
+# Round 3 (FIX, from `reports/T-005-security.md` round 2: findings 1 and 3)
+
+## Plan
+Fix security finding 1 (medium, rate-limit race) and finding 3 (low, local dev inferred from a missing `NODE_ENV`). Lows 2, 4, 5 and 6 are handed off (D-010 / OIDC / T-008) and not touched. Tests: a 20-way parallel wrong-passcode test, a `release` unit test, and fail-closed cases for each missing local-dev condition in config and `openDb`.
+
+## Changes
+| Finding | Change | Test |
+|---|---|---|
+| 1 (medium) rate-limit race | `routes.ts`: right after `limiter.check(ip)` passes, and **before the first `await`**, the handler calls `limiter.recordFailure(ip)` to reserve the attempt. Every failure path (400, 401, or a throw) keeps it counted. On success the handler calls `limiter.release(ip, attempt)` before issuing the cookie. `rate-limit.ts`: `recordFailure` now returns its timestamp. The new `release(key, at)` removes exactly one entry with that timestamp, or does nothing if it already left the window. The two old post-await `recordFailure` calls were removed. | `auth.rate-limit.test.ts`: **20 parallel wrong attempts** (`Promise.all` over `app.request`) from one IP → exactly 10 × `401` and 10 × `429` (asserts `≤ 10` and `= 10`), then a correct sign-in → `429`. New: 15 sequential correct sign-ins never lock out, then 10 wrong → 401, then 429. `createFailureLimiter` `release` unit test. The existing tests (10 failures → 429, window reopens, malformed counts, a success doesn't reset the counter) pass unchanged. |
+| 3 (low) dev mode by inference | `config.ts`: new `isLocalDev(env)` = `CG_LOCAL_DEV==='1'` AND `DEMO_MODE==='true'` AND no `DATABASE_URL` AND `VERCEL!=='1'` AND `NODE_ENV!=='production'`. `loadAuthConfig` treats everything else as strict: `Secure` cookie, and the placeholder or any `fake-` secret is refused. `db.ts` `openDb` uses the same predicate for PGlite and throws otherwise. `.env.example` adds `CG_LOCAL_DEV=1` with a comment and comments out `DATABASE_URL` (fake value kept), so a copied file runs in local dev. `CLAUDE.md` "Run locally" now starts with `CG_LOCAL_DEV=1`. | `auth.config.test.ts`: 6 fail-closed cases (CG_LOCAL_DEV missing with NODE_ENV unset, not exactly `"1"`, DEMO_MODE off, DATABASE_URL set, VERCEL=1, NODE_ENV=production), each → `secureCookies: true` and the placeholder refused. The local-dev cases now pass `CG_LOCAL_DEV: '1'`. `db.test.ts`: the dev env has `CG_LOCAL_DEV: '1'`, plus 2 new throw cases (missing, `'yes'`). |
+
+Trade-off: concurrent sign-ins from one IP now share the 10-slot budget while they're in flight. 11+ simultaneous *correct* sign-ins from one IP would see `429` for the extras until the earlier ones finish. For a human demo this doesn't matter, and it is what closes the race.
+
+## Self-verification (round 3)
+| Check | Command | Result |
+|---|---|---|
+| Full verify | `scripts/verify.sh` | `verify: OK` on the 2nd run (typecheck, lint + prettier, core 31 passed / 1 skipped, api 11 files / 67 passed, mcp 2, build, e2e 1). The 1st run failed only on the unrelated `packages/core` `createTestDb` cold-start timing assertion (3396 ms > 3000 ms). That package is untouched; see L-014. |
+| API workspace | `npm test -w apps/api` | 11 files, 67 passed |
+| Ticket check | `npm test -w apps/api -- auth` | 8 files, 57 passed |
+| Parallel rate limit | in `auth.rate-limit.test.ts` | 10 × 401 / 10 × 429 |
+
+## Deviations from spec
+- **New config variable `CG_LOCAL_DEV`** (not in SPEC §5). `CG_LOCAL_DEV=1` is required (with `DEMO_MODE=true`, no `DATABASE_URL`, not Vercel, `NODE_ENV` not production) for in-memory PGlite, a non-`Secure` cookie, and the `.env.example` placeholder secret. Without it, all three fail closed. SPEC §5 should list it as a dev-only variable.
+- `.env.example`: `DATABASE_URL` is now commented out (fake value kept) so the copied file runs in local dev.
+
+## Mistakes and fixes
+- L-014: I drafted a parallel-success test that contradicts the reservation design, and caught it before running it. There was also a one-off core timing flake.

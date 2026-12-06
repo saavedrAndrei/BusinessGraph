@@ -47,6 +47,25 @@ describe('passcode rate limit (API)', () => {
     expect((await right('192.0.2.4')).status).toBe(429);
   });
 
+  it('20 parallel wrong attempts from one IP: at most 10 get 401, the rest 429 (security #1)', async () => {
+    const statuses = (
+      await Promise.all(Array.from({ length: 20 }, () => wrong('198.51.100.20')))
+    ).map((r) => r.status);
+    const n401 = statuses.filter((s) => s === 401).length;
+    const n429 = statuses.filter((s) => s === 429).length;
+    expect(n401 + n429).toBe(20);
+    expect(n401).toBeLessThanOrEqual(10);
+    expect(n401).toBe(10); // the limiter is exact in one process
+    expect(n429).toBe(10);
+    expect((await right('198.51.100.20')).status).toBe(429);
+  });
+
+  it('successes release their reservation: 15 sequential sign-ins never lock out', async () => {
+    for (let i = 0; i < 15; i++) expect((await right('198.51.100.21')).status).toBe(204);
+    for (let i = 0; i < 10; i++) expect((await wrong('198.51.100.21')).status).toBe(401);
+    expect((await right('198.51.100.21')).status).toBe(429);
+  });
+
   it('a success does not reset the counter', async () => {
     for (let i = 0; i < 9; i++) await wrong('192.0.2.5');
     expect((await right('192.0.2.5')).status).toBe(204);
@@ -72,6 +91,22 @@ describe('createFailureLimiter', () => {
     expect(l.size()).toBe(0);
     for (const k of ['k1', 'k2', 'k3', 'k4']) l.recordFailure(k);
     expect(l.size()).toBe(3);
+  });
+
+  it('release removes exactly one reserved attempt', () => {
+    const clock = { ms: 0 };
+    const l = createFailureLimiter({ max: 2, windowMs: 1000, now: () => new Date(clock.ms) });
+    l.recordFailure('a');
+    clock.ms = 10;
+    const at = l.recordFailure('a');
+    expect(l.check('a').limited).toBe(true);
+    l.release('a', at);
+    expect(l.check('a')).toEqual({ limited: false });
+    l.release('a', at); // already released: no-op
+    l.release('a', 12345); // unknown timestamp: no-op
+    l.release('missing', 0);
+    expect(l.size()).toBe(1);
+    expect(l.check('a')).toEqual({ limited: false });
   });
 });
 

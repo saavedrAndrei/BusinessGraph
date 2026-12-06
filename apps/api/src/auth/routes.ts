@@ -48,6 +48,9 @@ export function demoAuthRoutes(deps: {
       c.header('Retry-After', String(limit.retryAfterS));
       return c.json(errorBody('RATE_LIMITED', 'Too many attempts, try again later.'), 429);
     }
+    // Reserve the attempt before the first await, so concurrent requests see it in `check`.
+    // It stays counted on every failure path (and if anything throws); success releases it.
+    const attempt = limiter.recordFailure(ip);
 
     let body: unknown;
     try {
@@ -57,8 +60,7 @@ export function demoAuthRoutes(deps: {
     }
     const parsed = SessionRequest.safeParse(body);
     if (!parsed.success) {
-      // Counts as a failure so malformed bodies can't be used to probe for free.
-      limiter.recordFailure(ip);
+      // The reserved attempt stays counted, so malformed bodies can't be used to probe for free.
       const fields = [...new Set(parsed.error.issues.map((i) => i.path.join('.') || '(body)'))];
       return c.json(errorBody('VALIDATION_FAILED', 'Invalid sign-in request.', { fields }), 400);
     }
@@ -69,9 +71,9 @@ export function demoAuthRoutes(deps: {
       findActorById(db, parsed.data.actorId),
     ]);
     if (!passcodeOk || actor?.kind !== 'person') {
-      limiter.recordFailure(ip);
       return c.json(SIGN_IN_FAILED, 401);
     }
+    limiter.release(ip, attempt);
 
     c.header(
       'Set-Cookie',

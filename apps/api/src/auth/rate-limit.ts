@@ -5,6 +5,9 @@
 // is 10 × <number of warm instances>, and it resets on cold start. A durable limiter needs a
 // table (schema change). Acceptable because the passcode only unlocks fictional data.
 //
+// Callers reserve an attempt synchronously (check → recordFailure, before any await) and
+// release it on success, so parallel requests can't all pass `check` (T-005 security #1).
+//
 // Rejected (429) requests are not recorded, so a lockout doesn't extend itself. A success
 // does not reset the counter: otherwise anyone sharing a NAT with a real user would get fresh
 // attempts every time that user signed in.
@@ -12,7 +15,13 @@
 export interface FailureLimiter {
   /** `retryAfterS` = whole seconds until the oldest counted failure leaves the window. */
   check(key: string): { limited: false } | { limited: true; retryAfterS: number };
-  recordFailure(key: string): void;
+  /** Counts one attempt now. Returns its timestamp so `release` can remove exactly it. */
+  recordFailure(key: string): number;
+  /**
+   * Removes one attempt recorded at `at` (a reservation that turned out to be a success).
+   * No-op if it already left the window.
+   */
+  release(key: string, at: number): void;
   /** Number of tracked keys (tests). */
   size(): number;
 }
@@ -53,6 +62,16 @@ export function createFailureLimiter(opts: {
         if (!first.done) store.delete(first.value);
       }
       store.set(key, [...kept, nowMs]);
+      return nowMs;
+    },
+    release(key, at) {
+      const list = store.get(key);
+      if (!list) return;
+      const i = list.lastIndexOf(at);
+      if (i === -1) return;
+      const rest = [...list.slice(0, i), ...list.slice(i + 1)];
+      if (rest.length === 0) store.delete(key);
+      else store.set(key, rest);
     },
     size: () => store.size,
   };

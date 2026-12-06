@@ -16,9 +16,14 @@ function errorOf(fn: () => unknown): AuthConfigError {
 }
 
 describe('loadAuthConfig', () => {
-  it('accepts a valid demo config (local: not Secure, not Vercel)', () => {
+  it('accepts a valid demo config (explicit local dev: not Secure, not Vercel)', () => {
     expect(
-      loadAuthConfig({ SESSION_SECRET: SECRET, DEMO_MODE: 'true', DEMO_PASSCODE: PASS }),
+      loadAuthConfig({
+        SESSION_SECRET: SECRET,
+        DEMO_MODE: 'true',
+        DEMO_PASSCODE: PASS,
+        CG_LOCAL_DEV: '1',
+      }),
     ).toEqual({
       sessionSecret: SECRET,
       demoMode: true,
@@ -61,9 +66,25 @@ describe('loadAuthConfig', () => {
       expect(e.variables).toEqual(['SESSION_SECRET']);
       expect(e.message).not.toContain(EXAMPLE_SESSION_SECRET);
     }
-    // Locally the placeholder is tolerated so a copied .env.example runs.
-    expect(loadAuthConfig({ SESSION_SECRET: EXAMPLE_SESSION_SECRET }).sessionSecret).toBe(
+    // In explicit local dev the placeholder is tolerated so a copied .env.example runs.
+    const local = { CG_LOCAL_DEV: '1', DEMO_MODE: 'true', DEMO_PASSCODE: PASS };
+    expect(loadAuthConfig({ ...local, SESSION_SECRET: EXAMPLE_SESSION_SECRET }).sessionSecret).toBe(
       EXAMPLE_SESSION_SECRET,
     );
+  });
+
+  // T-005 security #3: local dev is opt-in; a missing variable fails closed.
+  it.each([
+    ['CG_LOCAL_DEV missing (NODE_ENV unset)', {}],
+    ['CG_LOCAL_DEV not exactly "1"', { CG_LOCAL_DEV: 'true' }],
+    ['DEMO_MODE off', { CG_LOCAL_DEV: '1', DEMO_MODE: 'false' }],
+    ['DATABASE_URL set', { CG_LOCAL_DEV: '1', DATABASE_URL: 'postgres://fake:fake@127.0.0.1:1/f' }],
+    ['VERCEL=1', { CG_LOCAL_DEV: '1', VERCEL: '1' }],
+    ['NODE_ENV=production', { CG_LOCAL_DEV: '1', NODE_ENV: 'production' }],
+  ])('without full local-dev opt-in (%s): Secure cookie, placeholder refused', (_n, extra) => {
+    const base = { DEMO_MODE: 'true', DEMO_PASSCODE: PASS, ...extra };
+    expect(loadAuthConfig({ ...base, SESSION_SECRET: SECRET }).secureCookies).toBe(true);
+    const e = errorOf(() => loadAuthConfig({ ...base, SESSION_SECRET: EXAMPLE_SESSION_SECRET }));
+    expect(e.variables).toEqual(['SESSION_SECRET']);
   });
 });
