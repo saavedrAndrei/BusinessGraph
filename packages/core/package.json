@@ -24,6 +24,11 @@
       "types": "./dist/auth/index.d.ts",
       "default": "./dist/auth/index.js"
     },
+    "./seed": {
+      "@cg/source": "./src/seed/index.ts",
+      "types": "./dist/seed/index.d.ts",
+      "default": "./dist/seed/index.js"
+    },
     "./testing": {
       "@cg/source": "./src/testing/index.ts",
       "types": "./dist/testing/index.d.ts",
