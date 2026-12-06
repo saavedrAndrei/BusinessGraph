@@ -95,4 +95,5 @@ Format:
 - Root cause: wrong assumption (test files are free; each one is a parallel cold migration that the timing check feels)
 - How it was fixed: one DB-backed action test file (`actions.golden.test.ts`) plus `policy.test.ts`. Payload builders moved to pure `payloads.ts`, so `actions.events.test.ts` and `actions.rules.test.ts` are DB-free. The fixture's own test is DB-free. No test was weakened.
 - Proposed system fix: test: measure the cold call in isolation or share one migrated template across files (vitest `globalSetup` writing a PGlite dump), owned by a test-infra ticket. Until then, briefs should say "add at most one PGlite test file per ticket", and the coordinator should expect T-005/T-007 merges to push this check over again.
-- Status: open
+- Round 2 fix (T-004): the round 1 suite still failed 2/3 runs under load. `packages/core/vitest.config.ts` now has two Vitest projects: `core` (every `src/**/*.test.ts` except timing files, parallel, `groupOrder: 0`) and `timing` (`ontology.testdb.test.ts` alone, `groupOrder: 1`, no file parallelism). The measurement runs after the rest finishes, without contention. The timing assertions are unchanged. New test files join `core` automatically, so the "one PGlite file per ticket" limit is lifted. Rule: a test that measures wall-clock time goes in `TIMING_FILES` and nowhere else.
+- Status: fixed

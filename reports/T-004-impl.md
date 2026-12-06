@@ -192,3 +192,38 @@ None. Two notes:
 
 ## Cost
 - see ledger
+
+---
+
+# Round 2: test-suite stability
+
+**Trigger:** the round 1 tester saw `npm test -w packages/core` fail 2 of 3 runs. Both failures were in `ontology.testdb.test.ts` (cold `createTestDb` < 3 s, and a 5 s timeout) under parallel PGlite load.
+
+## Change (one file: `packages/core/vitest.config.ts`)
+- Two Vitest 5.1.2 projects, both `extends: true` so they keep the root `ssr` conditions and `environment: 'node'`:
+  - `core`: `include: src/**/*.test.ts`, `exclude: TIMING_FILES`, runs in parallel, `sequence.groupOrder: 0`.
+  - `timing`: `include: TIMING_FILES` (= `src/testing/ontology.testdb.test.ts`), `fileParallelism: false`, `sequence.groupOrder: 1`. Vitest runs groups from lowest to highest, so the measurement starts only after every other file has finished.
+- `package.json` `test` script is unchanged (`vitest run`). `npm test -w packages/core`, `verify.sh` and CI still run everything in one command, and CLI filters still apply to both projects.
+- No test edited. The timing assertions (warm < 1 s, cold < 3 s) are untouched.
+- **maxWorkers: not capped.** With the timing file isolated, the slowest `core` test (first test per file, cold migration) takes about 1.6–1.7 s, far below the 5 s default timeout, so a cap would only slow the suite. Revisit with `maxWorkers` (not wider timeouts) if a later ticket's files push the first test per file near 5 s.
+- Not an allowlist: new test files (for example T-005's `src/auth/*.test.ts`) land in `core` automatically.
+
+## Results
+| Run | Command | Result | Duration |
+|---|---|---|---|
+| 1 | `npm test -w packages/core` | pass (13 files, 87 passed, 2 skipped) | 5.22 s |
+| 2 | `npm test -w packages/core -- --reporter=verbose` | pass (same). `timing` ran last | 5.21 s |
+| 3 | `npm test -w packages/core` | pass | 5.47 s |
+| 4 | `npm test -w packages/core` | pass | 5.46 s |
+| 5 | `npm test -w packages/core` | pass | 5.47 s |
+| (6) | core step inside `scripts/verify.sh` | pass | 5.88 s |
+
+- Isolated timing line: run 2 printed `createTestDb cold=577 warm_max=73`. A standalone `--project timing` run printed `createTestDb cold=570 warm_max=74`.
+- `npm test -w packages/core -- actions policy`: pass, 6 files, 65 passed, 1 skipped (the Postgres-only test).
+- `scripts/verify.sh`: `verify: OK` (structure, secrets, protected paths, typecheck, lint, test, build, e2e).
+
+## Rule for future tickets
+- A test that measures wall-clock time goes in `TIMING_FILES` in `packages/core/vitest.config.ts`, and only there. Every other test file runs in parallel in `core`, so there is no longer a limit on PGlite test files per ticket (L-012, now fixed).
+- If DB tests start timing out at 5 s, cap `maxWorkers` for `core`. Don't raise timeouts.
+
+Open issue 2 from round 1 is resolved by this change.
