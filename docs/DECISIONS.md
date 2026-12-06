@@ -145,3 +145,9 @@ Format:
 - Why: headless (`dontAsk`) runs can't answer prompts, so T-002's build was blocked; about 6 more critical-path tickets add packages.
 - Containment: exact pins, committed lockfile, `npm ci` in CI, reviewer checks every new dependency.
 - Decided by: Andrei (escalation T-002, option 2); coordinator prepared the change with his authorisation.
+
+## D-024: Auth contract changes from T-005 (2026-12-06)
+- Decision: (1) new C-02 code `RATE_LIMITED` (429); (2) `X-CG-CSRF: 1` also required on `POST`/`DELETE /api/session`, Bearer exempt; (3) demo actor list and sign-in return `404` unless `DEMO_MODE=true`; (4) new dev-only variable `CG_LOCAL_DEV`. Local dev is opt-in, and `.env.example` ships it commented out. Accepted for R1: stateless sign-out (a copied cookie is valid up to 12 h; rotating `SESSION_SECRET` revokes all sessions) and a per-instance in-memory rate limit.
+- Why: each change makes R1 stricter. The CSRF and `DEMO_MODE` changes close login CSRF and the passcode surface on non-demo deployments. Explicit dev opt-in makes a misconfigured server fail closed. The security review found that parallel sign-ins bypassed the limit, which the attempt counting fixes.
+- Alternatives considered: server-side session revocation and a durable limiter (both need schema changes; deferred to the OIDC swap, D-009).
+- Decided by: Andrei (approved T-005 PR #15 deviations)
