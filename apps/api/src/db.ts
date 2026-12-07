@@ -1,12 +1,15 @@
 // Picks the database for the API process. Fails closed outside explicit local dev.
 // - DATABASE_URL set: real Postgres. Migrations stay a deploy step (`npm run db:migrate`).
 // - Local dev (`isLocalDev`: CG_LOCAL_DEV=1, DEMO_MODE=true, not production, not Vercel):
-//   in-memory PGlite, migrated.
+//   in-memory PGlite, migrated and seeded with the C-07 demo (T-006); the Status Agent token
+//   is logged once.
 // - Anything else: throw.
 import { createDb, createPgliteDb, type DbHandle } from '@cg/core/db';
+import { seedDemo } from '@cg/core/seed';
 import { isLocalDev, type Env } from './auth/config.js';
 
-export const PGLITE_NOTICE = 'db: in-memory PGlite, empty until seeded (T-006)';
+export const PGLITE_NOTICE = 'db: in-memory PGlite, seeded with the C-07 demo';
+export const AGENT_TOKEN_NOTICE = 'db: Status Agent token (shown once): ';
 
 export async function openDb(
   env: Env,
@@ -25,6 +28,8 @@ export async function openDb(
   }
   const handle = await createPgliteDb();
   await handle.migrate();
+  const { agentToken } = await seedDemo(handle.db, { now: new Date() });
   log(PGLITE_NOTICE);
+  log(AGENT_TOKEN_NOTICE + agentToken);
   return handle;
 }

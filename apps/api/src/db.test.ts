@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.js';
 import { loadAuthConfig } from './auth/config.js';
-import { openDb, PGLITE_NOTICE } from './db.js';
+import { AGENT_TOKEN_NOTICE, openDb, PGLITE_NOTICE } from './db.js';
 
 const DEV_ENV = {
   SESSION_SECRET: 'dev-only-fake-session-secret-0123456789',
@@ -24,24 +24,38 @@ describe('openDb', () => {
     await handle.close();
   });
 
-  it('local demo dev: migrated in-memory PGlite, one notice line, and the main.ts startup path serves requests', async () => {
+  it('local demo dev: migrated, C-07-seeded in-memory PGlite, notice + token logged once, and the main.ts startup path serves requests', async () => {
     const log = vi.fn();
     // Same steps as main.ts, minus the socket.
     const config = loadAuthConfig(DEV_ENV);
     const handle = await openDb(DEV_ENV, log);
     try {
       expect('client' in handle).toBe(true);
-      expect(log).toHaveBeenCalledTimes(1);
+      expect(log).toHaveBeenCalledTimes(2);
       expect(log).toHaveBeenCalledWith(PGLITE_NOTICE);
+      const tokenLines = log.mock.calls
+        .map((c) => String(c[0]))
+        .filter((l) => l.startsWith(AGENT_TOKEN_NOTICE));
+      expect(tokenLines).toHaveLength(1);
+      expect(tokenLines[0]?.slice(AGENT_TOKEN_NOTICE.length)).toMatch(
+        /^cg_agent_[A-Za-z0-9_-]{43}$/,
+      );
 
       const app = createApp({ db: handle.db, config });
       const health = await app.request('/api/health');
       expect(health.status).toBe(200);
       expect(await health.json()).toEqual({ ok: true });
-      // Hits the actor table: proves migrations ran (empty until T-006 seeds).
+      // Hits the actor table: proves migrations ran and the C-07 people were seeded.
       const actors = await app.request('/api/demo/actors');
       expect(actors.status).toBe(200);
-      expect(await actors.json()).toEqual({ actors: [] });
+      const body = (await actors.json()) as { actors: { displayName: string }[] };
+      expect(body.actors.map((a) => a.displayName).sort()).toEqual([
+        'Amara Okafor',
+        'Ana Ríos',
+        'Kenji Sato',
+        'Lucas Weber',
+        'Priya Nair',
+      ]);
     } finally {
       await handle.close();
     }

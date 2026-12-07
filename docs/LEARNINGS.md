@@ -116,3 +116,10 @@ Format:
 - How it was fixed: test rewritten. Documented that concurrent in-flight sign-ins from one IP share the 10-slot budget.
 - Proposed system fix: the `createTestDb` cold-start bound (`< 3 s`) is flaky under load; T-003's owner could widen it or measure warm only.
 - Status: fixed
+
+## L-016 (2026-12-06) · T-006 · implementer
+- What went wrong: `npm test -w packages/core -- seed` passed (10/10), but the same file's first test timed out at vitest's 5 s default inside `scripts/verify.sh` (5.4 s): PGlite template cold start + 18 seed actions, with 14 other DB files booting in parallel. Same class as L-014, which raised the timeout only in `apps/api`, not `packages/core`.
+- Root cause: wrong assumption (a filtered run is representative of the full parallel suite)
+- How it was fixed: `beforeAll` warms the migrated template once, and the seed `describe` blocks take `{ timeout: 30_000 }`. No assertion changed.
+- Proposed system fix: give `packages/core/vitest.config.ts` the same `testTimeout: 30_000` as `apps/api` (test-infra owner), or the shared-template `globalSetup` from L-014. Implementers should run the full `verify.sh` before trusting a filtered pass.
+- Status: fixed
