@@ -38,12 +38,12 @@ export function createLazyHandler(
   let ready: Promise<FetchHandler> | null = null;
 
   return async (req) => {
-    ready ??= init();
+    const pending = (ready ??= init());
     let handler: FetchHandler;
     try {
-      handler = await ready;
+      handler = await pending;
     } catch (err) {
-      ready = null; // retry on the next request
+      if (ready === pending) ready = null; // retry on the next request; never drop a newer init
       logError(`serverless init failed: ${nameOf(err)}`);
       return new Response(JSON.stringify(errorBody('INTERNAL', 'Internal error')), {
         status: 500,

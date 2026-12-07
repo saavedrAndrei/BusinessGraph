@@ -43,6 +43,21 @@ describe('checkTargetHost', () => {
     }
   });
 
+  it.each([
+    ['empty host (socket or PGHOST)', 'postgres://u:pw@/cg'],
+    ['host query param', `postgres://u:pw@localhost/cg?host=${REMOTE_HOST}`],
+    ['HOST query param, any case', `postgres://u:pw@localhost/cg?HOST=${REMOTE_HOST}`],
+    ['hostaddr query param', 'postgres://u:pw@localhost/cg?hostaddr=203.0.113.7'],
+  ])('refuses a URL whose real target can differ from its host: %s', (_n, url) => {
+    for (const env of [{}, { [CONFIRM_HOST_VAR]: REMOTE_HOST }, { [CONFIRM_HOST_VAR]: '' }]) {
+      const msg = checkTargetHost('db:migrate', url, env);
+      expect(msg).toMatch(
+        /^db:migrate refused: DATABASE_URL (must name the host directly|is not a valid URL)/,
+      );
+      expect(msg?.includes('pw')).toBe(false);
+    }
+  });
+
   it('refuses an unparseable URL', () => {
     expect(checkTargetHost('demo:reset', 'not a url', {})).toMatch(/not a valid URL/);
   });

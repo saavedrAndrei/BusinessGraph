@@ -13,6 +13,8 @@ Rules for every command below:
 - Put each URL **inline on the command**. Never `export DATABASE_URL`: a stale shell variable must not point at the wrong DB.
 - `db:migrate` and `demo:reset` use the **direct** (non-pooled) URL. A `-pooler` host is refused. A non-local host needs `DEMO_RESET_CONFIRM_HOST=<exact hostname>`.
 - Never paste URLs, secrets or the passcode into reports, PRs or chat. Paste pass/fail summaries only.
+- Inline values are saved in shell history. Start each such command with a space (zsh: `setopt HIST_IGNORE_SPACE`; bash: `HISTCONTROL=ignorespace`), or clear the lines from history afterwards.
+- The URL must name its host directly: no `?host=`/`?hostaddr=` parameter and no empty host (PGHOST). The guard refuses them.
 
 ## 1. Prerequisites
 Node ≥ 22.12, `npm ci` on `main`, access to the GitHub repo, and a password manager.
@@ -58,6 +60,7 @@ Check the `demo:reset target: host=… db=…` line. Store the printed agent tok
    Never set `CG_LOCAL_DEV` in any scope.
 3. Do **not** use the Neon ↔ Vercel integration for previews (it would give previews a DB). Previews have no env vars, so their API fails closed with 500.
 4. Keep Deployment Protection on for previews.
+5. The first deploy right after import runs before the env vars exist and its API returns 500. Set the env vars, then Redeploy.
 
 ## 7. Before sharing the URL
 Read the Vercel Hobby terms (vercel.com/docs/plans/hobby and vercel.com/legal/terms) and confirm a private, non-commercial demo fits. If not, move to Pro before sharing.
