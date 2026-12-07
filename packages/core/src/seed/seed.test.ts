@@ -17,9 +17,13 @@ import {
   project,
   projectMember,
 } from '../db/schema.js';
+import { createPgliteDb } from '../db/client.js';
 import { createTestDb, type TestDb } from '../testing/index.js';
 import {
   addInjectionProbe,
+  DEMO_ORG_ID,
+  describeTarget,
+  ResetRefusedError,
   REFUSE_DEMO_MODE,
   REFUSE_NO_DB,
   resetDemo,
@@ -174,17 +178,24 @@ describe('seedDemo (C-07)', SLOW, () => {
       .map((l) => l.person);
     expect(stale).toEqual(['Lucas Weber']);
 
-    // Every item was created by its lane owner through an action (one event per action).
+    // Every item was created and moved by its lane owner through an action (one event per
+    // action): every event's actor is the owner of its item's lane.
     const events = await t.db.select().from(event).orderBy(asc(event.seq));
     expect(events).toHaveLength(18);
     const occurred = events.map((e) => e.occurredAt.getTime());
     expect(occurred).toEqual([...occurred].sort((a, b) => a - b)); // chronological log
     const items = await t.db.select().from(item);
     expect(items).toHaveLength(13);
-    for (const it of items) {
-      const [created] = events.filter((e) => e.objectId === it.id && e.action === 'item.create');
-      const [owner] = await t.db.select().from(lane).where(eq(lane.id, it.laneId));
-      expect(created?.actorId).toBe(owner?.actorId);
+    const owners = await t.db
+      .select({ itemId: item.id, ownerId: lane.actorId })
+      .from(item)
+      .innerJoin(lane, eq(lane.id, item.laneId));
+    const ownerOf = new Map(owners.map((o) => [o.itemId, o.ownerId]));
+    expect(events.filter((e) => e.action === 'item.create')).toHaveLength(13);
+    expect(events.filter((e) => e.action === 'item.move')).toHaveLength(5);
+    for (const e of events) {
+      expect(ownerOf.has(e.objectId)).toBe(true);
+      expect(e.actorId).toBe(ownerOf.get(e.objectId));
     }
     expect(seeded.agentToken).toMatch(AGENT_TOKEN_RE);
   });
@@ -319,6 +330,95 @@ describe('resetDemo (GC-14, core level)', SLOW, () => {
   });
 });
 
+describe('resetDemo safety guard (review finding 1)', SLOW, () => {
+  const OTHER_ORG = '11111111-1111-7111-8111-111111111111';
+
+  it('(a) resets an empty database (no tables at all)', async () => {
+    const h = await createPgliteDb();
+    try {
+      await resetDemo(h, { now: NOW });
+      expect(await state(h.db)).toEqual(C07);
+    } finally {
+      await h.close();
+    }
+  });
+
+  it('(a) resets an empty migrated database (tables, no rows)', async () => {
+    const t = await freshDb();
+    await resetDemo(t, { now: NOW });
+    expect(await state(t.db)).toEqual(C07);
+  });
+
+  it('(b) resets a database holding only the seeded demo org', async () => {
+    const t = await freshDb();
+    const first = await seedDemo(t.db, { now: NOW });
+    expect(first.orgId).toBe(DEMO_ORG_ID);
+    await resetDemo(t, { now: NOW });
+    expect(await state(t.db)).toEqual(C07);
+  });
+
+  it('(c) refuses a database with a second org and leaves it unchanged', async () => {
+    const t = await freshDb();
+    await seedDemo(t.db, { now: NOW });
+    await t.db.insert(actor).values({
+      id: '22222222-2222-7222-8222-222222222222',
+      orgId: OTHER_ORG,
+      kind: 'person',
+      displayName: 'Other Org Person',
+      ownerActorId: null,
+    });
+    const before = { state: await state(t.db), events: await t.db.select().from(event) };
+
+    await expect(resetDemo(t, { now: NOW })).rejects.toBeInstanceOf(ResetRefusedError);
+
+    expect(await state(t.db)).toEqual(before.state);
+    expect(await t.db.select().from(event)).toEqual(before.events);
+    expect(await t.db.select().from(actor)).toHaveLength(7);
+  });
+
+  it('(d) refuses when any org_id table holds a non-demo org (no demo rows needed)', async () => {
+    const t = await freshDb();
+    await t.db.insert(project).values({
+      id: '33333333-3333-7333-8333-333333333333',
+      orgId: OTHER_ORG,
+      name: 'Someone else',
+    });
+    await expect(resetDemo(t, { now: NOW })).rejects.toThrow(/refused: table public\.project/);
+    expect(await t.db.select().from(project)).toHaveLength(1);
+  });
+
+  it('runDemoReset exits 1 on a refused target, prints no token, and names host/db only', async () => {
+    const t = await freshDb();
+    await t.db.insert(project).values({
+      id: '33333333-3333-7333-8333-333333333333',
+      orgId: OTHER_ORG,
+      name: 'Someone else',
+    });
+    const close = vi.fn(() => Promise.resolve());
+    const d = {
+      stdout: vi.fn(),
+      stderr: vi.fn(),
+      openDb: vi.fn(() => Promise.resolve({ db: t.db, migrate: () => t.migrate(), close })),
+      now: () => NOW,
+    };
+    const url = 'postgres://someuser:s3cretpw@db.example.test:5432/pilot';
+    expect(await runDemoReset({ DEMO_MODE: 'true', DATABASE_URL: url }, d)).toBe(1);
+    expect(d.stdout).not.toHaveBeenCalled();
+    expect(d.stderr).toHaveBeenNthCalledWith(1, 'demo:reset target: host=db.example.test db=pilot');
+    expect(d.stderr.mock.calls[1]?.[0]).toMatch(/^demo:reset refused: .*Nothing was dropped\.$/);
+    expect(JSON.stringify(d.stderr.mock.calls)).not.toMatch(/someuser|s3cretpw/);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(await t.db.select().from(project)).toHaveLength(1);
+  });
+
+  it('describeTarget never includes credentials', () => {
+    expect(describeTarget('postgres://u:p@h.example.test/db1?sslmode=require')).toBe(
+      'host=h.example.test db=db1',
+    );
+    expect(describeTarget('not a url')).not.toContain('not a url');
+  });
+});
+
 describe('runDemoReset (npm run demo:reset)', SLOW, () => {
   const io = () => ({ stdout: vi.fn(), stderr: vi.fn(), openDb: vi.fn() });
 
@@ -363,7 +463,8 @@ describe('runDemoReset (npm run demo:reset)', SLOW, () => {
     const printed = d.stdout.mock.calls[0]?.[0] as string;
     expect(printed).toMatch(AGENT_TOKEN_RE);
     expect((await resolveAgentToken(t.db, printed)).ok).toBe(true);
-    expect(d.stderr).not.toHaveBeenCalled();
+    // stderr carries only the target line (host/db, no credentials).
+    expect(d.stderr.mock.calls).toEqual([['demo:reset target: host=127.0.0.1 db=fake']]);
     expect(close).toHaveBeenCalledTimes(1);
     expect(await state(t.db)).toEqual(C07);
   });

@@ -88,3 +88,29 @@ What the tests cover:
 
 ## Cost
 - see ledger
+
+## Round 2 (fix: review findings 1 and 4)
+
+### Plan
+- `seed.ts`: fixed `DEMO_ORG_ID` (Meridian Labs) used by `seedDemo`; new `assertResettable(db)` called first in `resetDemo`, throwing `ResetRefusedError` before any DROP.
+- `reset.ts`: write `demo:reset target: host=<host> db=<name>` to stderr before opening the DB (no user/password); a `ResetRefusedError` becomes a stderr line and exit 1.
+- `seed.test.ts`: guard tests (a)–(d) on PGlite; finding 4 owner check over every event.
+
+### Changes
+- **Finding 1.** `assertResettable` lists every base table in `public`. A table with `org_id` must hold only `DEMO_ORG_ID`; an `org` table (none in R1) may hold only that id; any other table must be empty. Otherwise it throws `demo:reset refused: table public.<t> holds data outside the demo org (...). Nothing was dropped.` Empty DBs (no tables, or migrated with no rows) and demo-only DBs pass. `seedDemo` now uses the fixed org id `00000000-0000-7000-8000-00000000c007` instead of a random uuidv7, so the guard can recognise the demo org.
+- CLI target line: `describeTarget(url)` returns only hostname and db name. It sits in `runDemoReset`, which `cli.ts` calls, so it's testable. Existing success test now expects exactly that one stderr line (previously "stderr not called").
+- **Finding 4.** The seed test asserts 13 `item.create` + 5 `item.move` events, and every event's `actorId` equals its item's lane owner.
+- New exports from `@cg/core/seed`: `assertResettable`, `DEMO_ORG_ID`, `DEMO_ORG_NAME`, `ResetRefusedError`, `describeTarget`.
+
+### Tests added
+(a) empty DB with no tables resets; (a) migrated empty DB resets; (b) seeded demo DB resets (org id = `DEMO_ORG_ID`); (c) second-org actor → refused, state/events/actors unchanged; (d) foreign `org_id` in `project` only → refused, row kept; `runDemoReset` on a refused target → exit 1, no token, stderr target `host=db.example.test db=pilot`, no credentials, handle closed; `describeTarget` strips credentials.
+
+### Checks (round 2)
+- `npm test -w packages/core -- seed` → 17 passed.
+- `scripts/verify.sh` → `verify: OK` (core 113 passed / 2 skipped, api 67, mcp 2, build OK, e2e 1 passed).
+
+### Deviations from spec
+- None to contracts. The guard is a little stricter than the brief's wording: a `public` table *without* `org_id` that has rows also refuses. That protects a foreign app DB that has no `actor` table. All our tables have `org_id` (D-011), so demo resets are unaffected.
+
+### Mistakes and fixes
+- The first `verify.sh` failed lint (`no-unnecessary-type-assertion` on a double cast of `db.execute`). Fixed by assigning to `unknown` first. Too small for a LEARNINGS entry.

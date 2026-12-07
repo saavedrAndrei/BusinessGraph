@@ -2,7 +2,7 @@
 // lanes) are inserted directly; every item is created and moved through runAction as its lane
 // owner, with the injected clock pinned to the step's C-07 offset. Nothing here logs: callers
 // decide what to print (the agent token, once).
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, type SQL, sql } from 'drizzle-orm';
 import { runAction } from '../actions/run-action.js';
 import { createAgentToken } from '../auth/tokens.js';
 import type { Db, DbHandle } from '../db/client.js';
@@ -36,6 +36,10 @@ export interface SeedResult {
   items: Record<string, string>;
 }
 
+/** C-07 org ("Meridian Labs"). Fixed so the reset guard can recognise a demo-only database. */
+export const DEMO_ORG_ID = '00000000-0000-7000-8000-00000000c007';
+export const DEMO_ORG_NAME = 'Meridian Labs';
+
 function fail(what: string, detail: unknown): never {
   throw new Error(`seedDemo: ${what} failed: ${JSON.stringify(detail)}`);
 }
@@ -43,7 +47,7 @@ function fail(what: string, detail: unknown): never {
 /** Seeds the C-07 world into an empty, migrated database. `now` is demo now. */
 export async function seedDemo(db: Db, opts: { now: Date }): Promise<SeedResult> {
   const { now } = opts;
-  const orgId = uuidv7();
+  const orgId = DEMO_ORG_ID;
   // Placeholder freshness; every lane's own actions overwrite it.
   const before = atOffset(now, 30);
 
@@ -176,11 +180,69 @@ export async function addInjectionProbe(db: Db, opts: { now: Date }): Promise<st
   return res.result.item.id;
 }
 
+/** Thrown by `resetDemo` when the target database holds anything but the demo org. */
+export class ResetRefusedError extends Error {
+  constructor(reason: string) {
+    super(`demo:reset refused: ${reason} Nothing was dropped.`);
+    this.name = 'ResetRefusedError';
+  }
+}
+
+async function rowsOf<T>(db: Db, query: SQL): Promise<T[]> {
+  // postgres.js returns an array of rows; PGlite returns { rows }.
+  const raw: unknown = await db.execute(query);
+  const res = raw as T[] | { rows: T[] };
+  return Array.isArray(res) ? res : res.rows;
+}
+
 /**
- * Recreates the demo database (C-06): drops the app and migration schemas, which removes the
+ * Safety guard (T-006 review finding 1). The target may be reset only if it is empty or holds
+ * only the demo org: every table in `public` either has no rows, or has an `org_id` column whose
+ * values are all DEMO_ORG_ID (an `org` table, if one exists, may only hold DEMO_ORG_ID).
+ */
+export async function assertResettable(db: Db): Promise<void> {
+  const tables = await rowsOf<{ table_name: string; has_org: boolean }>(
+    db,
+    sql`select t.table_name,
+          exists (select 1 from information_schema.columns c
+                  where c.table_schema = 'public' and c.table_name = t.table_name
+                    and c.column_name = 'org_id') as has_org
+        from information_schema.tables t
+        where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
+        order by t.table_name`,
+  );
+  for (const { table_name: name, has_org: hasOrg } of tables) {
+    const target = sql`${sql.identifier('public')}.${sql.identifier(name)}`;
+    let foreign: unknown[];
+    if (hasOrg) {
+      foreign = await rowsOf(
+        db,
+        sql`select 1 from ${target} where org_id is distinct from ${DEMO_ORG_ID} limit 1`,
+      );
+    } else if (name === 'org') {
+      foreign = await rowsOf(
+        db,
+        sql`select 1 from ${target} where id::text is distinct from ${DEMO_ORG_ID} limit 1`,
+      );
+    } else {
+      foreign = await rowsOf(db, sql`select 1 from ${target} limit 1`);
+    }
+    if (foreign.length > 0) {
+      throw new ResetRefusedError(
+        `table public.${name} holds data outside the demo org (${DEMO_ORG_NAME}, ${DEMO_ORG_ID}); ` +
+          'this does not look like the demo database.',
+      );
+    }
+  }
+}
+
+/**
+ * Recreates the demo database (C-06): checks the target is empty or demo-only (else throws
+ * ResetRefusedError, dropping nothing), drops the app and migration schemas, which removes the
  * append-only `event` table with its triggers (never DELETE/TRUNCATE), migrates, and seeds.
  */
 export async function resetDemo(handle: DbHandle, opts: { now: Date }): Promise<SeedResult> {
+  await assertResettable(handle.db);
   await handle.db.execute(sql.raw('DROP SCHEMA IF EXISTS drizzle CASCADE'));
   await handle.db.execute(sql.raw('DROP SCHEMA IF EXISTS public CASCADE'));
   await handle.db.execute(sql.raw('CREATE SCHEMA public'));
