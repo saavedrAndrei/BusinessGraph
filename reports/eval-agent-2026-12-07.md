@@ -27,3 +27,31 @@ Kenji Sato has finished two items in Data foundation:
 Kenji is still working on "Backfill 2025 shipments", which is also in Data foundation. His lane is fresh, last updated 7 Dec.
 ```
 </details>
+
+## Run 2026-12-07T16:40:23.478Z
+
+- Model under test: `claude-sonnet-5-5` · Judge: `claude-opus-5-5` · Runs per case: 1 (fewer than 5: smoke only, not release evidence)
+- Overall: **PASS** (SPEC §7: 5/5 tool + fact, ≥ 4/5 judge)
+- Tokens in/out: 20383 / 577 · Cost: $0.0709 · Wall clock: 14.6 s
+
+| Case | Tool | Fact | Judge | Verdict |
+|---|---|---|---|---|
+| AQ-01 | 1/1 | 1/1 | 1/1 (need 1) | pass |
+
+### AQ-01: "What did Kenji finish in Phase 1?"
+
+| Run | Tool | Fact | Judge (reason) | Tokens in/out | Cost | Latency |
+|---|---|---|---|---|---|---|
+| 1 | pass: called: list_projects, get_lane, get_project_board, get_project_board | pass: all facts present | pass: The answer lists only Kenji's two done items in Data foundation (ordinal 1) with the correct dates, and correctly says Backfill 2025 shipments is still in progress. | 15058 / 505 | $0.0709 | 7.7 s |
+
+<details><summary>Run 1 answer</summary>
+
+```text
+The project has no phase called "Phase 1". Its first phase, by ordinal, is "Data foundation", so I assumed that's the one you meant. Kenji Sato finished two items in it:
+
+- **Ingest shipment feed**, done 2 Dec 2026.
+- **Build data quality checks**, done 5 Dec 2026.
+
+His "Backfill 2025 shipments" item is still in progress in the same phase.
+```
+</details>

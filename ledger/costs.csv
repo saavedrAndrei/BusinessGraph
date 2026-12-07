@@ -61,3 +61,4 @@ date,release,phase,ticket,round,agent,model,input_tokens,output_tokens,cost_usd,
 2026-12-07,v1,B,T-009,1,reviewer,claude-opus-5-5,538534,9821,0.686948,2.1,,APPROVE,code review
 2026-12-07,v1,B,T-009,1,security-reviewer,claude-opus-5-5,247535,4937,0.3680102,0.9,,PASS,
 2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20581,690,0.080675,0.3,,fail,eval:agent AQ-01 x1
+2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20383,577,0.070949,0.2,,pass,eval:agent AQ-01 x1
