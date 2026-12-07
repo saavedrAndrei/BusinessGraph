@@ -5,7 +5,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { ToolError } from './errors.js';
 import type { CallLogLine } from './log.js';
 import { createServer } from './server.js';
-import { expectReadTools } from './zero-tools.test-helper.js';
+import { expectReadTools } from './read-tools.test-helper.js';
 
 describe('MCP server (in memory, fake API)', () => {
   it('identifies as company-graph, lists 4 tools, and never throws to the SDK', async () => {
