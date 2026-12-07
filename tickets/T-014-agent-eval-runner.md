@@ -35,7 +35,9 @@ npm run eval:agent -- --case AQ-01 --runs 1   # smoke
 - Remote MCP
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: new workspace `apps/eval-agent/` (package.json, tsconfig, vitest config, `src/{cases,grade,report,harness,agent,judge,main}.ts` + tests); root `package.json` (workspace + `eval:agent` script); `package-lock.json`; `reports/T-014-impl.md`.
+- Location: `apps/eval-agent/`, not `evals/runner/`: protected-path checks would allow `evals/runner/`, but `eslint.config.js` and `.prettierignore` ignore `evals/**`, so code there would skip lint/format; changing those configs is out of scope.
+- Approach: `cases.ts` parses `evals/agent/AQ-*.md` (read-only) into `{id, question, expectedTools, mustInclude (literal groups / regex), mustNotInclude, judgeRubric, probe}`; throws on malformed cases. `harness.ts` boots the API in-process on the C-07 seed (frozen `DEMO_NOW`, fake local auth config, port 0; probe only for AQ-05) and returns the agent token in memory. `agent.ts` calls the Claude Agent SDK `query()` with only `mcpServers: { 'company-graph': stdio child }`, `tools: []` / `allowedTools` = the 4 MCP tools, `permissionMode` that never prompts, and records init tool list, tool calls, answer, usage, cost, latency. `judge.ts` asks a different model (`EVAL_JUDGE_MODEL`) for `{pass, reason}` JSON. `grade.ts` is pure: tool check, normalized fact check, thresholds (5/5 tool+fact, ≥4/5 judge scaled to runs). `report.ts` writes `reports/eval-agent-YYYY-MM-DD.md` and a log-cost-compatible JSON (adapter), then `scripts/log-cost.sh` appends one row (agent `eval-runner`, phase `B`, ticket `T-014`).
+- Credentials: env or the logged-in Claude Code session only; no `.env` reads; token and key never printed; clear error if no auth.
+- Tests to write first: case parsing (all 5 real cases + malformed), tool check, fact check (normalization, regex, case-insensitive must_not), threshold logic, report rendering, log-cost JSON shape — using a fake transcript, no LLM. One integration test: harness boots API + spawns MCP over stdio with the same config the SDK gets, and lists the 4 tools (no model call).
+- Plan review needed: no (medium risk) → security review follows.
