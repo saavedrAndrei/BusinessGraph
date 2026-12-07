@@ -3,7 +3,7 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W8 (T-011 ∥ T-014) ready to merge; next W9 (T-012, then T-013 ∥ T-015)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $60.41
+Current phase: **B: execution, W8 done; next W9 (T-012 web editing, then T-013 ∥ T-015)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $60.41
 
 ## Now
 -
@@ -18,10 +18,11 @@ Current phase: **B: execution, W8 (T-011 ∥ T-014) ready to merge; next W9 (T-0
 -
 
 ## Ready to merge
-- [T-011] Web board — PR #28 — branch: t011-web-board — budget: $5 · spent: $4.18 — round 2/3 — gates: test PASS (AC1–6, GC-01/02/03/08/12 UI, GC-13 step 3) · review APPROVE (2 majors fixed in R2) · security PASS (2 lows fixed in R2) · CI green. Merge FIRST.
-- [T-014] Agent eval runner — PR #29 — branch: t014-agent-eval-runner — budget: $5 · spent: $5.24 incl. $0.31 smoke model cost (agent runs $4.93) — round 2/3 — gates: test PASS (AC1–5) · review APPROVE (2 majors fixed in R2) · security PASS · smoke AQ-01×1 tool/fact/judge pass · CI green. R2 implementer hit its cap; coordinator finished checks. AQ-05: runner fix approved (D-026, SPEC v1.2) and built by the coordinator; AQ-05 smoke ×1 tool/fact/judge pass. Full eval (5×5, ~$2) to schedule with Andrei before G5. After #28: coordinator merges main locally (LEARNINGS L-025).
+-
 
 ## Done
+- [T-014] Agent eval runner — PR #29 merged 2026-12-07 — spent $5.24 of $5 (over by $0.24: smoke model calls $0.31) — 2 rounds. D-026 / SPEC v1.2 (AQ-05 runner fix). Full eval 5×5 (~$2) still to run before G5
+- [T-011] Web board — PR #28 merged 2026-12-07 — spent $4.18 of $5 — 2 rounds
 - [T-010] Web sign-in + shell — PR #25 merged 2026-12-07 — spent $2.87 of $5 — 1 round (+ coordinator CI fix, L-022)
 - [T-009] MCP server — PR #26 merged 2026-12-07 — spent $5.00 of $10 — 1 round. C-05 deviation (SDK plain-text input errors) approved by Andrei at merge
 - [T-008] API routes — PR #23 merged 2026-12-07 — spent $4.54 of $5 — 1 round. Real-PG race test still SKIPPED (gate before T-015)
