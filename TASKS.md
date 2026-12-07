@@ -3,14 +3,12 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W6 (T-008) ready to merge; next W7 (T-009 ∥ T-010)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $43.12
+Current phase: **B: execution, W7 (T-009 ∥ T-010) ready to merge; next W8 (T-011 ∥ T-014)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $50.99
 
 ## Now
 -
 
 ## Next
-- [T-009] MCP server — implementer — branch: t009-mcp-server — depends on: T-008 — budget: $10 · spent: $0
-- [T-010] Web sign-in + shell — implementer — branch: t010-web-signin-shell — depends on: T-008 — budget: $5 · spent: $0
 - [T-011] Web board — implementer — branch: t011-web-board — depends on: T-010 — budget: $5 · spent: $0
 - [T-012] Web editing — implementer — branch: t012-web-editing — depends on: T-011 — budget: $5 · spent: $0
 - [T-013] Golden runner — implementer — branch: t013-golden-runner — depends on: T-006, T-009, T-012 — budget: $5 · spent: $0
@@ -22,9 +20,11 @@ Current phase: **B: execution, W6 (T-008) ready to merge; next W7 (T-009 ∥ T-0
 -
 
 ## Ready to merge
-- [T-008] API routes — PR #23 — branch: t008-api-routes — budget: $5 · spent: $4.54 — round 1/3 — gates: plan review APPROVE · test PASS (AC1–5, GC-05/06/07/09/10/13 HTTP) · review APPROVE · security PASS (4 low). Real-PG race test still SKIPPED (needs TEST_DATABASE_URL); cross-org hiding untested (single-org seed). Run the real-PG gate before T-015 deploys writes.
+- [T-010] Web sign-in + shell — PR #25 — branch: t010-web-signin-shell — budget: $5 · spent: $2.87 — round 1/3 — gates: test PASS (AC1–5, GC-13 UI) · review APPROVE (major fixed by coordinator: e2e never reuses a running API) · security PASS (3 low). Deviation: GC-13 step 3 checks board API; T-011 must assert the board UI. Merge FIRST.
+- [T-009] MCP server — PR #26 — branch: t009-mcp-server — budget: $10 · spent: $5.00 — round 1/3 — gates: plan review APPROVE · test PASS (AC1–7, GC-09/10/11/12, stdio smoke) · review APPROVE · security PASS (2 low). NEEDS ANDREI: approve C-05 deviation (SDK plain-text input-validation error). After #25: coordinator merges main locally (LEARNINGS L-020/L-021). Watch: get_lane needs the full name; T-014 measures AQ-01.
 
 ## Done
+- [T-008] API routes — PR #23 merged 2026-12-07 — spent $4.54 of $5 — 1 round. Real-PG race test still SKIPPED (gate before T-015)
 - [T-017] Shared PGlite test template — PR #21 merged 2026-12-07 — spent $2.88 of $4 — 1 round
 - [T-006] Seed + demo reset — PR #18 merged 2026-12-07 — spent $4.91 of $5 — 2 rounds. demo:reset on real Postgres still unverified (run on a disposable Neon branch before the hosted demo)
 - [T-007] Read queries — PR #19 merged 2026-12-07 — spent $3.66 of $5 — 1 round
