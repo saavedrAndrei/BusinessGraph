@@ -43,3 +43,54 @@ Not verified (plan mode): Hono's `onError` → outer-middleware `c.res` ordering
 
 ## Cost
 - see ledger
+
+---
+
+# Round 1, CODE mode
+
+- Agent: reviewer · Date: 2026-12-07 · Branch `t008-api-routes` (diff `main...HEAD`, commits `0c69711`, `ab66d4d`)
+- Verdict: **APPROVE / NO BLOCKERS** (0 blocker, 0 major, 3 minor)
+- I formed my view from the diff before reading the implementer's report. I left threat-model depth to the security reviewer, who is running in parallel.
+
+Read: diff of `apps/api` (app.ts, auth/errors.ts, auth/middleware.ts, http/errors.ts, http/request-log.ts, routes/actions.ts, routes/reads.ts, tsconfig.build.json, and every new test file), SPEC C-02/C-03, core `queries.ts` (`QueryResult`, `run`), the LEARNINGS diff and the ticket diff.
+
+Ran: `scripts/verify.sh` → **OK**. Typecheck, lint and prettier pass. Tests: core 148 passed / 2 skipped; api 98 passed / 1 skipped (the Postgres file); mcp 2 passed. Build and e2e pass.
+
+## Plan findings: were they applied?
+| Plan # | Status | Evidence |
+|---|---|---|
+| 1 Order: guard → name → bodyLimit → parse | ✔ applied | `routes/actions.ts:40` `routes.post(path, writerGuard, knownName, limit, handler)`. Test `routes.actions.test.ts:116-121`: an agent sending malformed JSON or a 17 KiB body gets 403, and no event is written. |
+| 2 Per-request `errorName` | ✔ applied | `actions.ts:55-60` and `reads.ts:25-30` build `onInternalError` per request with `c.set('errorName', …)`. `app.ts` `onError` sets it as well. Test `routes.actions.test.ts:242-244` checks that the 500 line has `errorName: 'Error'` and no `Secret`. `nameOf` also adds a SQLSTATE, which covers plan Q3. |
+| 3 Sink never throws | ✔ applied | `request-log.ts:53-57` wraps `log(line)` in `try/catch`. The logger runs in `finally`. Test `request-log.test.ts:91` ("a throwing sink never changes the response"). |
+| 4 Agent + unknown name → 403 | ✔ applied | `actions.test.ts:109` `item.explode` with an agent → 403 FORBIDDEN. Person + unknown name → 404 `Unknown action` (`:133`). `Object.hasOwn` blocks prototype names (`tester.test.ts:67`). |
+
+## Contract fit
+- **C-02:** `POST /api/actions/:name` with the `{ input }` envelope. The input itself is validated only by core `runAction` (no schema is duplicated). On success the core result `{ ok, result, eventId }` is passed through with 200. `STATUS_BY_CODE` covers all 8 codes and `satisfies Record<ErrorCode, …>`, so the compiler fails if a code is ever missing. `jsonError` takes the typed `ErrorCode`, so any core code not in the map is a type error. `INTERNAL` always returns the fixed generic body, whatever message was passed in. Anything thrown and unmapped goes to `app.onError` → generic 500. ✔
+- **C-03:** the 4 read routes return the unwrapped core `result`. `?phaseId=` with an empty value means no filter; a bad id → 400 (core `VALIDATION_FAILED`). Core query errors carry no `details`, so `send()` dropping them loses nothing. The read guard needs the `read` scope, and scoping stays in core. ✔
+- **Default deny:** `app.notFound` → C-02 404 body after auth, and unauthenticated → 401 (`reads.test.ts:121`). ✔
+
+## Test quality
+- Every route test goes through `app.request()` against a PGlite instance seeded with `seedDemo`. Assertions compare full bodies (`toEqual`) or exact codes and messages, and event counts confirm that nothing was written on denials. D-016 is checked byte-for-byte in `tester.test.ts:88-125`. No existing test was weakened or deleted (the diff only adds test files).
+- `routes.postgres.test.ts:13,36` is gated with `describe.skipIf(!process.env.TEST_DATABASE_URL)` and never reads `DATABASE_URL`. It creates a temp DB, drops it in `finally`, and only covers race behaviour (10 parallel moves → one 200 and nine 409; distinct create positions). I did not run it (no `TEST_DATABASE_URL` here), so the gating was checked by reading only.
+
+## Scope
+`apps/api` only, plus `reports/T-008-{impl,test,review}.md`, `tickets/T-008-api-routes.md` (Plan section) and `docs/LEARNINGS.md` (L-019 appended, format correct). No core, web, mcp, golden, VISION or TASKS changes. ✔
+
+## Findings
+| # | Severity | File:line | Issue | Suggested fix |
+|---|---|---|---|---|
+| 1 | minor | `tickets/T-008-api-routes.md:42` | The Plan line still says `reviewed by: ____` even though the plan review approved it (`6ff19c1`). | Fill in `reviewer (APPROVE, round 1)`. |
+| 2 | minor | `tickets/T-008-api-routes.md:39` vs diff | The plan says it will edit `apps/api/src/main.ts`/`server.ts` to inject the console logger. Those files are untouched, because `createApp` defaults to `consoleRequestLog` instead. The behaviour is equivalent, but the plan and the build disagree. | Note this in `reports/T-008-impl.md` BUILD under deviations from plan (one line), or fix the ticket's file list. |
+| 3 | minor | `apps/api/src/routes/actions.ts:44-49` | A non-JSON content-type is signalled by throwing `new Error('content-type')` and catching it on the next line. It works, but it is control flow by exception and hides the two different failure reasons. | Optional: `const body = isJson(ct) ? await c.req.json().catch(() => undefined) : undefined;`. |
+
+## Checks
+- [x] Matches the ticket's acceptance criteria and contracts (C-02, C-03)
+- [x] Plan vs. what was built (4/4 plan findings applied; see minor #2 for the logger injection point)
+- [x] No out-of-scope changes
+- [x] No weakened or deleted tests
+- [x] Error, empty and permission states handled (400/401/403/404/409/422/500 tested over HTTP; 429 is covered by T-005 tests)
+- [x] No secrets, real names or client data
+- [ ] Postgres race test executed: not run here (no `TEST_DATABASE_URL`). Gating checked by reading only.
+
+## Cost
+- see ledger
