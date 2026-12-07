@@ -3,22 +3,21 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W8 done; next W9 (T-012 web editing, then T-013 ∥ T-015)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $60.41
+Current phase: **B: execution, W9 (T-012 ∥ T-016) ready to merge; next W10 (T-013 ∥ T-015)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $66.93
 
 ## Now
 -
 
 ## Next
-- [T-012] Web editing — implementer — branch: t012-web-editing — depends on: T-011 — budget: $5 · spent: $0
 - [T-013] Golden runner — implementer — branch: t013-golden-runner — depends on: T-006, T-009, T-012 — budget: $5 · spent: $0
 - [T-015] Deploy Vercel + Neon — implementer + Andrei — branch: t015-deploy-vercel-neon — depends on: T-012 — budget: $5 · spent: $0
-- [T-016] Slack baseline — implementer — branch: t016-slack-baseline — depends on: — — budget: $3 · spent: $0
 
 ## Blocked
 -
 
 ## Ready to merge
--
+- [T-012] Web editing — PR #32 — branch: t012-web-editing — budget: $5 · spent: $4.67 — round 2/3 — gates: test PASS (AC1–5, GC-04/06 UI) · review APPROVE (4 minors fixed R2, GC-06 retry-safe) · security PASS (L1 fixed). Follow-up: fixed API port 8787 collides when two worktrees run e2e at once (run coordinator verifies sequentially).
+- [T-016] Slack baseline — PR #33 — branch: t016-slack-baseline — budget: $3 · spent: $1.86 — round 2/3 — gates: seed cross-check match · test PASS (viewer answers = GC-01/02/03) · review CHANGES→fixed R2 (Q2 scoring rule, citation, viewer/timer, lower bound). Andrei: read evals/acceptance/README.md before G5.
 
 ## Done
 - [T-014] Agent eval runner — PR #29 merged 2026-12-07 — spent $5.24 of $5 (over by $0.24: smoke model calls $0.31) — 2 rounds. D-026 / SPEC v1.2 (AQ-05 runner fix). Full eval 5×5 (~$2) still to run before G5
