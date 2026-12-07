@@ -1,0 +1,23 @@
+{
+  "numTotalTests": 2,
+  "success": true,
+  "testResults": [
+    {
+      "name": "/fake/core/src/a.test.ts",
+      "status": "passed",
+      "message": "",
+      "assertionResults": [
+        {
+          "ancestorTitles": ["unrelated"],
+          "title": "GC-990 is a different token",
+          "status": "passed"
+        },
+        {
+          "ancestorTitles": ["GC-99 fake case"],
+          "title": "skipped without a database",
+          "status": "skipped"
+        }
+      ]
+    }
+  ]
+}
