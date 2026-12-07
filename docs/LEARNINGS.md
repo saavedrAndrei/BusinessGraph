@@ -145,3 +145,10 @@ Format:
 - How it was fixed: steps became `() => Promise<Response>` thunks awaited one by one. No assertion weakened.
 - Proposed system fix: test: when a test asserts on side-effect order (logs, events), build requests as thunks and await them sequentially.
 - Status: fixed
+
+## L-021 (2026-12-07) · T-009 · implementer
+- What went wrong: the first `verify.sh` failed typecheck. A small generic `meta(d)` helper that copied `{ description, inputSchema, outputSchema }` into `registerTool` widened the schemas to `object`/`unknown`, so the SDK lost its Zod inference (`args` became implicit `any`). Vitest passed anyway because it does not typecheck.
+- Root cause: model error (a convenience generic erased the exact schema types the SDK's overloads infer from).
+- How it was fixed: each `registerTool` call now passes its tool's schemas directly; typecheck and lint pass. No test changed.
+- Proposed system fix: process: run `npm run typecheck -w <workspace>` before the first `verify.sh`, since green vitest says nothing about types; with the MCP SDK, pass schema objects straight into `registerTool`.
+- Status: fixed
