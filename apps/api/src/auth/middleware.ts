@@ -14,6 +14,8 @@ export interface AppEnv {
     authFailure: AuthFailureReason;
     /** Set when the client address source looked wrong (log only). */
     clientIpAnomaly: ClientIpAnomaly;
+    /** Name (and SQLSTATE) of an unexpected error (log only; see http/errors.ts nameOf). */
+    errorName: string;
   };
 }
 

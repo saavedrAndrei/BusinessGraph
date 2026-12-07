@@ -7,5 +7,5 @@
     "customConditions": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/auth/test-fixture.ts"]
+  "exclude": ["src/**/*.test.ts", "src/auth/test-fixture.ts", "src/test-support/**"]
 }

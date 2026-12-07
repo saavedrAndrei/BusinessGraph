@@ -1,7 +1,8 @@
-# T-008 implementation report (round 1, PLAN ONLY)
+# T-008 implementation report (round 1, BUILD)
 
 - Agent: implementer · Branch: t008-api-routes · Date: 2026-12-07
-- Status: done (plan only, waiting for plan review; no code written)
+- Status: done (built from the approved plan, commit 5c6ad77; plan review `reports/T-008-review.md` APPROVE)
+- The plan below is unchanged. Build results are in **Build (round 1)** at the end.
 
 ## Plan
 
@@ -103,7 +104,7 @@ That is three PGlite files. With the T-017 shared snapshot each costs about 135 
 None. `hono/body-limit` ships with the installed Hono.
 
 ## Done
-Plan only. No code.
+Plan round: plan only. Build round: see **Build (round 1)** below.
 
 ## Files changed
 - `tickets/T-008-api-routes.md` (Plan section)
@@ -133,6 +134,53 @@ None planned. Two points need a call from the plan review (Q1, Q2).
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
 - None this round.
+
+## Build (round 1)
+
+### Plan-review answers applied
+1. Body over 16 KiB → `400 VALIDATION_FAILED` "Request body too large" (no 413).
+2. Malformed JSON or a non-JSON content-type → `400 VALIDATION_FAILED` "Invalid request body".
+3. Internal errors log only `errorName` = `err.name`, plus `:SQLSTATE` when `err.code` is a 5-character SQLSTATE (`nameOf` in `http/errors.ts`). Never the message or stack.
+4. The temp-database helper is copied into `routes.postgres.test.ts`. No core export added.
+
+Reviewer minors: (1) the action route order is `writerGuard` → `knownName` → `bodyLimit` → envelope parse, and a test checks that an agent sending a 17 KiB body gets 403. (2) A core ctx is built per request with `onInternalError: (e) => c.set('errorName', nameOf(e))`, with no shared closure. A test checks that the 500 line has `errorName: 'Error'` and no message text. (3) The sink call is wrapped in `try {} catch {}`, and a test uses a throwing sink and still gets 200. (4) A test checks that an agent calling an unknown action name gets 403.
+
+### Done
+- `POST /api/actions/:name` plus the four C-03 read routes, behind the existing CSRF → auth chain. None of them is public.
+- One error module (`STATUS_BY_CODE` covers every C-02 code plus `RATE_LIMITED`). `INTERNAL` always returns the same generic body. `app.onError` returns 500 with no message or stack. `app.notFound` returns 404.
+- The request logger is mounted first and writes one line per request (`method, path, actorId, actorKind, status, ms` and optionally `authFailure`, `clientIpAnomaly`, `errorName`). The default sink writes one JSON line to stdout. `main.ts` needed no change because `createApp` defaults to the console sink.
+
+### Files
+- New: `apps/api/src/http/errors.ts`, `http/request-log.ts`, `routes/actions.ts`, `routes/reads.ts`, `test-support/seeded-app.ts` (test only, excluded from the build).
+- New tests: `http/errors.test.ts` (3), `http/request-log.test.ts` (2), `routes/routes.actions.test.ts` (12), `routes/routes.reads.test.ts` (5), `routes/routes.postgres.test.ts` (1, skipped). 23 tests in total.
+- Edited: `app.ts` (logger, routes, `notFound`, `onError`, `AppDeps.log`/`timer`), `auth/errors.ts` (now a re-export), `auth/middleware.ts` (the `errorName` variable on `AppEnv`), `tsconfig.build.json` (excludes `src/test-support/**`), `docs/LEARNINGS.md` (L-019).
+
+### Golden cases covered (HTTP)
+- GC-05: Kenji's move on Amara's item and his create in her lane both return 403. The item row and the event count don't change.
+- GC-06: deleting a done item returns 422 with `done_items_cannot_be_deleted`. Moving it to now returns 200, and the history over HTTP shows the move.
+- GC-07: the first move returns 200. A repeat with the stale version returns 409 `VERSION_CONFLICT`, and only one event is written.
+- GC-09: an agent token gets 403 on all 4 actions, an unknown name, a malformed body and a 17 KiB body. No event is written.
+- GC-10: the agent's `GET /api/projects` returns only Harbor Ops Rollout. Its request for the Internal Tools board returns a 404 identical to the one for a random id.
+- GC-13 (API part): no cookie returns 401. A wrong passcode returns 401 with no Set-Cookie. After sign-in the board returns 200. After `DELETE /api/session` the cleared cookie gets 401.
+
+### Self-verification
+| Check | Command | Result |
+|---|---|---|
+| verify.sh (first run) | `scripts/verify.sh` | fail at typecheck: an `exactOptionalPropertyTypes` error in a test helper, plus a wrong stage literal and a `deletedAt` field that doesn't exist in the PG test. Fixed |
+| verify.sh (second run) | `scripts/verify.sh` | fail at lint: 4 errors (void-returning arrow shorthands, unnecessary assertions). Fixed, and `prettier --write` run on `apps/api/src` |
+| verify.sh (final) | `scripts/verify.sh` | **verify: OK**. core 148 passed / 2 skipped; api 90 passed / 1 skipped; mcp 2 passed; build ok; e2e 1 passed |
+| api ×3 | `npm test -w apps/api` | 3/3 pass (15 files passed, 1 skipped; 90 tests passed, 1 skipped each run) |
+| Real-PG race | `routes.postgres.test.ts` | skipped: `TEST_DATABASE_URL` is not set |
+
+### Deviations from spec
+None. The oversized-body and malformed-JSON codes follow the plan-review answers, which keep C-02's code list closed.
+
+### Mistakes and fixes
+- The request-log test started every request at once (an array of promises), so the log lines arrived out of order. The steps are now thunks awaited one at a time. Logged as L-019.
+- First-run typecheck and lint errors (see Self-verification). Fixed without disabling any rule.
+
+### Open issues
+- The real-Postgres race over HTTP (and T-004's) is still unverified until a run has `TEST_DATABASE_URL` set.
 
 ## Cost
 - see ledger
