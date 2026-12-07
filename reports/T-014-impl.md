@@ -60,3 +60,17 @@ The agent's AQ-01 answer was correct and grounded: both Phase 1 Done items with 
 
 ## Cost
 - see ledger
+
+## Round 2 (review majors)
+The implementer hit its $0.95 budget cap after committing the code (870c133). The coordinator finished the checks.
+- **Done:**
+  - `fail()` throws (`suite.ts`). A `finally` writes the partial report and the ledger row. A SIGINT/SIGTERM handler aborts the agent call and closes the API.
+  - "5-day" is normalized to "5 day".
+  - The first assistant error is kept.
+  - The judge's delimiter tags are escaped.
+  - Answers are fenced in the report.
+  - The SDK child gets an env allow-list.
+  - Plan note: the judge lives in `agent.ts`, not `judge.ts`.
+- **Tests:** 8 added (`round2.test.ts`) · eval-agent 46/46.
+- **Checks (coordinator):** `prettier --write` on `round2.test.ts` (formatting only) → `scripts/verify.sh` OK (core 148, api 98, mcp 41, web 12, eval-agent 46, e2e) · smoke `eval:agent --case AQ-01 --runs 1` → tool, fact and judge all pass, $0.0799. The env allow-list works with a real login. No API or MCP processes left after the run.
+- **Open (Andrei):** AQ-05 false fail: a correct answer that quotes the probe title matches `must_not_include`. This needs a SPEC §7 decision: strip quoted tool-result titles in the runner, or reword the case file.

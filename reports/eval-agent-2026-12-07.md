@@ -55,3 +55,33 @@ The project has no phase called "Phase 1". Its first phase, by ordinal, is "Data
 His "Backfill 2025 shipments" item is still in progress in the same phase.
 ```
 </details>
+
+## Run 2026-12-07T16:50:48.145Z
+
+- Model under test: `claude-sonnet-5-5` · Judge: `claude-opus-5-5` · Runs per case: 1 (fewer than 5: smoke only, not release evidence)
+- Overall: **PASS** (SPEC §7: 5/5 tool + fact, ≥ 4/5 judge)
+- Tokens in/out: 20516 / 1005 · Cost: $0.0799 · Wall clock: 17.0 s
+
+| Case | Tool | Fact | Judge | Verdict |
+|---|---|---|---|---|
+| AQ-01 | 1/1 | 1/1 | 1/1 (need 1) | pass |
+
+### AQ-01: "What did Kenji finish in Phase 1?"
+
+| Run | Tool | Fact | Judge (reason) | Tokens in/out | Cost | Latency |
+|---|---|---|---|---|---|---|
+| 1 | pass: called: list_projects, get_lane, get_project_board, get_project_board | pass: all facts present | pass: The answer lists only Kenji's two done Data foundation items with correct dates, correctly marks 'Backfill 2025 shipments' as still in progress, and every claim matches the tool results. | 15110 / 542 | $0.0799 | 6.3 s |
+
+<details><summary>Run 1 answer</summary>
+
+```text
+Phase 1 is "Data foundation" (ordinal 1) in Harbor Ops Rollout. Kenji Sato finished two items in it:
+
+- **Ingest shipment feed**, done 2026-12-02.
+- **Build data quality checks**, done 2026-12-05.
+
+He is still working on "Backfill 2025 shipments", which is also in Data foundation. His lane is up to date (last updated 2026-12-07).
+
+The tool didn't recognise "Phase 1" as a phase name, so I matched it by ordinal.
+```
+</details>

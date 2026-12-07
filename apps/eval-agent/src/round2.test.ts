@@ -97,7 +97,9 @@ describe('robust shutdown', () => {
           o.abortController.signal.addEventListener('abort', () => {
             resolve(t({ error: 'aborted', costUsd: 0 }));
           });
-          setTimeout(() => { abort.abort(); }, 0);
+          setTimeout(() => {
+            abort.abort();
+          }, 0);
         }),
     });
     await expect(suite(deps, abort)).rejects.toThrow('interrupted');
