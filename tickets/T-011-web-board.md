@@ -35,7 +35,7 @@ npm run test:e2e -- board
 - Editing controls (T-012)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: `apps/web/src/api/client.ts` (+ test: Board types, `listProjects`, `getBoard`), new `apps/web/src/time.ts` (+ test), new `apps/web/src/Projects.tsx` (picker / single project), new `apps/web/src/Board.tsx`, `Shell.tsx` (mount Projects), `App.tsx` (keep `/projects/:id` deep link), `styles.css`; `tests/e2e/board.spec.ts` (new), `tests/e2e/signin.spec.ts` (GC-13 step 3).
+- Approach: TanStack Query `['projects']` and `['board', projectId]`. One project → board opens directly; else a picker of buttons; `/projects/:id` deep link (no router dep, `history.pushState`). The phase filter runs **client-side** on the full board (same semantics as `?phaseId=`: removes items, keeps lanes), so changing it needs no network call and can't lose the board. A Refresh button refetches; on failure TanStack keeps `data`, so the last board stays under an error banner with Retry. 404 → "Project not found" (same for unknown and non-member, D-016). Relative times from `board.generatedAt`, floored: <1 min "just now", <1 h "N minutes ago", <24 h "N hours ago", else "N days ago". Exact date tooltip in UTC, shown on hover and focus, `aria-describedby`, Escape closes. Structure: one `<section>` per member (region labelled by its `<h2>` name), three stage groups each with an `<h3>` and an `<ol>`; at < 48rem the 3 columns stack. React text nodes only.
+- Tests to write first: `time.test.ts` (rounding edges, clock skew), client tests for the two reads; e2e `board.spec.ts`: GC-01, 02, 03, 08, 12 (probe added through the real `item.create` action as Amara, deleted after), not-found identical for non-member and unknown id, error banner + retry keeps board, tooltip hover + focus, keyboard filter (radios, no Enter on a select), 375 px no overflow; `signin.spec.ts` GC-13 step 3 asserts the Harbor board.
+- Plan review needed: no (medium risk) → security review follows

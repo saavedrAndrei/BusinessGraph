@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, NetworkError, type Actor } from './api/client.js';
+import { Projects } from './Projects.js';
 import { SESSION_KEY } from './session.js';
 
 export function Shell({ actor }: { actor: Actor }) {
@@ -35,9 +36,8 @@ export function Shell({ actor }: { actor: Actor }) {
             : 'Sign-out failed, try again'}
         </p>
       )}
-      <main className="page">
-        <h1>Your projects</h1>
-        <p>The lanes board arrives in a later ticket.</p>
+      <main className="page page-wide">
+        <Projects />
       </main>
     </div>
   );

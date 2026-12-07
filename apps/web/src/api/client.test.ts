@@ -134,4 +134,33 @@ describe('api client', () => {
       .catch((e: unknown) => e);
     expect(err).toBeInstanceOf(NetworkError);
   });
+
+  it('lists projects with a GET and no CSRF header', async () => {
+    const harbor = { id: 'p-1', orgId: 'o-1', name: 'Harbor Ops Rollout' };
+    const fetch = fakeFetch(json(200, { projects: [harbor] }));
+    expect(await createApiClient(fetch).listProjects()).toEqual([harbor]);
+    const [url, init] = fetch.mock.calls[0] as FetchArgs;
+    expect(url).toBe('/api/projects');
+    expect(init.method).toBe('GET');
+    expect(header(init, 'X-CG-CSRF')).toBeNull();
+  });
+
+  it('gets the full board for an encoded project id, and 404 is a NOT_FOUND ApiError', async () => {
+    const board = { project: { id: 'p-1' }, phases: [], generatedAt: 'x', lanes: [] };
+    const ok = fakeFetch(json(200, board));
+    expect(await createApiClient(ok).getBoard('p-1')).toEqual(board);
+    expect((ok.mock.calls[0] as FetchArgs)[0]).toBe('/api/projects/p-1/board');
+
+    const odd = fakeFetch(json(200, board));
+    await createApiClient(odd).getBoard('../x?y');
+    expect((odd.mock.calls[0] as FetchArgs)[0]).toBe('/api/projects/..%2Fx%3Fy/board');
+
+    const missing = fakeFetch(
+      json(404, { ok: false, error: { code: 'NOT_FOUND', message: 'Not found' } }),
+    );
+    const err = await createApiClient(missing)
+      .getBoard('p-2')
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 404, code: 'NOT_FOUND' });
+  });
 });
