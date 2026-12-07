@@ -47,13 +47,17 @@ export function toolCheck(c: AgentCase, t: Transcript): Check {
   return { pass: problems.length === 0, detail: problems.join('; ') || `called: ${calls}` };
 }
 
-/** Case-insensitive, NFKC, curly quotes and markdown emphasis removed, whitespace collapsed. */
+/**
+ * Case-insensitive, NFKC, curly quotes and markdown emphasis removed, a hyphen between a number
+ * and a word made a space ("5-day" → "5 day"), whitespace collapsed.
+ */
 export function normalize(s: string): string {
   return s
     .normalize('NFKC')
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/[*_`]/g, '')
+    .replace(/(\d)-(?=\p{L})/gu, '$1 ')
     .replace(/\s+/g, ' ')
     .toLowerCase()
     .trim();

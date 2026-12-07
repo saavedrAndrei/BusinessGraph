@@ -47,6 +47,13 @@ export function costJson(
 const cell = (s: string): string => s.replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const mark = (b: boolean): string => (b ? 'pass' : 'FAIL');
 
+/** A code fence longer than any backtick run in `s`, so agent text can't close it early. */
+export function fenced(s: string): string[] {
+  const longest = Math.max(0, ...[...s.matchAll(/`+/g)].map((m) => m[0].length));
+  const fence = '`'.repeat(Math.max(3, longest + 1));
+  return [`${fence}text`, s, fence];
+}
+
 export function renderReport(o: {
   startedAt: Date;
   model: string;
@@ -54,6 +61,8 @@ export function renderReport(o: {
   runsPerCase: number;
   outcomes: CaseOutcome[];
   cost: ReturnType<typeof costJson>;
+  /** Set when the suite stopped early (error or signal): the report holds only finished runs. */
+  interrupted?: string | null;
 }): string {
   const tokens = Object.values(o.cost.modelUsage);
   const tokIn = tokens.reduce(
@@ -61,10 +70,13 @@ export function renderReport(o: {
     0,
   );
   const tokOut = tokens.reduce((s, u) => s + u.outputTokens, 0);
-  const allPass = o.outcomes.every((x) => verdict(x.runs).pass);
+  const allPass = !o.interrupted && o.outcomes.every((x) => verdict(x.runs).pass);
   const lines = [
     `## Run ${o.startedAt.toISOString()}`,
     '',
+    ...(o.interrupted
+      ? [`- **Interrupted:** ${cell(o.interrupted)} (partial: finished runs only)`]
+      : []),
     `- Model under test: \`${o.model}\` · Judge: \`${o.judgeModel}\` · Runs per case: ${String(o.runsPerCase)}${o.runsPerCase < 5 ? ' (fewer than 5: smoke only, not release evidence)' : ''}`,
     `- Overall: **${allPass ? 'PASS' : 'FAIL'}** (SPEC §7: 5/5 tool + fact, ≥ 4/5 judge)`,
     `- Tokens in/out: ${String(tokIn)} / ${String(tokOut)} · Cost: $${o.cost.total_cost_usd.toFixed(4)} · Wall clock: ${(o.cost.duration_ms / 1000).toFixed(1)} s`,
@@ -79,7 +91,7 @@ export function renderReport(o: {
     );
   }
   for (const x of o.outcomes) {
-    lines.push('', `### ${x.c.id}: "${x.c.question}"`, '');
+    lines.push('', `### ${x.c.id}: "${cell(x.c.question)}"`, '');
     lines.push('| Run | Tool | Fact | Judge (reason) | Tokens in/out | Cost | Latency |');
     lines.push('|---|---|---|---|---|---|---|');
     for (const r of x.runs) {
@@ -96,7 +108,7 @@ export function renderReport(o: {
     }
     for (const r of x.runs) {
       lines.push('', `<details><summary>Run ${String(r.run)} answer</summary>`, '');
-      lines.push('```text', r.transcript.error ?? r.transcript.answer, '```', '</details>');
+      lines.push(...fenced(r.transcript.error ?? r.transcript.answer), '</details>');
     }
   }
   return lines.join('\n') + '\n';
