@@ -151,4 +151,9 @@ Format:
 - Root cause: wrong assumption (Playwright runs specs without typechecking, so a green e2e says nothing about `tsc`) + model error (lint run late again, as in L-017).
 - How it was fixed: `page.evaluate` gets string expressions for in-page code. `SubmitEvent<HTMLFormElement>`. A typed `vi.fn<...>()` and a `typeof body === 'string'` check in the test. No rule disabled, no assertion weakened.
 - Proposed system fix: test: e2e helpers that run in the page should use string expressions or a small typed helper; implementers run `npm run typecheck && npm run lint` right after the first e2e passes.
+## L-021 (2026-12-07) · T-009 · implementer
+- What went wrong: the first `verify.sh` failed typecheck. A small generic `meta(d)` helper that copied `{ description, inputSchema, outputSchema }` into `registerTool` widened the schemas to `object`/`unknown`, so the SDK lost its Zod inference (`args` became implicit `any`). Vitest passed anyway because it does not typecheck.
+- Root cause: model error (a convenience generic erased the exact schema types the SDK's overloads infer from).
+- How it was fixed: each `registerTool` call now passes its tool's schemas directly; typecheck and lint pass. No test changed.
+- Proposed system fix: process: run `npm run typecheck -w <workspace>` before the first `verify.sh`, since green vitest says nothing about types; with the MCP SDK, pass schema objects straight into `registerTool`.
 - Status: fixed

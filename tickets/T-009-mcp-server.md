@@ -37,7 +37,8 @@ npm test -w apps/mcp
 - Agent eval runner (T-014)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+Full plan: `reports/T-009-impl.md` (round 1, plan only). Summary:
+- Files to touch (all in `apps/mcp`): `src/config.ts`, `src/api-client.ts`, `src/errors.ts`, `src/schemas.ts`, `src/tools.ts`, `src/log.ts`, `src/server.ts`, `src/main.ts`, tests `src/*.test.ts` + `src/test-api.test-helper.ts`, replace `src/zero-tools.test-helper.ts`, `README.md`, and one line in `package.json` (`"zod": "4.6.7"`, same pin as core).
+- Approach: `@modelcontextprotocol/sdk@1.32.2` (already pinned), `McpServer.registerTool` with Zod v4 `inputSchema` + `outputSchema`; each handler returns `{ content: [{ type: 'text', text: JSON.stringify(obj) }], structuredContent: obj }`. Tools call the API with injected `fetch` + `CG_API_URL` + `Bearer CG_AGENT_TOKEN`; imports only the pure-Zod `@cg/core` root (no DB). `get_lane` and `phaseName` resolve names client-side from the board (case-insensitive exact match), then call the C-03 endpoints. Errors use a fixed message per code, never API or user text.
+- Tests first: in-process `Client` over `InMemoryTransport` → MCP server → injected fetch → `app.request` on a real Hono app over `createTestDb()` + `seedDemo` (+ `addInjectionProbe`). Named tests for every AC and GC-09/10/11/12; stdio spawn test; config-failure test; no-DB-import test.
+- Plan review needed: yes (high risk, security-relevant) → reviewed by: ____
