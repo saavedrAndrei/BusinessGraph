@@ -1,0 +1,14 @@
+{
+  "numTotalTests": 1,
+  "success": true,
+  "testResults": [
+    {
+      "name": "/fake/api/src/b.test.ts",
+      "status": "passed",
+      "message": "",
+      "assertionResults": [
+        { "ancestorTitles": ["GC-99 fake case (HTTP)"], "title": "answers 200", "status": "passed" }
+      ]
+    }
+  ]
+}

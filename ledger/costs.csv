@@ -83,3 +83,13 @@ date,release,phase,ticket,round,agent,model,input_tokens,output_tokens,cost_usd,
 2026-12-07,v1,B,T-016,1,reviewer,claude-opus-5-5,177786,3941,0.338072,0.8,,CHANGES,
 2026-12-07,v1,B,T-012,2,implementer,claude-opus-5-5,863723,12456,0.8560864,3.3,,done,review minors
 2026-12-07,v1,B,T-016,2,implementer,claude-opus-5-5,243254,3703,0.30157839999999997,1.2,,done,review changes
+2026-12-07,v1,B,T-015,1,implementer,claude-opus-5-5,453616,19043,0.9182166,2.9,,plan,plan only
+2026-12-07,v1,B,T-013,1,implementer,claude-opus-5-5,981841,24986,1.2512646,5.3,,done,plan+build
+2026-12-07,v1,B,T-015,1,reviewer,claude-opus-5-5,374642,12520,0.718813,1.9,,CHANGES,plan review
+2026-12-07,v1,B,T-015,1,security-reviewer,claude-opus-5-5,229228,8815,0.5108845999999999,1.4,,FAIL,plan review
+2026-12-07,v1,B,T-013,1,tester,claude-sonnet-5-5,640161,7394,0.3510116,2.7,,PASS,
+2026-12-07,v1,B,T-013,1,reviewer,claude-opus-5-5,244592,6218,0.4452394,1,,APPROVE,
+2026-12-07,v1,B,T-013,2,implementer,claude-opus-5-5,422927,5257,0.4551488,2.1,,done,review fixes
+2026-12-07,v1,B,T-015,2,implementer,claude-opus-5-5,2514443,31274,1.893767,5.2,,done,plan fixes+build
+2026-12-07,v1,B,T-015,2,reviewer,claude-opus-5-5,447580,9775,0.6550848,1.7,,APPROVE,code review
+2026-12-07,v1,B,T-015,2,security-reviewer,claude-opus-5-5,363147,7584,0.5478046,1.2,,PASS,

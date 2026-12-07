@@ -34,7 +34,7 @@ npm run test:golden
 - Agent eval (T-014)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: new `tests/golden/{runner.ts,run.ts,runner.test.ts,vitest.config.ts,fixtures/**}`; root `package.json` (`test:golden`, root `test` also runs the runner self-tests); root `tsconfig.json` include (so lint/typecheck cover the runner); `scripts/verify.sh` (golden step after e2e); test titles only (`runDemoReset` describe gets `GC-14`).
+- Approach: convention = a golden test is any Vitest or Playwright test whose full name (describe chain + title) contains `GC-NN` as a token. `run.ts` lists `GC-NN-*.md` in the golden dir (`--golden-dir` / `CG_GOLDEN_DIR`, default `evals/golden`, read only), optional `GC-NN` args filter cases, then runs `vitest run -t <regex> --reporter=json` in packages/core, apps/api, apps/mcp and `playwright test --grep <regex> --reporter=json` (one Playwright run, never parallel). Verdict from the JSON reports: a case passes only if ≥1 matching test **passed** and none failed; zero passed → `GC-NN has no test`; any non-zero exit without a JSON failure also fails. `--from-reports <dir>` evaluates existing JSON reports without running (self-tests, and the cheaper option if the step is slow).
+- Tests to write first: `tests/golden/runner.test.ts` against a fixture golden dir with a fake `GC-99` and fixture JSON reports: no test → "GC-99 has no test"; only skipped → no test; failing → failure; passing (Vitest and Playwright) → pass; case filter.
+- Plan review needed: no (medium risk) → reviewed by: n/a

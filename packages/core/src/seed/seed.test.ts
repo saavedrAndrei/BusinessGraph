@@ -417,7 +417,7 @@ describe('resetDemo safety guard (review finding 1)', () => {
   });
 });
 
-describe('runDemoReset (npm run demo:reset)', () => {
+describe('GC-14 runDemoReset (npm run demo:reset)', () => {
   const io = () => ({ stdout: vi.fn(), stderr: vi.fn(), openDb: vi.fn() });
 
   it.each([

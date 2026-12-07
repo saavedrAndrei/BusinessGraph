@@ -41,4 +41,11 @@ npm run build
 echo "== verify: e2e"
 npm run test:e2e
 
+# Every evals/golden/GC-NN-*.md needs >=1 passing test tagged GC-NN (T-013). Runs after e2e:
+# Playwright's API port is fixed, so never alongside another Playwright run.
+echo "== verify: golden"
+golden_start=$SECONDS
+npm run test:golden
+echo "golden step: $((SECONDS - golden_start)) s"
+
 echo "verify: OK"
