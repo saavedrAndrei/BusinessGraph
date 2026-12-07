@@ -26,7 +26,7 @@
 ## Files changed
 - `apps/eval-agent/` (new): `package.json`, `tsconfig.json`, `vitest.config.ts`, `src/{cases,grade,harness,agent,report,main}.ts`, `src/{cases,grade,agent,harness}.test.ts`
 - `package.json` (workspace + `eval:agent`), `package-lock.json`
-- `tickets/T-014-agent-eval-runner.md` (Plan), `docs/LEARNINGS.md` (L-023)
+- `tickets/T-014-agent-eval-runner.md` (Plan), `docs/LEARNINGS.md` (L-025)
 - `reports/eval-agent-2026-12-07.md`, `ledger/costs.csv` (smoke row)
 
 ## Dependencies
@@ -56,7 +56,7 @@ The agent's AQ-01 answer was correct and grounded: both Phase 1 Done items with 
 - Security note for the reviewer: the SDK passes `mcpServers` config, including the in-memory, fictional, per-run agent token, to its CLI subprocess. Other local processes may see it in process args. The token is valid only against the ephemeral in-process API, which is gone when the run ends.
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
-- L-023: the shared transcript collector flagged the judge's (intentionally) absent MCP server as an error. Fixed with `requireMcp: false` for the judge, plus a unit test.
+- L-025: the shared transcript collector flagged the judge's (intentionally) absent MCP server as an error. Fixed with `requireMcp: false` for the judge, plus a unit test.
 
 ## Cost
 - see ledger

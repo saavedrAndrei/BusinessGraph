@@ -163,7 +163,7 @@ Format:
 - How it was fixed: the test now tabs from the select to the "Sign in" button, asserts the button has focus, then presses Enter. That's also a truer keyboard-only path. No assertion removed.
 - Proposed system fix: process: the coordinator checks `gh pr checks <n>` is green before marking a PR ready to merge. Test: e2e keyboard steps submit through the button or a text input, never Enter on a `<select>`.
 - Status: fixed
-## L-023 (2026-12-07) · T-014 · implementer
+## L-025 (2026-12-07) · T-014 · implementer
 - What went wrong: the one allowed smoke run (AQ-01 ×1) graded the judge as FAIL "judge unusable: MCP server company-graph: absent". The shared transcript collector treated a missing `company-graph` server as an error, but the judge runs with no MCP server by design. The agent answer itself passed tool and fact checks.
 - Root cause: model error (one helper reused for two SDK calls with different expectations; the fake-stream unit tests only covered the agent shape).
 - How it was fixed: `collectTranscript(..., { requireMcp })`; the judge passes `false`. New unit test for the judge-shaped stream. Smoke not re-run (brief allows one run), so the live judge path is unverified until the next scheduled run.
