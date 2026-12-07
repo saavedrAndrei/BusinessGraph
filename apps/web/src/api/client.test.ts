@@ -163,4 +163,50 @@ describe('api client', () => {
       .catch((e: unknown) => e);
     expect(err).toMatchObject({ status: 404, code: 'NOT_FOUND' });
   });
+
+  it('item actions POST { input } to /api/actions/:name with CSRF and return the result', async () => {
+    const item = { id: 'i-1', version: 2 };
+    const cases = [
+      [
+        'item.create',
+        (c: ReturnType<typeof createApiClient>) =>
+          c.createItem({ laneId: 'l', phaseId: 'p', title: 't', stage: 'next' }),
+        { laneId: 'l', phaseId: 'p', title: 't', stage: 'next' },
+      ],
+      [
+        'item.rename',
+        (c: ReturnType<typeof createApiClient>) =>
+          c.renameItem({ itemId: 'i-1', title: 'u', version: 1 }),
+        { itemId: 'i-1', title: 'u', version: 1 },
+      ],
+      [
+        'item.move',
+        (c: ReturnType<typeof createApiClient>) =>
+          c.moveItem({ itemId: 'i-1', toStage: 'done', version: 1 }),
+        { itemId: 'i-1', toStage: 'done', version: 1 },
+      ],
+    ] as const;
+    for (const [name, call, input] of cases) {
+      const fetch = fakeFetch(json(200, { ok: true, result: { item }, eventId: 'e' }));
+      expect(await call(createApiClient(fetch))).toEqual(item);
+      const [url, init] = fetch.mock.calls[0] as FetchArgs;
+      expect(url).toBe(`/api/actions/${name}`);
+      expect(init.method).toBe('POST');
+      expect(header(init, 'X-CG-CSRF')).toBe('1');
+      expect(JSON.parse(init.body as string)).toEqual({ input });
+    }
+    const del = fakeFetch(json(200, { ok: true, result: { deletedItemId: 'i-1' }, eventId: 'e' }));
+    await createApiClient(del).deleteItem({ itemId: 'i-1', version: 3 });
+    const [url, init] = del.mock.calls[0] as FetchArgs;
+    expect(url).toBe('/api/actions/item.delete');
+    expect(JSON.parse(init.body as string)).toEqual({ input: { itemId: 'i-1', version: 3 } });
+  });
+
+  it('a 409 action is a VERSION_CONFLICT ApiError', async () => {
+    const body = { ok: false, error: { code: 'VERSION_CONFLICT', message: 'Version mismatch' } };
+    const err = await createApiClient(fakeFetch(json(409, body)))
+      .moveItem({ itemId: 'i-1', toStage: 'now', version: 1 })
+      .catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 409, code: 'VERSION_CONFLICT' });
+  });
 });

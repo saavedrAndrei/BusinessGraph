@@ -175,7 +175,30 @@ export function createApiClient(fetchImpl: FetchLike = (i, init) => fetch(i, ini
       const res = await request('GET', `/api/projects/${encodeURIComponent(projectId)}/board`);
       return (await res.json()) as Board;
     },
+    /** C-02 actions (POST with CSRF). The server enforces ownership (GC-05). */
+    async createItem(input: {
+      laneId: string;
+      phaseId: string;
+      title: string;
+      stage: Stage;
+    }): Promise<Item> {
+      return ((await action('item.create', input)) as { item: Item }).item;
+    },
+    async renameItem(input: { itemId: string; title: string; version: number }): Promise<Item> {
+      return ((await action('item.rename', input)) as { item: Item }).item;
+    },
+    async moveItem(input: { itemId: string; toStage: Stage; version: number }): Promise<Item> {
+      return ((await action('item.move', input)) as { item: Item }).item;
+    },
+    async deleteItem(input: { itemId: string; version: number }): Promise<void> {
+      await action('item.delete', input);
+    },
   };
+
+  async function action(name: string, input: unknown): Promise<unknown> {
+    const res = await request('POST', `/api/actions/${name}`, { input });
+    return ((await res.json()) as { result: unknown }).result;
+  }
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
