@@ -27,7 +27,7 @@ The demo runs at a private URL on Vercel with Neon Postgres, seeded, behind the 
 Exact commands and checks the implementer runs after each meaningful change, and the tester runs at the end:
 ```bash
 scripts/verify.sh
-BASE_URL=<hosted> npm run test:e2e -- smoke
+BASE_URL=<hosted> SMOKE_PASSCODE=<passcode> npm run test:e2e -- smoke
 ```
 
 ## Out of scope

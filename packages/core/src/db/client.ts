@@ -29,7 +29,24 @@ export interface PgliteDbHandle extends DbHandle {
 /** Correct from both src/db/ and dist/db/. */
 export const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
-export async function createDb(options: { url: string | undefined }): Promise<DbHandle> {
+export interface PostgresOptions {
+  /** Pool size. Default 5; serverless uses 1 per instance. */
+  max?: number;
+  /** Named prepared statements. Default on; turn off behind a transaction-mode pooler. */
+  prepare?: boolean;
+}
+
+/** postgres.js client options for createDb (pure, unit tested). */
+export function postgresClientOptions(options: PostgresOptions = {}): {
+  max: number;
+  prepare: boolean;
+} {
+  return { max: options.max ?? 5, prepare: options.prepare ?? true };
+}
+
+export async function createDb(
+  options: { url: string | undefined } & PostgresOptions,
+): Promise<DbHandle> {
   const { url } = options;
   if (!url) {
     throw new Error(
@@ -42,7 +59,7 @@ export async function createDb(options: { url: string | undefined }): Promise<Db
     import('drizzle-orm/postgres-js'),
     import('drizzle-orm/postgres-js/migrator'),
   ]);
-  const client = postgres(url, { max: 5, onnotice: () => undefined });
+  const client = postgres(url, { ...postgresClientOptions(options), onnotice: () => undefined });
   const db = drizzle({ client, schema });
   return {
     db,

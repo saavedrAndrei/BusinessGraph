@@ -1,4 +1,4 @@
-# T-015 implementation report (round 1, PLAN ONLY)
+# T-015 implementation report (round 2: plan fixes + build)
 
 - Agent: implementer · Branch: t015-deploy-vercel-neon · Date: 2026-12-07
 - Status: plan ready (no config or code written; awaiting plan review + security review)
@@ -150,31 +150,47 @@ New dependencies: none planned (`@hono/node-server` is already installed). The `
 - **Q3:** Does a venture demo fit Vercel Hobby's non-commercial terms? Check them, or plan for Pro.
 - **Q4:** Which Neon and Vercel region (closest to Andrei and the viewers)?
 
+## Round 2 changes (build; answers in D-027, SPEC v1.3 §5)
+- **Review blocker (sign-out):** the smoke no longer replays a cookie. After `DELETE /api/session` (204) it asserts the browser has no `cg_session` cookie and its next `GET /api/session` gets 401. A new hosted test covers GC-13 steps 1–2: no session → 401, and one wrong passcode → 401 with no session cookie set.
+- **M1:** strict mode refuses `DEMO_PASSCODE` < 20 chars (`MIN_DEMO_PASSCODE_LENGTH`), with a test. The local e2e passcode is unaffected (local dev). One strict fixture (`auth.config.test.ts` PASS, 18 chars) was lengthened. `test-fixture.ts` (21) was already fine.
+- **M2:** only boolean checks against the passcode. `BASE_URL` mode uses the list reporter, `trace`/`video`/`screenshot` off, `retries: 0`. The smoke spec is `test.skip` without `BASE_URL`, and CI never sets it.
+- **Guard (Q1 yes):** `checkTargetHost` in `packages/core/src/db/target-guard.ts` is used by `demo:reset` (before connecting) and `db:migrate`. Local → allowed. Remote → only with an exact `DEMO_RESET_CONFIRM_HOST`. `-pooler` → always refused.
+- **Region (Q4):** `fra1` in `vercel.json`; Neon `aws-eu-central-1` in DEPLOY.md. **Q2:** passcode only. **Q3:** a step to read the Hobby terms before sharing.
+- **Non-blocking items taken:** failed init isn't cached (retried next request, tested). The smoke move-back reads the current version first. `.vercel/` gitignored. `build.sourcemap: false` made explicit (already the Vite default). The pooler-rerun claim is dropped (see Open issues).
+- **Plan changes:** there's no `@hono/node-server/vercel` export in 2.1.11, and `hono/vercel` is deprecated. `api/index.ts` exports web-standard `GET`/`POST`/… handlers that Vercel's Node runtime calls with a `Request`, so no adapter is needed. The local `bundle.spec.ts` was dropped to save budget. The bundle check runs in the hosted smoke only (follow-up below).
+
 ## Done
-Plan only. No config or code changed.
+- Thin Vercel entry plus `vercel.json`. A platform-neutral lazy handler that fails closed with a C-02 `INTERNAL` body and logs only the error name.
+- `createDb` gets `max`/`prepare` options, with a unit test. `openDb` passes them through.
+- The passcode-length rule. The reset/migrate host guard.
+- The hosted smoke: health, GC-13 1–2, sign-in with Secure + HttpOnly checks, GC-01 move and restore, sign-out, and the bundle secret scan.
+- `docs/DEPLOY.md`.
 
 ## Files changed
-- `tickets/T-015-deploy-vercel-neon.md` (Plan section)
-- `reports/T-015-impl.md` (this file)
+`api/index.ts` (new), `vercel.json` (new), `apps/api/src/serverless.ts` + `.test.ts` (new), `apps/api/src/db.ts`, `apps/api/src/auth/config.ts`, `apps/api/src/auth/auth.config.test.ts`, `packages/core/src/db/client.ts`, `packages/core/src/db/index.ts`, `packages/core/src/db/migrate.ts`, `packages/core/src/db/target-guard.ts` + `.test.ts` (new), `packages/core/src/seed/reset.ts`, `packages/core/src/seed/seed.test.ts` (fixture: confirm host only), `playwright.config.ts`, `tests/e2e/smoke.spec.ts` (replaces the T-002 placeholder), `tsconfig.json` (include `api/`), `apps/web/vite.config.ts`, `.gitignore`, `docs/DEPLOY.md` (new), `docs/LEARNINGS.md` (L-028), `tickets/T-015-deploy-vercel-neon.md` (Verify line).
 
 ## Interfaces created or changed
-Planned, not built: `createDb({ url, max?, prepare? })`; `openDb(env, log, dbOptions?)`; `createLazyHandler(env, dbOptions)` in `apps/api/src/serverless.ts`.
+`createDb({ url, max?, prepare? })`, `postgresClientOptions()`, `PostgresOptions` (exported from `@cg/core/db`). `openDb(env, log?, dbOptions?)`. `createLazyHandler(env, dbOptions, deps?)`. `checkTargetHost(command, url, env)`. `MIN_DEMO_PASSCODE_LENGTH = 20`.
 
 ## Deviations from spec
-None yet. Planned: Q1 would add an env var to SPEC §5 if approved. The ticket Verify line needs `SMOKE_PASSCODE`.
+None. SPEC v1.3 §5 already covers the guard and the passcode length.
 
 ## Self-verification
-| Check | Command | Result (pasted output summary) |
+| Check | Command | Result |
 |---|---|---|
-| verify.sh | `scripts/verify.sh` | not run: plan-only round, and only docs changed. The brief also says not to run Playwright while T-013 holds port 8787 |
-| Ticket checks | `BASE_URL=… npm run test:e2e -- smoke` | not applicable until the build and deploy |
+| verify.sh | `scripts/verify.sh` | **verify: OK**: typecheck, lint, Prettier, all unit suites, build, e2e 40 passed / 4 skipped (smoke). First run failed Prettier on 5 files; fixed with `prettier --write` |
+| core | `npm test -w packages/core` (inside verify) | 21 files, 161 passed / 2 skipped (real-PG) |
+| api | `npm test -w apps/api` (inside verify) | 17 files passed / 1 skipped; 102 passed / 1 skipped |
+| smoke without BASE_URL | inside verify's e2e run | all 4 smoke tests reported skipped (`-`). I didn't run `npm run test:e2e -- smoke` separately: same config and spec, and budget was tight |
+| Tests added | | 14 new cases: 1 passcode-length, 6+3 guard (checkTargetHost + runDemoReset), 2 postgres options, 3 serverless |
 
 ## Open issues
-- The real-PG gate (T-003 AC 6, T-004/T-008 races, T-006 reset) is still unproven. Andrei runs it on Neon (§6).
-- Every free-tier number and platform behaviour marked **to verify** above.
+- `prepare: false` under the Neon transaction pooler is **covered by the hosted smoke only** (the GC-01 move goes through the pooled URL).
+- The real-PG gate (DEPLOY.md §3) and every free-tier number/platform behaviour are still for Andrei to verify. That includes `maxDuration: 10` on Hobby, Vercel web-standard exports on the Node runtime, and rewrite path preservation (the smoke health check catches a mismatch).
+- Follow-ups: a local `bundle.spec.ts` scan in verify, security headers (CSP, frame-ancestors), a startup warning when `CG_LOCAL_DEV` is set on a deployed host.
 
 ## Mistakes and fixes (also logged in `docs/LEARNINGS.md`)
-- None this round.
+- L-028: the adapter export was assumed from memory. Tightening the passcode rule and adding the guard broke two existing fixtures. Fixed without weakening assertions.
 
 ## Cost
 - see ledger

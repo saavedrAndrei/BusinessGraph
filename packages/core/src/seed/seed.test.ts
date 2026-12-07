@@ -394,7 +394,13 @@ describe('resetDemo safety guard (review finding 1)', () => {
       now: () => NOW,
     };
     const url = 'postgres://someuser:s3cretpw@db.example.test:5432/pilot';
-    expect(await runDemoReset({ DEMO_MODE: 'true', DATABASE_URL: url }, d)).toBe(1);
+    // Remote host confirmed (D-027) so the foreign-data refusal is what's under test.
+    const env = {
+      DEMO_MODE: 'true',
+      DATABASE_URL: url,
+      DEMO_RESET_CONFIRM_HOST: 'db.example.test',
+    };
+    expect(await runDemoReset(env, d)).toBe(1);
     expect(d.stdout).not.toHaveBeenCalled();
     expect(d.stderr).toHaveBeenNthCalledWith(1, 'demo:reset target: host=db.example.test db=pilot');
     expect(d.stderr.mock.calls[1]?.[0]).toMatch(/^demo:reset refused: .*Nothing was dropped\.$/);
