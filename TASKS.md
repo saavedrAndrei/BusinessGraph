@@ -3,7 +3,7 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W5 (T-006 ∥ T-007) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $35.70
+Current phase: **B: execution, T-017 (test-infra fix) ready to merge, then W6 (T-008)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $38.58
 
 ## Now
 -
@@ -23,11 +23,11 @@ Current phase: **B: execution, W5 (T-006 ∥ T-007) ready to merge** · Release:
 -
 
 ## Ready to merge
-- [T-006] Seed + demo reset — PR #18 — branch: t006-seed-demo-reset — budget: $5 · spent: $4.91 — round 2/3 — gates: test PASS (AC1–4, GC-14 core; PG path SKIPPED) · review NO BLOCKERS after R2 reset guard. Merge FIRST. Run demo:reset once on a disposable Neon branch before the hosted demo.
-- [T-007] Read queries — PR #19 — branch: t007-read-queries — budget: $5 · spent: $3.66 — round 1/3 — gates: test PASS (AC1–6, GC-01/02/03/08/10 core) · review NO BLOCKERS · security PASS. After #18: coordinator merges main locally (LEARNINGS L-016→L-017).
-- Notes W5: both R1 reviewers hit the account 5-hour usage limit ($1.02 wasted; run-agent.sh reported ERROR with subtype success). Board edits and 4 ledger rows made in the main working copy on 2026-12-06 were lost across the session restart; re-logged from runs/*.json. Trial merge flaked once under concurrent agent load (then 5/5 green): PGlite test-infra fix proposed before W6.
+- [T-017] Shared PGlite test template — PR #21 — branch: t017-shared-test-db-template — budget: $4 · spent: $2.88 — round 1/3 — gates: verify OK · core 5/5, api 5/5, stress 3/3 (impl) · test PASS AC1–6 · review APPROVE (4 minor: fallback test not run in CI, check 2-core CI time, helpers in dist, crashed run leaves a temp dir). Added by the coordinator with Andrei's approval (D-025). Merge before T-008.
 
 ## Done
+- [T-006] Seed + demo reset — PR #18 merged 2026-12-07 — spent $4.91 of $5 — 2 rounds. demo:reset on real Postgres still unverified (run on a disposable Neon branch before the hosted demo)
+- [T-007] Read queries — PR #19 merged 2026-12-07 — spent $3.66 of $5 — 1 round
 - [T-005] Auth — PR #15 merged 2026-12-06 (+ SPEC v1.1 / D-024, PR #17) — spent $8.50 of $10 — 3 rounds
 - [T-004] Actions, policy, events — PR #14 merged 2026-12-06 — spent $7.47 of $10 — 2 rounds. Real-PG race test still unverified (gate for T-008)
 - [T-003] Ontology schema, migrations, test DB helper — PR #12 merged 2026-12-06 — spent $4.88 of $10 — 1 round. AC6 (real Postgres) still unproven: run with TEST_DATABASE_URL
