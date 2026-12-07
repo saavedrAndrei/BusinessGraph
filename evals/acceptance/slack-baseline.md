@@ -85,7 +85,8 @@ Correct answers equal the C-07 seed (SPEC §6 GC-01, GC-02, GC-03). Accept clear
 - Ana: Draft Phase 2 plan with customer: o10, o14, s00
 - Amara: Design berth planning screen: d10, s00
 - Kenji: Backfill 2025 shipments: d12, d15, s00
-- Lucas: Fix time zone bug in arrival times: o09, s05, correction o13 (still in progress). His last update was 5 days ago (o09, r04; *no update* D-4 to D0), so his status is stale.
+- Lucas: Fix time zone bug in arrival times: o09, s05, correction o13 (still in progress).
+- Q2 is correct with these 4 items and their owners. *(Bonus, not scored; record in Notes:)* Lucas's last update was 5 days ago (o09, s05; standup *no update* D-4 to D0), so his status is stale.
 
 **Q3. What is planned next for Phase 2, and by whom?** (GC-03)
 - Ana: Run Phase 2 kickoff: o14, s01

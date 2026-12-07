@@ -63,3 +63,19 @@ Contradiction check: no message says the backfill, Phase 2 plan, berth screen or
 
 ## Cost
 - see ledger
+
+## Round 2 (fix: review CHANGES, `reports/T-016-review.md`)
+### Fixed
+1. **Blocker, Q2 scoring:** README step 1.4 now says Q2 is correct if it names all 4 Now items with owners (GC-02); saying Lucas is stale is not required, not penalised, and recorded in Notes. The answer key now says the same and marks the staleness line "(Bonus, not scored)".
+2. **Citation:** the answer key cites o09, s05 and the standup "no update" D-4 to D0 for Lucas's last update. r04 is removed.
+3. **Learning effects:** step 2.1 asks for a different viewer by default. A reused viewer is marked "same", is not used alone as evidence for < 60 s, and same-viewer and different-viewer rows are reported separately (also in Pass).
+4. **Timer:** steps 1 and 2 both start when the material (export or board) and the card are in front of the viewer, and stop when they finish saying answer 3.
+5. **Lower bound:** the README now states that the baseline is a lower bound (about 1 week, ~41 messages plus a standup table), so a real team's baseline would likely take longer.
+
+No facts in `slack-baseline.md` changed apart from the answer-key citation and the scoring note.
+
+### Self-verification
+- `scripts/verify.sh` → **verify: OK** (typecheck, lint/prettier, unit tests in all workspaces, build, e2e 26/26 passed).
+
+### Mistakes and fixes
+- Round 1 cited r04, which is chatter and earlier than o09. Fixed. This is a citation slip in content, not a process lesson, so there is no new LEARNINGS entry.
