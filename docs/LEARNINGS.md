@@ -138,3 +138,10 @@ Format:
 - How it was fixed: measured with `bash tests/stress-suites.sh --reporter=verbose --testTimeout=60000`, then set `maxWorkers: '50%'` in both configs (slowest stressed test 10 s → 2.6 s; solo suites also got faster). The augmentation moved into `test-db.ts`, which every consumer imports. One timeout kept with a measured reason (api `db.test.ts` real startup path, 5.08 s under stress).
 - Proposed system fix: test: when a suite is flaky under load, run `tests/stress-suites.sh` in measurement mode before changing timeouts; tune worker count before raising timeouts.
 - Status: fixed
+
+## L-019 (2026-12-07) · T-008 · implementer
+- What went wrong: the request-log test built its step list as `[app.request(...), status]` tuples, so all eight requests started at once and the log lines arrived out of order (the test failed on line order, not on the code).
+- Root cause: model error (an array of promises is already running; order-sensitive assertions need thunks).
+- How it was fixed: steps became `() => Promise<Response>` thunks awaited one by one. No assertion weakened.
+- Proposed system fix: test: when a test asserts on side-effect order (logs, events), build requests as thunks and await them sequentially.
+- Status: fixed
