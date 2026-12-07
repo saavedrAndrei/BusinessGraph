@@ -123,3 +123,10 @@ Format:
 - How it was fixed: `beforeAll` warms the migrated template once, and the seed `describe` blocks take `{ timeout: 30_000 }`. No assertion changed.
 - Proposed system fix: give `packages/core/vitest.config.ts` the same `testTimeout: 30_000` as `apps/api` (test-infra owner), or the shared-template `globalSetup` from L-014. Implementers should run the full `verify.sh` before trusting a filtered pass.
 - Status: fixed
+
+## L-017 (2026-12-06) · T-007 · implementer
+- What went wrong: the first `scripts/verify.sh` failed lint with 4 errors in code that already typechecked and passed tests: a `kind !== 'agent'` guard after narrowing (`no-unnecessary-condition`), a number in a template literal (`restrict-template-expressions`), and a generic used once (`no-unnecessary-type-parameters`).
+- Root cause: model error (ran only the ticket's vitest filter while building; the strict type-aware ESLint rules weren't checked until the end).
+- How it was fixed: removed the redundant guard (DB check constraint already limits `kind`), `String(n)` in the template, `unknown` + cast at call sites. No rule disabled.
+- Proposed system fix: implementers run `npm run lint` alongside the ticket's test filter after the first file lands, not only at the end.
+- Status: fixed

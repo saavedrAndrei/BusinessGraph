@@ -36,7 +36,7 @@ npm test -w packages/core -- queries
 - UI
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: new `packages/core/src/queries/{index,shapes,freshness,queries}.ts`; new `src/policy/read-policy.ts` (extends policy, reuses `isProjectMember`); `src/actions/done-at.ts` (batch form only); tests in `src/queries/`; one `./queries` export in `packages/core/package.json`; bench file added to `TIMING_FILES` in `vitest.config.ts`.
+- Approach: `QueryContext { db, clock, staleAfterDays = 3 }`. Every query returns `{ ok: true, result } | { ok: false, error }` (never throws, like `runAction`). Read policy re-reads the caller from the DB; an agent resolves to its owner (a person in the same org); then project membership. Missing, hidden, malformed id → identical `NOT_FOUND`. Board = fixed number of queries (reader, project, phases, member lanes+actors, items, one batch doneAt) — no per-item queries. `deriveDoneAtMany` (one `DISTINCT ON` query) holds the rule; `deriveDoneAt` delegates to it. Stale iff `now − lastUpdatedAt > staleAfterDays × 24 h` (exactly 3 days = fresh). History authorizes via the live item row, or for deleted items via the create event's `payload.after.laneId`.
+- Tests to write first: fixture built with `runAction` (C-07 shape: 4 Harbor members + Priya, agent owned by Ana); GC-01, GC-02, GC-03, GC-08, GC-10; policy (non-member/agent/spoofed actor/malformed id); freshness boundary; batch vs single doneAt incl. renamed done item; history of a deleted item; strict Zod parse of every shape; board p95 bench (≥20 runs).
+- Plan review needed: no (medium risk; security review after) → reviewed by: n/a

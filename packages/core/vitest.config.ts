@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 // other PGlite test files (L-012). Two projects: `core` runs every other test file in
 // parallel (group 0), then `timing` runs the measurement file alone (group 1).
 // New test files land in `core` automatically; add a file here only if it measures time.
-const TIMING_FILES = ['src/testing/ontology.testdb.test.ts'];
+const TIMING_FILES = ['src/testing/ontology.testdb.test.ts', 'src/queries/queries.bench.test.ts'];
 
 export default defineConfig({
   ssr: { resolve: { conditions: ['@cg/source', ...defaultServerConditions] } },
