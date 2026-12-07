@@ -22,7 +22,9 @@ export default defineConfig({
         DEMO_PASSCODE: E2E_DEMO_PASSCODE,
         SESSION_SECRET: E2E_SESSION_SECRET,
       },
-      reuseExistingServer: !isCI,
+      // Never reuse: a running API may hold real data, and reuse accumulates sign-in
+      // failures until the 10/10-min rate limit trips (T-010 review/security).
+      reuseExistingServer: false,
       timeout: 120_000,
     },
     {
