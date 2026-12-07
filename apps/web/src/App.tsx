@@ -1,4 +1,5 @@
 import type { Actor } from './api/client.js';
+import { projectIdFromPath } from './Projects.js';
 import { Shell } from './Shell.js';
 import { SignIn } from './SignIn.js';
 import { HOME_PATH, SIGN_IN_PATH, useReplacePath, useSession } from './session.js';
@@ -33,6 +34,8 @@ function SignInRoute() {
 }
 
 function ShellRoute({ actor }: { actor: Actor }) {
-  useReplacePath(HOME_PATH);
+  // Keep a board deep link (`/projects/:id`); any other path becomes home.
+  const here = window.location.pathname;
+  useReplacePath(projectIdFromPath(here) ? here : HOME_PATH);
   return <Shell actor={actor} />;
 }

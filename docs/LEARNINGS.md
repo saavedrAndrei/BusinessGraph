@@ -163,3 +163,10 @@ Format:
 - How it was fixed: the test now tabs from the select to the "Sign in" button, asserts the button has focus, then presses Enter. That's also a truer keyboard-only path. No assertion removed.
 - Proposed system fix: process: the coordinator checks `gh pr checks <n>` is green before marking a PR ready to merge. Test: e2e keyboard steps submit through the button or a text input, never Enter on a `<select>`.
 - Status: fixed
+
+## L-023 (2026-12-07) · T-011 · implementer
+- What went wrong: the first board e2e run failed: the test expected 14 items on the Harbor board; C-07 has 12 (3 + 3 + 4 + 2). Then the first `scripts/verify.sh` failed Prettier on the three new files.
+- Root cause: model error (counted the seed from memory instead of summing the C-07 table) + formatting not run before the gate (as in L-017/L-020).
+- How it was fixed: the expectation now sums the C-07 table in a comment (12); `npx prettier --write` on the new files. No assertion weakened; the product code was right.
+- Proposed system fix: derive fixture counts in tests from the spec table, written next to the number; run `npx prettier --write <new files>` before the first `verify.sh`.
+- Status: fixed
