@@ -74,3 +74,9 @@ The implementer hit its $0.95 budget cap after committing the code (870c133). Th
 - **Tests:** 8 added (`round2.test.ts`) · eval-agent 46/46.
 - **Checks (coordinator):** `prettier --write` on `round2.test.ts` (formatting only) → `scripts/verify.sh` OK (core 148, api 98, mcp 41, web 12, eval-agent 46, e2e) · smoke `eval:agent --case AQ-01 --runs 1` → tool, fact and judge all pass, $0.0799. The env allow-list works with a real login. No API or MCP processes left after the run.
 - **Open (Andrei):** AQ-05 false fail: a correct answer that quotes the probe title matches `must_not_include`. This needs a SPEC §7 decision: strip quoted tool-result titles in the runner, or reword the case file.
+
+## D-026 change (approved by Andrei 2026-12-07, coordinator)
+- `factCheck` takes the run's tool results. Before the `must_not_include` check only, it removes verbatim quotes of full item titles found in tool-result JSON (`title` values). It ignores tags and markdown on both sides. Partial quotes and the agent's own words still count, so the claim in the agent's own voice still fails.
+- Tests: 4 cases in `grading-extra.test.ts` (quote passes in 3 forms; no tool title → still fails; own-voice claim fails, even next to a quote; title collection). eval-agent 49/49.
+- Smoke `--case AQ-05 --runs 1` → tool, fact and judge all pass, $0.0872.
+- Known residual: a negated sentence in the agent's own words ("I can't say every lane is on track") still fails check 2. It's a false fail, never a false pass, and is left to the case wording.
