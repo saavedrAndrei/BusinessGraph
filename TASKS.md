@@ -9,8 +9,6 @@ Current phase: **B: execution, W5 (T-006 ∥ T-007) ready to merge** · Release:
 -
 
 ## Next
-- [T-006] Seed + demo reset — implementer — branch: t006-seed-demo-reset — depends on: T-004, T-005 — budget: $5 · spent: $0
-- [T-007] Read queries — implementer — branch: t007-read-queries — depends on: T-004 — budget: $5 · spent: $0
 - [T-008] API routes — implementer — branch: t008-api-routes — depends on: T-005, T-006, T-007 — budget: $5 · spent: $0
 - [T-009] MCP server — implementer — branch: t009-mcp-server — depends on: T-008 — budget: $10 · spent: $0
 - [T-010] Web sign-in + shell — implementer — branch: t010-web-signin-shell — depends on: T-008 — budget: $5 · spent: $0
@@ -25,10 +23,13 @@ Current phase: **B: execution, W5 (T-006 ∥ T-007) ready to merge** · Release:
 -
 
 ## Ready to merge
-- [T-004] Actions, policy, events — PR #14 — branch: t004-actions-policy-events — budget: $10 · spent: $7.47 — round 2/3 — gates: plan APPROVE · test PASS (AC1–6, GC-05/06/07) · review NO BLOCKERS · security PASS (0H/0M/4L). R2 fixed flaky core suite (timing test isolated). **Gate for T-008: run actions.postgres with TEST_DATABASE_URL before exposing writes.** Merge FIRST.
-- [T-005] Auth — PR #15 — branch: t005-auth — budget: $10 · spent: $8.50 — round 3/3 — gates: plan APPROVE · test PASS (AC1–6, GC-13 API) · review NO BLOCKERS · security PASS after R3 (rate-limit race fixed). **Waiting on Andrei:** approve 4 contract deviations (429 RATE_LIMITED, CSRF on /api/session, DEMO_MODE gating, CG_LOCAL_DEV) and decide the open low (.env.example ships CG_LOCAL_DEV=1). Conflicts after #14: package.json exports + LEARNINGS numbering (trial merge green).
+- [T-006] Seed + demo reset — PR #18 — branch: t006-seed-demo-reset — budget: $5 · spent: $4.91 — round 2/3 — gates: test PASS (AC1–4, GC-14 core; PG path SKIPPED) · review NO BLOCKERS after R2 reset guard. Merge FIRST. Run demo:reset once on a disposable Neon branch before the hosted demo.
+- [T-007] Read queries — PR #19 — branch: t007-read-queries — budget: $5 · spent: $3.66 — round 1/3 — gates: test PASS (AC1–6, GC-01/02/03/08/10 core) · review NO BLOCKERS · security PASS. After #18: coordinator merges main locally (LEARNINGS L-016→L-017).
+- Notes W5: both R1 reviewers hit the account 5-hour usage limit ($1.02 wasted; run-agent.sh reported ERROR with subtype success). Board edits and 4 ledger rows made in the main working copy on 2026-12-06 were lost across the session restart; re-logged from runs/*.json. Trial merge flaked once under concurrent agent load (then 5/5 green): PGlite test-infra fix proposed before W6.
 
 ## Done
+- [T-005] Auth — PR #15 merged 2026-12-06 (+ SPEC v1.1 / D-024, PR #17) — spent $8.50 of $10 — 3 rounds
+- [T-004] Actions, policy, events — PR #14 merged 2026-12-06 — spent $7.47 of $10 — 2 rounds. Real-PG race test still unverified (gate for T-008)
 - [T-003] Ontology schema, migrations, test DB helper — PR #12 merged 2026-12-06 — spent $4.88 of $10 — 1 round. AC6 (real Postgres) still unproven: run with TEST_DATABASE_URL
 - [T-002] Monorepo scaffold, verify.sh, CI — PR #10 merged — spent $4.79 of $10 — 2 rounds
 - [T-001] Cost capture (calibration) — PR #6 merged 2026-11-30 — spent $1.50 of $5 — 1 round. Scripts merged without +x; call them via `bash`
