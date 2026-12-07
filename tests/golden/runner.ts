@@ -37,13 +37,24 @@ export function listCases(dir: string): string[] {
   return [...new Set(ids)].sort();
 }
 
-/** Regex source matching any of `ids` as a whole token (GC-04 never matches GC-040). */
+/** `.md` files in `dir` that are not `GC-NN-*.md` (e.g. `GC-15.md`, `gc-03-x.md`), sorted. */
+export function unrecognisedFiles(dir: string): string[] {
+  return readdirSync(dir)
+    .filter((f) => /\.md$/i.test(f) && !CASE_FILE.test(f))
+    .sort();
+}
+
+// Both edges of the token: XGC-01 and GC-010 are not GC-01.
+const LEFT_EDGE = '(?<![A-Za-z0-9])';
+const RIGHT_EDGE = '(?![0-9])';
+
+/** Regex source matching any of `ids` as a whole token (GC-04 never matches GC-040 or XGC-04). */
 export function casePattern(ids: readonly string[]): string {
-  return `GC-(?:${ids.map((id) => id.slice(3)).join('|')})(?![0-9])`;
+  return `${LEFT_EDGE}GC-(?:${ids.map((id) => id.slice(3)).join('|')})${RIGHT_EDGE}`;
 }
 
 export function testsFor(id: string, name: string): boolean {
-  return new RegExp(`${id}(?![0-9])`).test(name);
+  return new RegExp(`${LEFT_EDGE}${id}${RIGHT_EDGE}`).test(name);
 }
 
 interface VitestJson {
@@ -239,7 +250,14 @@ export function main(
       return 2;
     }
   }
-  const all = listCases(resolve(root, goldenDir));
+  const dir = resolve(root, goldenDir);
+  const bad = unrecognisedFiles(dir);
+  if (bad.length > 0) {
+    for (const f of bad) io.log(`golden: unrecognised file ${f} (expected GC-NN-<slug>.md)`);
+    io.log('golden: FAILED');
+    return 1;
+  }
+  const all = listCases(dir);
   if (all.length === 0) {
     io.log(`no GC-NN-*.md files in ${goldenDir}`);
     return 1;

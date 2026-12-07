@@ -63,4 +63,25 @@ describe('golden runner', () => {
     expect(re.test('GC-140')).toBe(false);
     expect(re.test('GC-04')).toBe(false);
   });
+
+  it('checks both edges of the token: XGC-01 and GC-010 are not GC-01', () => {
+    expect(testsFor('GC-01', 'XGC-01 lookalike')).toBe(false);
+    expect(testsFor('GC-01', 'a > GC-010 later')).toBe(false);
+    expect(testsFor('GC-01', 'a > GC-01: Kenji')).toBe(true);
+    const re = new RegExp(casePattern(['GC-01']));
+    expect(re.test('XGC-01')).toBe(false);
+    expect(re.test('GC-010')).toBe(false);
+    expect(re.test('suite > GC-01 opens')).toBe(true);
+  });
+
+  it('fails the run on a misnamed .md in the golden dir and names each file', () => {
+    const r = run('--golden-dir', 'golden-misnamed', '--from-reports', 'reports-pass');
+    expect(r.code).toBe(1);
+    expect(r.out).toEqual([
+      'golden: unrecognised file GC-15.md (expected GC-NN-<slug>.md)',
+      'golden: unrecognised file GC-3-x.md (expected GC-NN-<slug>.md)',
+      'golden: unrecognised file gc-03-x.md (expected GC-NN-<slug>.md)',
+      'golden: FAILED',
+    ]);
+  });
 });

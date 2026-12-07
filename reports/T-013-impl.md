@@ -86,3 +86,19 @@ The golden step takes 18 s, well under the ~90 s threshold, so I kept the simple
 
 ## Cost
 - see ledger
+
+## Round 2 (review fixes from `reports/T-013-review.md`)
+### Plan
+- `tests/golden/runner.ts`: add `unrecognisedFiles(dir)`, which lists any `.md` (case-insensitive extension) that doesn't match `GC-NN-*.md`. `main` checks it before listing cases, logs `golden: unrecognised file <name> (expected GC-NN-<slug>.md)` for each one, then `golden: FAILED`, and exits 1. Non-`.md` files (`notes.txt`) are still ignored.
+- Make token matching check both edges. `testsFor` and `casePattern` now share `(?<![A-Za-z0-9])` … `(?![0-9])`, so `XGC-01` and `GC-010` don't match GC-01. Vitest `-t` and Playwright `--grep` both use JS RegExp, so the lookbehind works in the run filter as well.
+- Tests first: a new fixture dir `tests/golden/fixtures/golden-misnamed/` holds `GC-99-fake-case.md`, `GC-15.md`, `gc-03-x.md` and `GC-3-x.md`, plus two self-tests.
+
+### Done
+- **Major fixed:** misnamed golden `.md` files now fail the run. The self-test "fails the run on a misnamed .md in the golden dir and names each file" checks exit code 1 and the exact lines logged for all three bad names.
+- **Minor fixed:** the left edge is checked too. The self-test "checks both edges of the token" covers `testsFor` and `casePattern`.
+- Playwright clock left unchanged, as the brief asked.
+
+### Self-verification (round 2)
+- `npx vitest run --config tests/golden/vitest.config.ts` → 9/9 passed (7 earlier + 2 new).
+- `npm run test:golden` → `golden: OK (14 cases)`, 14/14 pass.
+- `scripts/verify.sh` → `verify: OK` (typecheck, lint/prettier, all workspace tests, golden self-tests 9/9, build, e2e 41/41, golden 14/14).
