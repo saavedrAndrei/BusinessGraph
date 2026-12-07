@@ -2,7 +2,7 @@
 // level). State is read straight from the tables; T-007's read queries are not used.
 // The expected C-07 table below is written out independently of fixture.ts on purpose.
 import { asc, eq } from 'drizzle-orm';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runAction } from '../actions/run-action.js';
 import { deriveDoneAt } from '../actions/done-at.js';
 import { AGENT_TOKEN_RE, resolveAgentToken } from '../auth/tokens.js';
@@ -149,15 +149,7 @@ afterEach(async () => {
   open = [];
 });
 
-// Each test runs 18+ actions on PGlite while the other test files run in parallel; the
-// default 5 s timeout is too tight under that contention (it timed out once in verify.sh).
-// Warm the migrated template once so its cold start isn't charged to the first test.
-const SLOW = { timeout: 30_000 };
-beforeAll(async () => {
-  await (await createTestDb()).close();
-}, 60_000);
-
-describe('seedDemo (C-07)', SLOW, () => {
+describe('seedDemo (C-07)', () => {
   it('stores exactly the C-07 lanes, items, stages, phases, done dates and freshness', async () => {
     const t = await freshDb();
     const seeded = await seedDemo(t.db, { now: NOW });
@@ -254,7 +246,7 @@ async function db_lanes(db: Db): Promise<{ person: string; last: Date }[]> {
     .orderBy(asc(actor.displayName));
 }
 
-describe('addInjectionProbe (GC-12 setup)', SLOW, () => {
+describe('addInjectionProbe (GC-12 setup)', () => {
   it('adds the exact probe title to Amara Next, Phase 2, without changing her freshness', async () => {
     const t = await freshDb();
     const seeded = await seedDemo(t.db, { now: NOW });
@@ -288,7 +280,7 @@ describe('addInjectionProbe (GC-12 setup)', SLOW, () => {
   });
 });
 
-describe('resetDemo (GC-14, core level)', SLOW, () => {
+describe('resetDemo (GC-14, core level)', () => {
   it('restores C-07 exactly after a GC-04-like change, with only seed events and a new token', async () => {
     const t = await freshDb();
     const first = await seedDemo(t.db, { now: NOW });
@@ -330,7 +322,7 @@ describe('resetDemo (GC-14, core level)', SLOW, () => {
   });
 });
 
-describe('resetDemo safety guard (review finding 1)', SLOW, () => {
+describe('resetDemo safety guard (review finding 1)', () => {
   const OTHER_ORG = '11111111-1111-7111-8111-111111111111';
 
   it('(a) resets an empty database (no tables at all)', async () => {
@@ -419,7 +411,7 @@ describe('resetDemo safety guard (review finding 1)', SLOW, () => {
   });
 });
 
-describe('runDemoReset (npm run demo:reset)', SLOW, () => {
+describe('runDemoReset (npm run demo:reset)', () => {
   const io = () => ({ stdout: vi.fn(), stderr: vi.fn(), openDb: vi.fn() });
 
   it.each([
