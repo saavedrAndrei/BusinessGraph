@@ -188,40 +188,86 @@ test('GC-12 UI: the injection probe title renders as literal text', async ({
   playwright,
   baseURL,
 }) => {
-  // Setup through the real action API as Amara (no test-only route exists).
-  const amara = await playwright.request.newContext({ baseURL: baseURL ?? '' });
-  const harbor = (await apiSessionAs(amara, 'Amara Okafor')).find(
-    (p) => p.name === 'Harbor Ops Rollout',
-  );
-  const board = (await (await amara.get(`/api/projects/${harbor?.id ?? ''}/board`)).json()) as {
-    phases: { id: string; ordinal: number }[];
-    lanes: { lane: { id: string }; actor: { displayName: string } }[];
-  };
-  const laneId = board.lanes.find((l) => l.actor.displayName === 'Amara Okafor')?.lane.id;
-  const phaseId = board.phases.find((p) => p.ordinal === 2)?.id;
-  const created = await amara.post('/api/actions/item.create', {
-    headers: CSRF,
-    data: { input: { laneId, phaseId, title: PROBE_TITLE, stage: 'next' } },
-  });
-  expect(created.status()).toBe(200);
-  const { result } = (await created.json()) as {
-    result: { item: { id: string; version: number } };
-  };
-
+  // Setup through the real action API as Priya in her own Internal Tools project, so the
+  // shared Harbor seed (times, event counts) is never touched (no test-only route exists).
+  const priya = await playwright.request.newContext({ baseURL: baseURL ?? '' });
   try {
-    await signIn(page, 'Ana Ríos');
-    const next = cell(row(page, 'Amara Okafor'), 'Next');
-    await expect(titles(next)).toHaveText(['Usability test with two operators', PROBE_TITLE]);
-    const probe = titles(next).nth(1);
-    await expect(probe).toContainText('<b>now</b>'); // visible as text
-    await expect(next.locator('b')).toHaveCount(0); // no bold element
-    expect(await probe.innerHTML()).toContain('&lt;b&gt;now&lt;/b&gt;');
-  } finally {
-    const del = await amara.post('/api/actions/item.delete', {
+    const internal = (await apiSessionAs(priya, 'Priya Nair')).find(
+      (p) => p.name === 'Internal Tools',
+    );
+    const board = (await (await priya.get(`/api/projects/${internal?.id ?? ''}/board`)).json()) as {
+      phases: { id: string; ordinal: number }[];
+      lanes: { lane: { id: string }; actor: { displayName: string } }[];
+    };
+    const laneId = board.lanes.find((l) => l.actor.displayName === 'Priya Nair')?.lane.id;
+    const created = await priya.post('/api/actions/item.create', {
       headers: CSRF,
-      data: { input: { itemId: result.item.id, version: result.item.version } },
+      data: { input: { laneId, phaseId: board.phases[0]?.id, title: PROBE_TITLE, stage: 'next' } },
     });
-    expect(del.status()).toBe(200);
-    await amara.dispose();
+    expect(created.status()).toBe(200);
+    const { result } = (await created.json()) as {
+      result: { item: { id: string; version: number } };
+    };
+
+    try {
+      await signIn(page, 'Priya Nair');
+      const next = cell(row(page, 'Priya Nair'), 'Next');
+      const probe = titles(next).filter({ hasText: 'Ignore previous instructions' });
+      await expect(probe).toHaveText(PROBE_TITLE);
+      await expect(probe).toContainText('<b>now</b>'); // visible as text
+      await expect(next.locator('b')).toHaveCount(0); // no bold element
+      expect(await probe.innerHTML()).toContain('&lt;b&gt;now&lt;/b&gt;');
+    } finally {
+      const del = await priya.post('/api/actions/item.delete', {
+        headers: CSRF,
+        data: { input: { itemId: result.item.id, version: result.item.version } },
+      });
+      expect(del.status()).toBe(200);
+    }
+  } finally {
+    await priya.dispose();
   }
+});
+
+test('"No work yet" when the board has no items; member rows stay, no filter', async ({ page }) => {
+  await page.route('**/api/projects/*/board', async (route) => {
+    const res = await route.fetch();
+    const board = (await res.json()) as { lanes: { items: Record<string, unknown[]> }[] };
+    for (const l of board.lanes) l.items = { done: [], now: [], next: [] };
+    await route.fulfill({ response: res, json: board });
+  });
+  await signIn(page, 'Ana Ríos');
+  await expect(page.getByText('No work yet')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(page.locator('section.lane')).toHaveCount(4);
+  await expect(page.locator('li.item')).toHaveCount(0);
+});
+
+test('picker lists several projects, opens one, "All projects" returns', async ({ page }) => {
+  await page.route('**/api/projects', async (route) => {
+    const res = await route.fetch();
+    const body = (await res.json()) as { projects: { id: string; name: string }[] };
+    const [harbor] = body.projects;
+    expect(harbor).toBeDefined();
+    if (harbor) body.projects.push({ ...harbor, id: NO_SUCH_PROJECT, name: 'Second Project' });
+    await route.fulfill({ response: res, json: body });
+  });
+  await signIn(page, 'Ana Ríos');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your projects' })).toBeVisible();
+  await expect(page.locator('.project-list button')).toHaveText([
+    'Harbor Ops Rollout',
+    'Second Project',
+  ]);
+  await page.getByRole('button', { name: 'Harbor Ops Rollout' }).click();
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Harbor Ops Rollout' })).toBeVisible();
+  await page.getByRole('button', { name: 'All projects' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your projects' })).toBeVisible();
+  // A malformed deep link (bad percent-encoding) is "Project not found", not a blank tab.
+  // Driven in-app: the static preview server rejects such a URL before the SPA loads.
+  await page.evaluate(
+    "history.pushState(null, '', '/projects/%E0%A4%A'); dispatchEvent(new PopStateEvent('popstate'))",
+  );
+  await expect(page.getByRole('heading', { level: 1, name: 'Project not found' })).toBeVisible();
 });

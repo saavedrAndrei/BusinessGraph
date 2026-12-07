@@ -10,7 +10,13 @@ const PROJECT_PATH = /^\/projects\/([^/]+)\/?$/;
 
 export function projectIdFromPath(path: string): string | null {
   const m = PROJECT_PATH.exec(path);
-  return m?.[1] ? decodeURIComponent(m[1]) : null;
+  if (!m?.[1]) return null;
+  try {
+    return decodeURIComponent(m[1]);
+  } catch {
+    // Bad percent-encoding: keep the raw segment; BoardView shows "Project not found".
+    return m[1];
+  }
 }
 
 function usePath(): [string, (path: string) => void] {

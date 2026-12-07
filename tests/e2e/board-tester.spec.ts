@@ -108,54 +108,58 @@ test('probe with HTML renders literally everywhere on the page, and is gone afte
 }) => {
   const title = 'Tester probe <i>italic</i> <img src=x onerror=alert(1)>';
   const api = await playwright.request.newContext({ baseURL: baseURL ?? '' });
-  const actors = (await (await api.get('/api/demo/actors')).json()) as {
-    actors: { id: string; displayName: string }[];
-  };
-  await api.post('/api/session', {
-    headers: CSRF,
-    data: {
-      passcode: E2E_DEMO_PASSCODE,
-      actorId: actors.actors.find((a) => a.displayName === 'Priya Nair')?.id,
-    },
-  });
-  const { projects } = (await (await api.get('/api/projects')).json()) as {
-    projects: { id: string; name: string }[];
-  };
-  const pid = projects.find((p) => p.name === 'Internal Tools')?.id ?? '';
-  const board = (await (await api.get(`/api/projects/${pid}/board`)).json()) as {
-    phases: { id: string; ordinal: number }[];
-    lanes: { lane: { id: string }; actor: { displayName: string } }[];
-  };
-  const created = await api.post('/api/actions/item.create', {
-    headers: CSRF,
-    data: {
-      input: {
-        laneId: board.lanes.find((l) => l.actor.displayName === 'Priya Nair')?.lane.id,
-        phaseId: board.phases[0]?.id,
-        title,
-        stage: 'next',
-      },
-    },
-  });
-  expect(created.status()).toBe(200);
-  const { result } = (await created.json()) as {
-    result: { item: { id: string; version: number } };
-  };
   try {
-    // Priya's own project (hidden from the Harbor tests, so no cross-test interference).
-    await signIn(page, 'Priya Nair');
-    const probe = page.locator('.item-title', { hasText: 'Tester probe' });
-    await expect(probe).toHaveText(title);
-    await expect(probe.locator('i, img')).toHaveCount(0);
-    await expect(page.locator('img')).toHaveCount(0);
-  } finally {
-    const del = await api.post('/api/actions/item.delete', {
+    const actors = (await (await api.get('/api/demo/actors')).json()) as {
+      actors: { id: string; displayName: string }[];
+    };
+    const session = await api.post('/api/session', {
       headers: CSRF,
-      data: { input: { itemId: result.item.id, version: result.item.version } },
+      data: {
+        passcode: E2E_DEMO_PASSCODE,
+        actorId: actors.actors.find((a) => a.displayName === 'Priya Nair')?.id,
+      },
     });
-    expect(del.status()).toBe(200);
+    expect(session.status()).toBe(204);
+    const { projects } = (await (await api.get('/api/projects')).json()) as {
+      projects: { id: string; name: string }[];
+    };
+    const pid = projects.find((p) => p.name === 'Internal Tools')?.id ?? '';
+    const board = (await (await api.get(`/api/projects/${pid}/board`)).json()) as {
+      phases: { id: string; ordinal: number }[];
+      lanes: { lane: { id: string }; actor: { displayName: string } }[];
+    };
+    const created = await api.post('/api/actions/item.create', {
+      headers: CSRF,
+      data: {
+        input: {
+          laneId: board.lanes.find((l) => l.actor.displayName === 'Priya Nair')?.lane.id,
+          phaseId: board.phases[0]?.id,
+          title,
+          stage: 'next',
+        },
+      },
+    });
+    expect(created.status()).toBe(200);
+    const { result } = (await created.json()) as {
+      result: { item: { id: string; version: number } };
+    };
+    try {
+      // Priya's own project (hidden from the Harbor tests, so no cross-test interference).
+      await signIn(page, 'Priya Nair');
+      const probe = page.locator('.item-title', { hasText: 'Tester probe' });
+      await expect(probe).toHaveText(title);
+      await expect(probe.locator('i, img')).toHaveCount(0);
+      await expect(page.locator('img')).toHaveCount(0);
+    } finally {
+      const del = await api.post('/api/actions/item.delete', {
+        headers: CSRF,
+        data: { input: { itemId: result.item.id, version: result.item.version } },
+      });
+      expect(del.status()).toBe(200);
+      const after = await (await api.get(`/api/projects/${pid}/board`)).text();
+      expect(after).not.toContain('Tester probe');
+    }
+  } finally {
+    await api.dispose();
   }
-  const after = await (await api.get(`/api/projects/${pid}/board`)).text();
-  expect(after).not.toContain('Tester probe');
-  await api.dispose();
 });

@@ -67,3 +67,25 @@ Tests added: 7 unit + 10 e2e (+ 2 assertions in GC-13).
 
 ## Cost
 - see ledger
+
+## Round 2 (fix review majors + cheap minors)
+### Changes
+- **Review #1 (major):** GC-12 UI now creates its probe through the action API as Priya in her Internal Tools project and checks it on Priya's own board. Harbor is no longer touched. The delete runs in the inner `finally`, and the request context is disposed in the outer `finally`. It still asserts that `<b>now</b>` shows as text, that no `<b>` element exists, and that the HTML is escaped.
+- **Review #2 (major):** I added 2 e2e tests that use `page.route` and no new dependencies:
+  - "No work yet": the real board with every `items.*` set to `[]`. The test asserts the message, no phase radios, 4 member rows still shown, and 0 items.
+  - Picker: the real `/api/projects` response plus a fake second project. The test asserts both buttons, clicks Harbor, checks that the URL is `/projects/<uuid>` and the board heading shows, then clicks "All projects" and checks the URL is `/` and the list shows. It ends with a malformed deep link (see below).
+- **Review #3 (minor):** board-tester asserts that `/api/session` returns 204. `api.dispose()` now sits in an outer `finally`.
+- **Review #4 (minor):** `Board.tsx` derives the active phase from the selection. If `board.phases` no longer contains it, the filter falls back to All, so it can't go stale after a refetch.
+- **Review #5 (minor):** member rows now render under "No work yet", with empty cells. The phase filter is still hidden.
+- **Security (low):**
+  - `BoardView` checks that the project id is a UUID and only calls the API for a valid one (`enabled: validId`). A malformed id shows the same "Project not found" view.
+  - `projectIdFromPath` catches a `decodeURIComponent` failure and returns the raw segment, which then shows as not found. Before, a bad percent-encoding left the tab blank.
+
+### Checks (round 2)
+- `scripts/verify.sh` → **verify: OK** (typecheck, lint and Prettier, unit tests at 148+2 skipped / 98+1 skipped / 41 / 19, build, e2e 26/26).
+- `npm run test:e2e -- board` ×2 → **26/26 passed** both times (7.1 s, 7.0 s).
+- Tests added: 2 (the "No work yet" and picker e2e tests).
+
+### Notes
+- The malformed deep link is driven inside the app with `history.pushState` and `popstate`. The first attempt used `page.goto('/projects/%E0%A4%A')`, and the static preview server rejected that URL before the SPA loaded. That is outside this ticket's client code. Whether the deployed host serves the SPA for such URLs is unverified.
+- The Open issue above about picker and "No work yet" coverage is now resolved.

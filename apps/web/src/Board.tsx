@@ -27,13 +27,21 @@ const isNotFound = (err: unknown) => err instanceof ApiError && err.status === 4
 const loadErrorText = (err: unknown) =>
   err instanceof NetworkError ? "Can't reach the server." : "Couldn't load the board.";
 
+// Project ids are UUIDs (C-03). Anything else is "not found" without an API call.
+const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function BoardView({ projectId }: { projectId: string }) {
-  const query = useQuery({ queryKey: boardKey(projectId), queryFn: () => api.getBoard(projectId) });
-  const [phaseId, setPhaseId] = useState(ALL);
+  const validId = PROJECT_ID.test(projectId);
+  const query = useQuery({
+    queryKey: boardKey(projectId),
+    queryFn: () => api.getBoard(projectId),
+    enabled: validId,
+  });
+  const [selectedPhase, setPhaseId] = useState(ALL);
   const board = query.data;
 
-  // Unknown and non-member projects look identical (D-016).
-  if (isNotFound(query.error)) {
+  // Unknown, malformed and non-member projects look identical (D-016).
+  if (!validId || isNotFound(query.error)) {
     return (
       <>
         <h1>Project not found</h1>
@@ -57,6 +65,8 @@ export function BoardView({ projectId }: { projectId: string }) {
 
   const hasWork = board.lanes.some((l) => STAGES.some(({ stage }) => l.items[stage].length > 0));
   const filterName = `phase-${board.project.id}`;
+  // A refetch can drop the selected phase; fall back to All instead of a stale filter.
+  const phaseId = board.phases.some((p) => p.id === selectedPhase) ? selectedPhase : ALL;
 
   return (
     <>
@@ -80,37 +90,36 @@ export function BoardView({ projectId }: { projectId: string }) {
         </div>
       )}
       {!hasWork ? (
+        // Members stay visible under the message, each with empty cells.
         <p className="empty-project">No work yet</p>
       ) : (
-        <>
-          <fieldset className="filter">
-            <legend>Phase</legend>
-            {[
-              { id: ALL, label: 'All' },
-              ...board.phases.map((p) => ({
-                id: p.id,
-                label: `Phase ${String(p.ordinal)}: ${p.name}`,
-              })),
-            ].map((opt) => (
-              <label key={opt.id} className="filter-option">
-                <input
-                  type="radio"
-                  name={filterName}
-                  value={opt.id}
-                  checked={phaseId === opt.id}
-                  onChange={() => {
-                    setPhaseId(opt.id);
-                  }}
-                />
-                {opt.label}
-              </label>
-            ))}
-          </fieldset>
-          {board.lanes.map((l) => (
-            <LaneRow key={l.lane.id} board={board} lane={l} phaseId={phaseId} />
+        <fieldset className="filter">
+          <legend>Phase</legend>
+          {[
+            { id: ALL, label: 'All' },
+            ...board.phases.map((p) => ({
+              id: p.id,
+              label: `Phase ${String(p.ordinal)}: ${p.name}`,
+            })),
+          ].map((opt) => (
+            <label key={opt.id} className="filter-option">
+              <input
+                type="radio"
+                name={filterName}
+                value={opt.id}
+                checked={phaseId === opt.id}
+                onChange={() => {
+                  setPhaseId(opt.id);
+                }}
+              />
+              {opt.label}
+            </label>
           ))}
-        </>
+        </fieldset>
       )}
+      {board.lanes.map((l) => (
+        <LaneRow key={l.lane.id} board={board} lane={l} phaseId={phaseId} />
+      ))}
     </>
   );
 }
