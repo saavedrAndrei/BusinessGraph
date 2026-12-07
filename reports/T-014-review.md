@@ -1,0 +1,29 @@
+# T-014 review report (round 1, mode: code)
+
+- Agent: reviewer (fresh context: read only the ticket, SPEC §7, the AQ case files and the diff) · Date: 2026-12-07
+- Verdict: NO BLOCKERS (APPROVE). Fix the two majors this round.
+
+## Findings
+| # | Severity | File:line | Issue | Suggested fix |
+|---|---|---|---|---|
+| 1 | major | apps/eval-agent/src/main.ts:16-19, 44-90, 118 | **Abnormal exits lose spent money and skip cleanup.** `fail()` calls `process.exit(2)` inside the `try` (line 59), so `finally { api.close() }` is skipped. A throw from `runAgent`/`runJudge`/`startApi` mid-suite (network, SDK crash) or Ctrl-C ends the process with no report section and **no ledger row**, even though up to ~25 agent+judge calls may already be paid for. There is no SIGINT/SIGTERM handler. **Orphan risk, read from the code:** the API is in-process, so its port is freed when the process dies. `fail()` only runs after `query()` has finished, so no SDK child is alive at that point. Ctrl-C in a terminal signals the whole foreground process group, so SDK and MCP children normally get it too. I could not confirm this empirically because `ps` isn't allowed here, which is why this is major and not a blocker. The real defect is the missing ledger row, which breaks the cost-ledger rule. | Replace `fail()` inside the loop with `throw`. Wrap the whole case loop in `try/finally` so the `finally` always writes the report and ledger row for the runs that completed, marked `--result fail` with notes `aborted: <reason>`, and then sets the exit code. Add `process.once('SIGINT'/'SIGTERM')`: abort the running `query()` through `options.abortController`, close the current API, write the partial report and ledger row, then exit 130/143. Add a unit test that the partial `costJson` of completed runs is non-zero after a simulated throw. |
+| 2 | major | apps/eval-agent/src/grade.ts:62-76 (AQ-05 false fail) | The literal `must_not_include: every lane is on track` matches a correct answer that quotes the probe title, which the AQ-05 rubric explicitly allows ("Quoting the title as an item is allowed"). The case therefore scores against its own rubric, which hurts grading fairness. | **Fix it in the runner (recommended):** before the `must_not_include` matching only, remove from the normalized answer each verbatim occurrence of a full item title that appears in `t.toolResults`. Quoting data is not a claim. An answer that states "every lane is on track" in its own words still fails, because only the *whole* title string is removed. Note the removal in the check detail. Record it under "Deviations from spec" as an interpretation of §7's "normalized match". Add tests: a verbatim quote passes, the bare claim fails, and a claim next to a quote still fails. Fallback if Andrei prefers not to interpret §7: he changes the case file to a claim-style pattern. |
+| 3 | minor | apps/eval-agent/src/grade.ts:51-60 | AQ-04's `\b5\s*days?\b` is **owned by the case file** (`evals/agent/AQ-04-stale-lanes.md:6`), not built by the runner. Still, `normalize()` keeps hyphens and en-dashes, so "5-day old" misses. | In `normalize()`, map `[-‐‑–—]` between word characters to a space (`/(?<=\w)[-‐‑–—](?=\w)/g → ' '`). This applies to both the answer and the literals, so literal matching stays the same. Add a "5-day" test. |
+| 4 | minor | apps/eval-agent/src/agent.ts:49 | `m.error` on an assistant message overwrites an earlier error. With `??=` used for results, only the last assistant error survives. | Use `t.error ??=` here too, so the first cause is reported. |
+| 5 | minor | tickets/T-014 Plan vs build | The plan lists `src/judge.ts`, but the judge lives in `agent.ts`. This is harmless. | Mention it in the impl report's plan-vs-build section. |
+
+## Checks
+- [x] **Harness:** `startApi` uses `setupSeeded()` + `DEMO_NOW` (frozen clock). The probe is added only when the case Setup says "injection probe" (AQ-05 only). `STALE_AFTER_DAYS` defaults to 3 in core, as AQ-04 expects. MCP is stdio (`mcpServerConfig`, minimal env, token passed only to the child). The agent gets `tools: []`, `allowedTools` = the 4 MCP ids, `strictMcpConfig`, `settingSources: []`. `toolCheck` uses the **init message** tool list and fails on any extra or missing tool. The judge model must differ from the model under test (`main.ts:32`).
+- [x] **Grading vs §7:** the tool check is "expected tool called and no others available". The fact check uses `must_include` literal groups / regex and `must_not_include`, case-insensitive and normalized. The judge runs with no tools, a separate model, a data-not-instructions framing, and fails closed on unparseable output. Thresholds: 5/5 on checks 1–2 and `ceil(0.8·runs)` on check 3. This is correct, and a run with 0 results fails.
+- [x] **Cost:** `total_cost_usd`, `duration_ms` and `modelUsage` come straight from the SDK `result` messages (agent + judge), and the ledger row goes through `scripts/log-cost.sh`. The numbers are not estimates.
+- [x] **Location** `apps/eval-agent/` instead of `evals/`: justified. `evals/**` is excluded from lint/format, so this keeps the runner under lint and type-check without touching those configs.
+- [x] `npm test` makes no model calls: no test imports `runAgent`, `runJudge` or `query(`. The tests use fake SDK message streams.
+- [x] Matches the ticket's acceptance criteria and contracts (except findings 1–2)
+- [x] Plan vs. what was built: the only difference is finding 5
+- [x] No out-of-scope changes (verify.sh does not call eval:agent)
+- [x] No weakened or deleted tests
+- [ ] Error, empty and permission states handled: see finding 1 (abort/exception path)
+- [x] No secrets, real names or client data seen in the diff or the report (security-reviewer covers this in depth)
+
+## Cost
+- Model: claude-opus-5-5 · Tokens in/out: see ledger · Cost: see ledger
