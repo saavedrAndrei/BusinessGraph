@@ -3,7 +3,7 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W4 (T-004 ∥ T-005) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $27.14
+Current phase: **B: execution, W5 (T-006 ∥ T-007) ready to merge** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $31.34
 
 ## Now
 -
