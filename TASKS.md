@@ -3,13 +3,12 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, T-017 (test-infra fix) ready to merge, then W6 (T-008)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $38.58
+Current phase: **B: execution, W6 (T-008) ready to merge; next W7 (T-009 ∥ T-010)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $43.12
 
 ## Now
 -
 
 ## Next
-- [T-008] API routes — implementer — branch: t008-api-routes — depends on: T-005, T-006, T-007 — budget: $5 · spent: $0
 - [T-009] MCP server — implementer — branch: t009-mcp-server — depends on: T-008 — budget: $10 · spent: $0
 - [T-010] Web sign-in + shell — implementer — branch: t010-web-signin-shell — depends on: T-008 — budget: $5 · spent: $0
 - [T-011] Web board — implementer — branch: t011-web-board — depends on: T-010 — budget: $5 · spent: $0
@@ -23,9 +22,10 @@ Current phase: **B: execution, T-017 (test-infra fix) ready to merge, then W6 (T
 -
 
 ## Ready to merge
-- [T-017] Shared PGlite test template — PR #21 — branch: t017-shared-test-db-template — budget: $4 · spent: $2.88 — round 1/3 — gates: verify OK · core 5/5, api 5/5, stress 3/3 (impl) · test PASS AC1–6 · review APPROVE (4 minor: fallback test not run in CI, check 2-core CI time, helpers in dist, crashed run leaves a temp dir). Added by the coordinator with Andrei's approval (D-025). Merge before T-008.
+- [T-008] API routes — PR #23 — branch: t008-api-routes — budget: $5 · spent: $4.54 — round 1/3 — gates: plan review APPROVE · test PASS (AC1–5, GC-05/06/07/09/10/13 HTTP) · review APPROVE · security PASS (4 low). Real-PG race test still SKIPPED (needs TEST_DATABASE_URL); cross-org hiding untested (single-org seed). Run the real-PG gate before T-015 deploys writes.
 
 ## Done
+- [T-017] Shared PGlite test template — PR #21 merged 2026-12-07 — spent $2.88 of $4 — 1 round
 - [T-006] Seed + demo reset — PR #18 merged 2026-12-07 — spent $4.91 of $5 — 2 rounds. demo:reset on real Postgres still unverified (run on a disposable Neon branch before the hosted demo)
 - [T-007] Read queries — PR #19 merged 2026-12-07 — spent $3.66 of $5 — 1 round
 - [T-005] Auth — PR #15 merged 2026-12-06 (+ SPEC v1.1 / D-024, PR #17) — spent $8.50 of $10 — 3 rounds
