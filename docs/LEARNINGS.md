@@ -157,3 +157,9 @@ Format:
 - How it was fixed: each `registerTool` call now passes its tool's schemas directly; typecheck and lint pass. No test changed.
 - Proposed system fix: process: run `npm run typecheck -w <workspace>` before the first `verify.sh`, since green vitest says nothing about types; with the MCP SDK, pass schema objects straight into `registerTool`.
 - Status: fixed
+## L-022 (2026-12-07) · T-010 · coordinator
+- What went wrong: PR #25 was reported "ready to merge" while GitHub CI was red. The e2e test "sign-in works with the keyboard only" failed on the Linux runner and passed on macOS. It pressed Enter on a focused native `<select>` to submit the form. macOS Chromium submits the form; Linux Chromium does not.
+- Root cause: process error (the coordinator gated on local `scripts/verify.sh` only and never read the PR's CI result) plus a platform-dependent test step.
+- How it was fixed: the test now tabs from the select to the "Sign in" button, asserts the button has focus, then presses Enter. That's also a truer keyboard-only path. No assertion removed.
+- Proposed system fix: process: the coordinator checks `gh pr checks <n>` is green before marking a PR ready to merge. Test: e2e keyboard steps submit through the button or a text input, never Enter on a `<select>`.
+- Status: fixed

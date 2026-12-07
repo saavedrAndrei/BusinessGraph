@@ -85,6 +85,10 @@ test('sign-in works with the keyboard only', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(person).toBeFocused();
   await person.selectOption({ label: 'Kenji Sato' }); // native select; keyboard picks options
+  // Tab to the button and press Enter. Enter on a focused <select> does not submit the
+  // form on Linux Chromium (it does on macOS), so don't rely on it.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toHaveText('Wrong passcode');
   await expect(page.getByRole('alert')).toBeFocused();
