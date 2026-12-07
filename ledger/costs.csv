@@ -30,3 +30,14 @@ date,release,phase,ticket,round,agent,model,input_tokens,output_tokens,cost_usd,
 2026-12-06,v1,B,T-004,2,security-reviewer,claude-opus-5-5,255418,6342,0.460867,1.2,,PASS,
 2026-12-06,v1,B,T-005,3,implementer,claude-opus-5-5,1351716,17108,1.0981724000000004,3.6,,done,security fix
 2026-12-06,v1,B,T-005,3,security-reviewer,claude-opus-5-5,403112,10162,0.6300317999999999,1.9,,PASS,re-check
+2026-12-07,v1,B,T-006,1,reviewer,claude-opus-5-5,295802,6871,0.5528594,1.5,,ERROR,usage limit hit; rerun
+2026-12-07,v1,B,T-007,1,reviewer,claude-opus-5-5,264828,3843,0.46975579999999995,1.2,,ERROR,usage limit hit; rerun
+2026-12-07,v1,B,T-006,1,reviewer,claude-opus-5-5,806037,11328,0.8637902,1.8,,NO BLOCKERS,code review (rerun)
+2026-12-07,v1,B,T-007,1,reviewer,claude-opus-5-5,477913,7340,0.6044794,2,,NO BLOCKERS,code review (rerun)
+2026-12-07,v1,B,T-007,1,security-reviewer,claude-opus-5-5,215067,6081,0.4362046000000001,1,,PASS,
+2026-12-07,v1,B,T-006,2,implementer,claude-opus-5-5,851059,13528,0.8370778000000001,2.6,,done,reset guard fix
+2026-12-07,v1,B,T-006,2,reviewer,claude-opus-5-5,349827,6333,0.43398460000000005,2.1,,NO BLOCKERS,re-check
+2026-12-07,v1,B,T-006,1,implementer,claude-opus-5-5,2782675,36099,1.9868172000000002,6.2,,done,build (re-logged)
+2026-12-07,v1,B,T-006,1,tester,claude-sonnet-5-5,345070,3997,0.2325665,1.7,,PASS,(re-logged)
+2026-12-07,v1,B,T-007,1,implementer,claude-opus-5-5,1992397,37549,1.8581773999999998,6.1,,done,build (re-logged)
+2026-12-07,v1,B,T-007,1,tester,claude-sonnet-5-5,491873,6215,0.2883025,2.6,,PASS,(re-logged)
