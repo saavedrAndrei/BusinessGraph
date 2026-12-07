@@ -151,3 +151,9 @@ Format:
 - Why: each change makes R1 stricter. The CSRF and `DEMO_MODE` changes close login CSRF and the passcode surface on non-demo deployments. Explicit dev opt-in makes a misconfigured server fail closed. The security review found that parallel sign-ins bypassed the limit, which the attempt counting fixes.
 - Alternatives considered: server-side session revocation and a durable limiter (both need schema changes; deferred to the OIDC swap, D-009).
 - Decided by: Andrei (approved T-005 PR #15 deviations)
+
+## D-025: Add T-017, shared PGlite test template, before W6 (2026-12-07)
+- Decision: the coordinator added ticket T-017, which migrates once per test run into a PGlite snapshot shared by all workers and removes the 30 s timeout workarounds. It is scheduled before T-008.
+- Why: the core and api suites flaked under concurrent load (L-012, L-014, L-016). T-008 adds more DB-heavy tests, so the cost of flakes would compound.
+- Alternatives considered: keep the timeouts and retry (this hides the problem and slows every run).
+- Decided by: Andrei ("Yes, fix it first")
