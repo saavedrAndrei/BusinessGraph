@@ -11,9 +11,12 @@ import {
   type Item,
   type Stage,
 } from './api/client.js';
+import { boardKey } from './boardKey.js';
+import { AddItemForm, LaneAlert, OwnItem, useLaneEditor } from './LaneEditor.js';
+import { useSession } from './session.js';
 import { exactDate, relativeTime } from './time.js';
 
-export const boardKey = (projectId: string) => ['board', projectId] as const;
+export { boardKey };
 
 const STAGES: { stage: Stage; label: string }[] = [
   { stage: 'done', label: 'Done' },
@@ -38,6 +41,8 @@ export function BoardView({ projectId }: { projectId: string }) {
     enabled: validId,
   });
   const [selectedPhase, setPhaseId] = useState(ALL);
+  // Who may edit which row comes from the API session; the server enforces it (GC-05).
+  const meId = useSession().data?.id;
   const board = query.data;
 
   // Unknown, malformed and non-member projects look identical (D-016).
@@ -118,14 +123,31 @@ export function BoardView({ projectId }: { projectId: string }) {
         </fieldset>
       )}
       {board.lanes.map((l) => (
-        <LaneRow key={l.lane.id} board={board} lane={l} phaseId={phaseId} />
+        <LaneRow
+          key={l.lane.id}
+          board={board}
+          lane={l}
+          phaseId={phaseId}
+          own={meId !== undefined && l.lane.actorId === meId}
+        />
       ))}
     </>
   );
 }
 
-function LaneRow({ board, lane, phaseId }: { board: Board; lane: BoardLane; phaseId: string }) {
+function LaneRow({
+  board,
+  lane,
+  phaseId,
+  own,
+}: {
+  board: Board;
+  lane: BoardLane;
+  phaseId: string;
+  own: boolean;
+}) {
   const headingId = useId();
+  const editor = useLaneEditor(board.project.id);
   const ordinal = new Map(board.phases.map((p) => [p.id, p.ordinal]));
   // Same semantics as `?phaseId=` (C-03): drop non-matching items, keep the lane.
   const visible = (items: Item[]) =>
@@ -140,6 +162,7 @@ function LaneRow({ board, lane, phaseId }: { board: Board; lane: BoardLane; phas
         </p>
         {lane.freshness === 'stale' && <span className="stale">Stale</span>}
       </div>
+      {own && <LaneAlert editor={editor} />}
       <div className="stages">
         {STAGES.map(({ stage, label }) => {
           const items = visible(lane.items[stage]);
@@ -149,25 +172,33 @@ function LaneRow({ board, lane, phaseId }: { board: Board; lane: BoardLane; phas
                 <p className="nothing">Nothing here</p>
               ) : (
                 <ol className="items">
-                  {items.map((item) => (
-                    <li key={item.id} className="item">
-                      <span className="item-title">{item.title}</span>
-                      <span className="item-meta">
+                  {items.map((item) => {
+                    const meta = (
+                      <>
                         <span className="chip">
                           Phase {String(ordinal.get(item.phaseId) ?? '?')}
                         </span>
                         {stage === 'done' && item.doneAt && (
                           <DoneWhen doneAt={item.doneAt} now={board.generatedAt} />
                         )}
-                      </span>
-                    </li>
-                  ))}
+                      </>
+                    );
+                    return own ? (
+                      <OwnItem key={item.id} editor={editor} item={item} meta={meta} />
+                    ) : (
+                      <li key={item.id} className="item">
+                        <span className="item-title">{item.title}</span>
+                        <span className="item-meta">{meta}</span>
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </StageCell>
           );
         })}
       </div>
+      {own && <AddItemForm editor={editor} laneId={lane.lane.id} phases={board.phases} />}
     </section>
   );
 }

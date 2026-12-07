@@ -10,7 +10,17 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://127.0.0.1:${String(PORT)}`, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // One shared in-memory API per run. `editing` writes to Harbor, so it starts only after
+  // every read-only spec has finished (T-012 isolation).
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /editing\.spec\.ts/ },
+    {
+      name: 'editing',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /editing\.spec\.ts/,
+      dependencies: ['chromium'],
+    },
+  ],
   webServer: [
     {
       // Real API on in-memory PGlite seeded with the C-07 demo. Fake values only (T-010).

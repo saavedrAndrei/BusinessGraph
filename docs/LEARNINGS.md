@@ -183,3 +183,10 @@ Format:
 - How it was fixed: the step now drives the path inside the app with `history.pushState` and a `popstate` event. It still asserts "Project not found", and no assertion was weakened.
 - Proposed system fix: when an e2e test targets client-side URL parsing, drive it in-app. Test server-side URL handling separately, in the ticket that owns the host.
 - Status: fixed
+
+## L-026 (2026-12-07) · T-012 · implementer
+- What went wrong: (1) the first editing e2e expected 5 Move buttons in Kenji's row; C-07 gives him 4. (2) After an inline rename saved, focus did not return to "Rename": `queueMicrotask(focus)` ran before React rendered the button again (it worked for Escape, a synchronous event, but not after an `await`).
+- Root cause: model error. (1) Counted from memory again, as in L-023. (2) Assumed a microtask runs after React's re-render inside an async handler.
+- How it was fixed: (1) the expectation sums the C-07 row in a comment (2 done + 1 now + 1 next). (2) A `refocus` ref plus an effect that focuses the button once it is mounted. No assertion weakened.
+- Proposed system fix: for focus after state changes, use a ref + effect, never a timer or microtask. Derive seed counts from the C-07 table in a comment.
+- Status: fixed
