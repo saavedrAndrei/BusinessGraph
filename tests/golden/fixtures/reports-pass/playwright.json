@@ -1,0 +1,15 @@
+{
+  "config": {},
+  "suites": [
+    {
+      "title": "fake.spec.ts",
+      "specs": [
+        {
+          "title": "GC-99: fake case in the UI",
+          "tests": [{ "projectName": "chromium", "status": "expected" }]
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
