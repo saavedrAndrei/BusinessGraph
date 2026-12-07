@@ -146,9 +146,20 @@ Format:
 - Proposed system fix: test: when a test asserts on side-effect order (logs, events), build requests as thunks and await them sequentially.
 - Status: fixed
 
+## L-020 (2026-12-07) · T-010 · implementer
+- What went wrong: the e2e passed in Playwright, but the first `scripts/verify.sh` failed typecheck. `page.evaluate(() => document...)` doesn't compile under the root `tsconfig.json` (e2e files get `types: ["node"]`, no DOM lib). Lint then flagged `FormEvent` (deprecated in the installed React 19 types; use `SubmitEvent`) and two test-typing issues.
+- Root cause: wrong assumption (Playwright runs specs without typechecking, so a green e2e says nothing about `tsc`) + model error (lint run late again, as in L-017).
+- How it was fixed: `page.evaluate` gets string expressions for in-page code. `SubmitEvent<HTMLFormElement>`. A typed `vi.fn<...>()` and a `typeof body === 'string'` check in the test. No rule disabled, no assertion weakened.
+- Proposed system fix: test: e2e helpers that run in the page should use string expressions or a small typed helper; implementers run `npm run typecheck && npm run lint` right after the first e2e passes.
 ## L-021 (2026-12-07) · T-009 · implementer
 - What went wrong: the first `verify.sh` failed typecheck. A small generic `meta(d)` helper that copied `{ description, inputSchema, outputSchema }` into `registerTool` widened the schemas to `object`/`unknown`, so the SDK lost its Zod inference (`args` became implicit `any`). Vitest passed anyway because it does not typecheck.
 - Root cause: model error (a convenience generic erased the exact schema types the SDK's overloads infer from).
 - How it was fixed: each `registerTool` call now passes its tool's schemas directly; typecheck and lint pass. No test changed.
 - Proposed system fix: process: run `npm run typecheck -w <workspace>` before the first `verify.sh`, since green vitest says nothing about types; with the MCP SDK, pass schema objects straight into `registerTool`.
+- Status: fixed
+## L-022 (2026-12-07) · T-010 · coordinator
+- What went wrong: PR #25 was reported "ready to merge" while GitHub CI was red. The e2e test "sign-in works with the keyboard only" failed on the Linux runner and passed on macOS. It pressed Enter on a focused native `<select>` to submit the form. macOS Chromium submits the form; Linux Chromium does not.
+- Root cause: process error (the coordinator gated on local `scripts/verify.sh` only and never read the PR's CI result) plus a platform-dependent test step.
+- How it was fixed: the test now tabs from the select to the "Sign in" button, asserts the button has focus, then presses Enter. That's also a truer keyboard-only path. No assertion removed.
+- Proposed system fix: process: the coordinator checks `gh pr checks <n>` is green before marking a PR ready to merge. Test: e2e keyboard steps submit through the button or a text input, never Enter on a `<select>`.
 - Status: fixed

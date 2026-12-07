@@ -35,7 +35,7 @@ npm run test:e2e -- signin
 - Editing (T-012)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: `apps/web/src/api/{client,client.test}.ts`, `apps/web/src/{App,main,SignIn,Shell,styles}.*`, `apps/web/{package.json,vite.config.ts}`, `playwright.config.ts`, `tests/e2e/signin.spec.ts`.
+- Approach: typed `fetch` client (`credentials: 'include'`, `X-CG-CSRF: 1` on every non-GET, C-02 envelope → `ApiError`; network failure → `NetworkError`). Minimal client types (no `@cg/core` import, keeps DB/zod out of the bundle). TanStack Query (`@tanstack/react-query@5.108.6`, exact) with `retry: false` for the session query. No router dependency: two routes (`/signin`, `/`) via `history.replaceState`; the route follows the `GET /api/session` result. Vite `server.proxy` + `preview.proxy` send `/api` to the API on 127.0.0.1:8787, so the cookie is same-origin. Playwright starts the real API (`CG_LOCAL_DEV=1`, fake secret/passcode) next to the web preview.
+- Tests to write first: `client.test.ts` (vitest, mocked fetch: CSRF header on POST/DELETE not GET, credentials, envelope parsing, network error); `tests/e2e/signin.spec.ts` (GC-13 UI part, keyboard-only, 375 px).
+- Plan review needed: no (medium risk) → security review follows.
