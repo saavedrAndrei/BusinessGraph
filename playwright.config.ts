@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API_PORT, E2E_DEMO_PASSCODE, E2E_SESSION_SECRET } from './tests/e2e/demo-env.js';
 
 const PORT = 4173;
 const isCI = Boolean(process.env['CI']);
@@ -10,12 +11,27 @@ export default defineConfig({
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: `http://127.0.0.1:${String(PORT)}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    // Builds first so `npm run test:e2e` works on its own.
-    command:
-      'npm run build -w packages/core && npm run build -w apps/web && npm run preview -w apps/web',
-    url: `http://127.0.0.1:${String(PORT)}`,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      // Real API on in-memory PGlite seeded with the C-07 demo. Fake values only (T-010).
+      command: 'npx tsx --conditions=@cg/source apps/api/src/main.ts',
+      url: `http://127.0.0.1:${String(API_PORT)}/api/health`,
+      env: {
+        CG_LOCAL_DEV: '1',
+        DEMO_MODE: 'true',
+        DEMO_PASSCODE: E2E_DEMO_PASSCODE,
+        SESSION_SECRET: E2E_SESSION_SECRET,
+      },
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+    {
+      // Builds first so `npm run test:e2e` works on its own. Preview proxies /api to the API.
+      command:
+        'npm run build -w packages/core && npm run build -w apps/web && npm run preview -w apps/web',
+      url: `http://127.0.0.1:${String(PORT)}`,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+  ],
 });

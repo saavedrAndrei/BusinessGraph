@@ -145,3 +145,10 @@ Format:
 - How it was fixed: steps became `() => Promise<Response>` thunks awaited one by one. No assertion weakened.
 - Proposed system fix: test: when a test asserts on side-effect order (logs, events), build requests as thunks and await them sequentially.
 - Status: fixed
+
+## L-020 (2026-12-07) · T-010 · implementer
+- What went wrong: the e2e passed in Playwright, but the first `scripts/verify.sh` failed typecheck. `page.evaluate(() => document...)` doesn't compile under the root `tsconfig.json` (e2e files get `types: ["node"]`, no DOM lib). Lint then flagged `FormEvent` (deprecated in the installed React 19 types; use `SubmitEvent`) and two test-typing issues.
+- Root cause: wrong assumption (Playwright runs specs without typechecking, so a green e2e says nothing about `tsc`) + model error (lint run late again, as in L-017).
+- How it was fixed: `page.evaluate` gets string expressions for in-page code. `SubmitEvent<HTMLFormElement>`. A typed `vi.fn<...>()` and a `typeof body === 'string'` check in the test. No rule disabled, no assertion weakened.
+- Proposed system fix: test: e2e helpers that run in the page should use string expressions or a small typed helper; implementers run `npm run typecheck && npm run lint` right after the first e2e passes.
+- Status: fixed
