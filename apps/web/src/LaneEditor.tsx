@@ -14,8 +14,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { api, type Item, type Phase, type Stage } from './api/client.js';
+import { api, ApiError, type Item, type Phase, type Stage } from './api/client.js';
 import { boardKey } from './boardKey.js';
+import { SESSION_KEY } from './session.js';
 import {
   isTitleError,
   needsRefresh,
@@ -63,6 +64,8 @@ export function useLaneEditor(projectId: string): LaneEditor {
         await refresh();
         return { status: 'ok' };
       } catch (err) {
+        // Session gone mid-action: drop to sign-in, like a protected read does (main.tsx).
+        if (err instanceof ApiError && err.status === 401) qc.setQueryData(SESSION_KEY, null);
         // 409/422/403/404: the board is out of date. 5xx/network: keep it and the input.
         if (needsRefresh(err)) await refresh();
         return { status: 'failed', error: err };
@@ -202,6 +205,7 @@ export function OwnItem({
   const li = useRef<HTMLLIElement>(null);
   const renameBtn = useRef<HTMLButtonElement>(null);
   const deleteBtn = useRef<HTMLButtonElement>(null);
+  const moveBtn = useRef<HTMLButtonElement>(null);
   const cancelDelete = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(item.title);
@@ -217,14 +221,27 @@ export function OwnItem({
   }, [editor.focusItem, item.id, item.version, item.stage]);
 
   // Return focus to Rename / Delete once React has rendered them again (after an await too).
-  const refocus = useRef<'rename' | 'delete' | null>(null);
+  // After a failure the item may be gone (404) or changed; fall back to the item, then Add.
+  const refocus = useRef<'rename' | 'delete' | 'move' | null>(null);
   useEffect(() => {
-    const el = refocus.current === 'rename' ? renameBtn.current : deleteBtn.current;
-    if (refocus.current && el) {
-      refocus.current = null;
-      el.focus();
-    }
+    if (!refocus.current) return;
+    const el =
+      refocus.current === 'rename'
+        ? renameBtn.current
+        : refocus.current === 'move'
+          ? moveBtn.current
+          : deleteBtn.current;
+    refocus.current = null;
+    if (el && !el.disabled) el.focus();
+    else if (li.current) li.current.focus();
+    else editor.addTitle.current?.focus();
   });
+
+  /** After a failed write: back to `target`, or to Add when the item is gone (404, refetched away). */
+  function refocusAfterFailure(err: unknown, target: 'move' | 'delete') {
+    if (err instanceof ApiError && err.status === 404) editor.addTitle.current?.focus();
+    else refocus.current = target;
+  }
 
   useEffect(() => {
     if (confirming) cancelDelete.current?.focus();
@@ -260,8 +277,11 @@ export function OwnItem({
     const r = await editor.run(() =>
       api.moveItem({ itemId: item.id, toStage, version: item.version }),
     );
-    if (r.status === 'failed') editor.setError(saveErrorText(r.error));
     if (r.status !== 'ok') editor.focusItem.current = null;
+    if (r.status === 'failed') {
+      refocusAfterFailure(r.error, 'move');
+      editor.setError(saveErrorText(r.error));
+    }
   }
 
   async function remove() {
@@ -270,6 +290,7 @@ export function OwnItem({
       editor.addTitle.current?.focus();
     } else if (r.status === 'failed') {
       setConfirming(false);
+      refocusAfterFailure(r.error, 'delete');
       editor.setError(saveErrorText(r.error));
     }
   }
@@ -335,6 +356,7 @@ export function OwnItem({
           <MoveMenu
             item={item}
             disabled={editor.pending}
+            trigger={moveBtn}
             onMove={(s) => {
               void move(s);
             }}
@@ -401,14 +423,15 @@ function MoveMenu({
   item,
   disabled,
   onMove,
+  trigger,
 }: {
   item: Item;
   disabled: boolean;
   onMove: (stage: Stage) => void;
+  trigger: RefObject<HTMLButtonElement | null>;
 }) {
   const menuId = useId();
   const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
   const entries = useRef<(HTMLButtonElement | null)[]>([]);
   const targets = MOVE_TARGETS.filter((t) => t.stage !== item.stage);
 

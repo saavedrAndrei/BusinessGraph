@@ -60,3 +60,18 @@ Tests added: 9 web unit tests (2 client + 7 editing) and 9 e2e tests.
 
 ## Cost
 - see ledger
+
+## Round 2 (fix review minors)
+Plan: keep the change narrow. Make every editing e2e test leave the seeded state as it found it, refocus after failed move and delete, send a 401 during an action to sign-in, and show a generic message for unmapped errors.
+- **CI retry safety:** the GC-06 test now moves the item back to Done in `finally` through `page.request`. The rename test restores the seeded title in `finally`. The other tests already cleaned up. Updated the file header.
+- **Focus after failure:** after a failed move, focus returns to the Move trigger, and after a failed delete it returns to Delete. On a 404 the item has already been refetched away, so focus goes to Add. If the target button is gone, focus falls back to the item. New e2e assertion: after the 409 move, the Move trigger has focus.
+- **401 during an action:** `run` sets the session query to null, the same path `main.tsx` uses, so the shell shows sign-in.
+- **Security L1:** `saveErrorText` shows the server's message only for `RULE_VIOLATION` (C-02). Every other unmapped status gets "Couldn't save, try again". New unit test for this.
+
+Checks (round 2):
+- `scripts/verify.sh`: **pass**. Covers typecheck, lint, unit tests (web 29/29) and build. Its e2e step passed 41/41, which counts as full e2e run 1.
+- `npm run test:e2e`, run 2: **41/41 pass**. Full e2e: **2/2**.
+- `npx playwright test --retries=1 --repeat-each=2 --project=editing`, default 5 workers: **52 passed, 4 flaky, 0 failed**. The failures came from the two repeat copies of the same serial file running in parallel workers against the one shared API, so both copies' "Validate berth IDs" and "Tester dblclick probe" items existed at once. Every failure then passed on retry, which shows the cleanup leaves the state ready for a rerun.
+- The same command with `--workers=1`: **56/56 pass**, no retries.
+
+Deviations from spec: none. Left: the fixed API port, a follow-up as the brief says.

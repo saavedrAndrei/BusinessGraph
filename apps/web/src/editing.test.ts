@@ -45,6 +45,11 @@ describe('saveErrorText', () => {
     const err = new ApiError(400, 'VALIDATION_FAILED', 'Invalid input', { title: ['Too long'] });
     expect(saveErrorText(err)).toBe(TITLE_ERROR);
   });
+  it('unmapped 4xx → generic message, never the raw server text (security L1)', () => {
+    expect(saveErrorText(new ApiError(429, 'RATE_LIMITED', 'raw server text'))).toBe(
+      SAVE_FAILED_TEXT,
+    );
+  });
   it('403 and 404 explain without leaking details', () => {
     expect(saveErrorText(new ApiError(403, 'FORBIDDEN', 'x'))).toBe("You can't change this item.");
     expect(saveErrorText(new ApiError(404, 'NOT_FOUND', 'x'))).toBe('This item no longer exists.');

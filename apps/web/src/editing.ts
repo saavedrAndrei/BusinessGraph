@@ -36,6 +36,7 @@ export function saveErrorText(err: unknown): string {
   if (err.status === 401) return 'Your session ended. Sign in again.';
   if (err.status === 404) return 'This item no longer exists.';
   if (err.status === 403) return "You can't change this item.";
-  // 422 RULE_VIOLATION and anything else: the server's own message (C-02).
-  return err.message;
+  // 422 RULE_VIOLATION carries a C-02 message meant for the user; anything unmapped is generic.
+  if (err.code === 'RULE_VIOLATION') return err.message;
+  return SAVE_FAILED_TEXT;
 }

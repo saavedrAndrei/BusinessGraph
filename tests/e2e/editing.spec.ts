@@ -2,8 +2,8 @@
 // Isolation: these tests write to Harbor. They run in the `editing` Playwright project, which
 // depends on the read-only project, so they start only after every read-only spec finished on
 // the shared in-memory API (one API per `npm run test:e2e`, never reused). Tests here run
-// serially and remove what they add, except the GC-04/GC-06 moves of done items (no delete
-// is allowed for done items; GC-14 demo reset is what restores them on a real host).
+// serially and restore what they change in `finally` (added items removed, GC-06 item moved
+// back to Done, renames undone) so a CI retry of the serial group starts from the seed.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { E2E_DEMO_PASSCODE } from './demo-env.js';
 
@@ -141,27 +141,37 @@ test('GC-06: a done item has no delete control and can move back to Now', async 
   await expect(done.getByRole('button', { name: /^Delete / })).toHaveCount(0);
   await expect(done.getByRole('button', { name: `Rename ${TITLE}` })).toBeVisible();
 
-  await done.getByRole('button', { name: `Move ${TITLE}` }).click();
-  await page.getByRole('menuitem', { name: 'Move to Now' }).click();
-  const now = itemIn(cell(kenji, 'Now'), TITLE);
-  await expect(now).toBeVisible();
-  await expect(itemIn(cell(kenji, 'Done'), TITLE)).toHaveCount(0);
-  // Back in Now it can be deleted again (control offered), but we keep it.
-  await expect(now.getByRole('button', { name: `Delete ${TITLE}` })).toBeVisible();
+  try {
+    await done.getByRole('button', { name: `Move ${TITLE}` }).click();
+    await page.getByRole('menuitem', { name: 'Move to Now' }).click();
+    const now = itemIn(cell(kenji, 'Now'), TITLE);
+    await expect(now).toBeVisible();
+    await expect(itemIn(cell(kenji, 'Done'), TITLE)).toHaveCount(0);
+    // Back in Now it can be deleted again (control offered), but we keep it.
+    await expect(now.getByRole('button', { name: `Delete ${TITLE}` })).toBeVisible();
 
-  const id = (await kenjiItems(page)).find((i) => i.title === TITLE)?.id ?? '';
-  const { events } = (await (await page.request.get(`/api/items/${id}/history`)).json()) as {
-    events: {
-      action: string;
-      payload: { before?: { stage?: string }; after?: { stage?: string } };
-    }[];
-  };
-  const moves = events.filter((e) => e.action === 'item.move');
-  expect(moves.map((e) => e.payload.after?.stage)).toEqual(expect.arrayContaining(['done', 'now']));
-  expect(moves.at(-1)?.payload).toMatchObject({
-    before: { stage: 'done' },
-    after: { stage: 'now' },
-  });
+    const id = (await kenjiItems(page)).find((i) => i.title === TITLE)?.id ?? '';
+    const { events } = (await (await page.request.get(`/api/items/${id}/history`)).json()) as {
+      events: {
+        action: string;
+        payload: { before?: { stage?: string }; after?: { stage?: string } };
+      }[];
+    };
+    const moves = events.filter((e) => e.action === 'item.move');
+    expect(moves.map((e) => e.payload.after?.stage)).toEqual(
+      expect.arrayContaining(['done', 'now']),
+    );
+    expect(moves.at(-1)?.payload).toMatchObject({
+      before: { stage: 'done' },
+      after: { stage: 'now' },
+    });
+  } finally {
+    // Retry-safe: put the item back in Done so a rerun starts from the seeded state.
+    const it = (await kenjiItems(page)).find((i) => i.title === TITLE);
+    if (it && it.stage !== 'done') {
+      await act(page, 'item.move', { itemId: it.id, toStage: 'done', version: it.version });
+    }
+  }
 });
 
 test('double submit (Enter twice, slow server) creates one item; delete asks first', async ({
@@ -260,6 +270,10 @@ test('409: a concurrent change refreshes the board and says "This item changed, 
     await expect(kenji.getByRole('alert')).toHaveText('This item changed, try again');
     await expect(itemIn(cell(kenji, 'Next'), ELSEWHERE)).toBeVisible();
     await expect(itemIn(cell(kenji, 'Now'), ELSEWHERE)).toHaveCount(0);
+    // Focus returns to the Move trigger after the failed move (not lost to <body>).
+    await expect(
+      itemIn(cell(kenji, 'Next'), ELSEWHERE).getByRole('button', { name: `Move ${ELSEWHERE}` }),
+    ).toBeFocused();
   } finally {
     await act(page, 'item.rename', {
       itemId: before?.id,
@@ -276,26 +290,32 @@ test('rename inline: Escape cancels, Enter saves, focus returns to Rename', asyn
   const now = cell(row(page, 'Kenji Sato'), 'Now');
   const renameBtn = (t: string) => itemIn(now, t).getByRole('button', { name: `Rename ${t}` });
 
-  await renameBtn(TITLE).click();
-  const field = now.getByLabel(`New title for ${TITLE}`);
-  await expect(field).toBeFocused();
-  await field.fill('Discard me');
-  await field.press('Escape');
-  await expect(itemIn(now, TITLE)).toBeVisible();
-  await expect(titles(now).filter({ hasText: 'Discard me' })).toHaveCount(0);
-  await expect(renameBtn(TITLE)).toBeFocused();
+  try {
+    await renameBtn(TITLE).click();
+    const field = now.getByLabel(`New title for ${TITLE}`);
+    await expect(field).toBeFocused();
+    await field.fill('Discard me');
+    await field.press('Escape');
+    await expect(itemIn(now, TITLE)).toBeVisible();
+    await expect(titles(now).filter({ hasText: 'Discard me' })).toHaveCount(0);
+    await expect(renameBtn(TITLE)).toBeFocused();
 
-  await renameBtn(TITLE).click();
-  await now.getByLabel(`New title for ${TITLE}`).fill(NEW);
-  await now.getByLabel(`New title for ${TITLE}`).press('Enter');
-  await expect(itemIn(now, NEW)).toBeVisible();
-  await expect(itemIn(now, TITLE)).toHaveCount(0);
-  await expect(renameBtn(NEW)).toBeFocused();
+    await renameBtn(TITLE).click();
+    await now.getByLabel(`New title for ${TITLE}`).fill(NEW);
+    await now.getByLabel(`New title for ${TITLE}`).press('Enter');
+    await expect(itemIn(now, NEW)).toBeVisible();
+    await expect(itemIn(now, TITLE)).toHaveCount(0);
+    await expect(renameBtn(NEW)).toBeFocused();
 
-  await renameBtn(NEW).click();
-  await now.getByLabel(`New title for ${NEW}`).fill(TITLE);
-  await now.getByLabel(`New title for ${NEW}`).press('Enter');
-  await expect(itemIn(now, TITLE)).toBeVisible();
+    await renameBtn(NEW).click();
+    await now.getByLabel(`New title for ${NEW}`).fill(TITLE);
+    await now.getByLabel(`New title for ${NEW}`).press('Enter');
+    await expect(itemIn(now, TITLE)).toBeVisible();
+  } finally {
+    // Retry-safe: restore the seeded title if the test stopped half way.
+    const it = (await kenjiItems(page)).find((i) => i.title === NEW);
+    if (it) await act(page, 'item.rename', { itemId: it.id, title: TITLE, version: it.version });
+  }
 });
 
 test('375 px: own-row controls fit without horizontal scroll', async ({ page }) => {
