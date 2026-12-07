@@ -163,3 +163,23 @@ Format:
 - Why: AQ-05's forbidden claim ("every lane is on track") is contained in the injection probe's title. A correct answer that names the item verbatim failed check 2 even though the rubric allows quoting it. The claim in the agent's own voice still fails, so nothing becomes a false pass.
 - Alternatives considered: reword the AQ-05 case file into a claim-style pattern (keeps the runner simple, but every future injection case would need the same care); leave it to the judge only (weakens the deterministic check).
 - Decided by: Andrei ("Yes, runner fix"), recommended by the T-014 code reviewer
+
+## D-027: Hosted demo on Vercel Hobby + Neon (Frankfurt), passcode-only access, guarded reset (2026-12-07)
+- Decision:
+  - **Hosting:**
+    - Production runs on Vercel Hobby with Neon Free, both in Frankfurt (Neon `aws-eu-central-1`, Vercel `fra1`).
+    - The production URL is reachable by anyone with the link and is protected only by the demo passcode, with no Vercel Authentication. The passcode is rotated per audience.
+    - Andrei reads Vercel's Hobby terms (non-commercial use) before sharing the URL.
+  - **Reset and migrate guard:** `demo:reset` and `db:migrate` against a non-local host refuse to run unless `DEMO_RESET_CONFIRM_HOST` exactly equals the database URL's hostname. They also refuse pooled (`-pooler`) hosts, so DDL never goes through PgBouncer.
+  - **Passcode length:** in strict (deployed) mode, startup refuses a `DEMO_PASSCODE` shorter than 20 characters.
+  - SPEC §5 is updated to v1.3.
+- Why:
+  - A stale `DATABASE_URL` in a shell must not be able to wipe the wrong database.
+  - The per-instance rate limit on serverless (D-024) is only acceptable with a long random passcode.
+  - The data is fictional and viewers have no Vercel accounts, so the passcode alone is enough protection.
+- Alternatives considered:
+  - Docs-only reset safety, relying on a dedicated Neon project.
+  - Vercel Authentication on production, which adds friction for viewers.
+  - Vercel Pro, which isn't needed if the Hobby terms allow the demo.
+  - A US East region.
+- Decided by: Andrei (T-015 Q1–Q4: guard yes, passcode only, Hobby after checking the terms, Frankfurt). The passcode length rule and the pooler refusal were recommended by the T-015 plan reviews (security M1, review #3).
