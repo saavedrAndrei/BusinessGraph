@@ -33,7 +33,7 @@ manual: facilitator checks every C-07 fact appears and the answer key is correct
 - Running the acceptance test (Andrei at G5)
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+- Files to touch: `evals/acceptance/slack-baseline.md`, `evals/acceptance/README.md`, `reports/T-016-impl.md`, this Plan section.
+- Approach: cross-check C-07 against `packages/core/src/seed/fixture.ts` (STEPS offsets) first. Write ~10 days of messages (D−9 … D0, D0 = demo now) across `#harbor-ops`, `#harbor-data`, `#random` plus async standup notes; each seed step becomes a message on its offset day; Lucas's last message on D−5; no Next ever stated for Lucas; Priya excluded (Internal Tools only). Noise + 2 corrections that resolve consistently with C-07. Answer key with GC-01/02/03 values and message IDs. Facilitator README for §8 steps 1–3.
+- Tests to write first: none (content only); a fact-coverage table in the report is the check.
+- Plan review needed: no → reviewed by: n/a (low risk, content only)
