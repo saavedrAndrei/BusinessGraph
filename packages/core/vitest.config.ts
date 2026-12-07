@@ -11,6 +11,11 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['@cg/source', ...defaultServerConditions] } },
   test: {
     environment: 'node',
+    // T-017: migrate PGlite once per run; createTestDb() loads the snapshot (L-012/L-014/L-016).
+    globalSetup: ['./src/testing/global-setup.ts'],
+    // Half the cores per suite: agents run core and api suites at the same time; at the
+    // default worker count the first test per file took 7-10 s under that load (T-017).
+    maxWorkers: '50%',
     projects: [
       {
         extends: true,

@@ -24,42 +24,50 @@ describe('openDb', () => {
     await handle.close();
   });
 
-  it('local demo dev: migrated, C-07-seeded in-memory PGlite, notice + token logged once, and the main.ts startup path serves requests', async () => {
-    const log = vi.fn();
-    // Same steps as main.ts, minus the socket.
-    const config = loadAuthConfig(DEV_ENV);
-    const handle = await openDb(DEV_ENV, log);
-    try {
-      expect('client' in handle).toBe(true);
-      expect(log).toHaveBeenCalledTimes(2);
-      expect(log).toHaveBeenCalledWith(PGLITE_NOTICE);
-      const tokenLines = log.mock.calls
-        .map((c) => String(c[0]))
-        .filter((l) => l.startsWith(AGENT_TOKEN_NOTICE));
-      expect(tokenLines).toHaveLength(1);
-      expect(tokenLines[0]?.slice(AGENT_TOKEN_NOTICE.length)).toMatch(
-        /^cg_agent_[A-Za-z0-9_-]{43}$/,
-      );
+  // Kept timeout (T-017): this test runs the real startup path (fresh PGlite + every
+  // migration + C-07 seed), so the shared test-db snapshot can't apply. Measured 5.08 s with
+  // the core and api suites running at the same time (tests/stress-suites.sh), over the 5 s
+  // default; 15 s gives ~3x headroom. No assertion depends on it.
+  it(
+    'local demo dev: migrated, C-07-seeded in-memory PGlite, notice + token logged once, and the main.ts startup path serves requests',
+    { timeout: 15_000 },
+    async () => {
+      const log = vi.fn();
+      // Same steps as main.ts, minus the socket.
+      const config = loadAuthConfig(DEV_ENV);
+      const handle = await openDb(DEV_ENV, log);
+      try {
+        expect('client' in handle).toBe(true);
+        expect(log).toHaveBeenCalledTimes(2);
+        expect(log).toHaveBeenCalledWith(PGLITE_NOTICE);
+        const tokenLines = log.mock.calls
+          .map((c) => String(c[0]))
+          .filter((l) => l.startsWith(AGENT_TOKEN_NOTICE));
+        expect(tokenLines).toHaveLength(1);
+        expect(tokenLines[0]?.slice(AGENT_TOKEN_NOTICE.length)).toMatch(
+          /^cg_agent_[A-Za-z0-9_-]{43}$/,
+        );
 
-      const app = createApp({ db: handle.db, config });
-      const health = await app.request('/api/health');
-      expect(health.status).toBe(200);
-      expect(await health.json()).toEqual({ ok: true });
-      // Hits the actor table: proves migrations ran and the C-07 people were seeded.
-      const actors = await app.request('/api/demo/actors');
-      expect(actors.status).toBe(200);
-      const body = (await actors.json()) as { actors: { displayName: string }[] };
-      expect(body.actors.map((a) => a.displayName).sort()).toEqual([
-        'Amara Okafor',
-        'Ana Ríos',
-        'Kenji Sato',
-        'Lucas Weber',
-        'Priya Nair',
-      ]);
-    } finally {
-      await handle.close();
-    }
-  });
+        const app = createApp({ db: handle.db, config });
+        const health = await app.request('/api/health');
+        expect(health.status).toBe(200);
+        expect(await health.json()).toEqual({ ok: true });
+        // Hits the actor table: proves migrations ran and the C-07 people were seeded.
+        const actors = await app.request('/api/demo/actors');
+        expect(actors.status).toBe(200);
+        const body = (await actors.json()) as { actors: { displayName: string }[] };
+        expect(body.actors.map((a) => a.displayName).sort()).toEqual([
+          'Amara Okafor',
+          'Ana Ríos',
+          'Kenji Sato',
+          'Lucas Weber',
+          'Priya Nair',
+        ]);
+      } finally {
+        await handle.close();
+      }
+    },
+  );
 
   it.each([
     ['production', { ...DEV_ENV, NODE_ENV: 'production' }],
