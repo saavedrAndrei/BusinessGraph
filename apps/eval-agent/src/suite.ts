@@ -121,7 +121,7 @@ export async function runSuite(o: {
           r = {
             run: i,
             tool: error ?? toolCheck(c, t),
-            fact: error ?? factCheck(c, t.answer),
+            fact: error ?? factCheck(c, t.answer, t.toolResults),
             judge: { pass: j.pass, detail: j.reason },
             transcript: t,
             judgeCostUsd: j.costUsd,
