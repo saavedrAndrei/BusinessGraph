@@ -3,16 +3,14 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W7 (T-009 ∥ T-010) ready to merge; next W8 (T-011 ∥ T-014)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $50.99
+Current phase: **B: execution, W8 (T-011 ∥ T-014) ready to merge; next W9 (T-012, then T-013 ∥ T-015)** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $60.41
 
 ## Now
 -
 
 ## Next
-- [T-011] Web board — implementer — branch: t011-web-board — depends on: T-010 — budget: $5 · spent: $0
 - [T-012] Web editing — implementer — branch: t012-web-editing — depends on: T-011 — budget: $5 · spent: $0
 - [T-013] Golden runner — implementer — branch: t013-golden-runner — depends on: T-006, T-009, T-012 — budget: $5 · spent: $0
-- [T-014] Agent eval runner — implementer — branch: t014-agent-eval-runner — depends on: T-006, T-009 — budget: $5 · spent: $0
 - [T-015] Deploy Vercel + Neon — implementer + Andrei — branch: t015-deploy-vercel-neon — depends on: T-012 — budget: $5 · spent: $0
 - [T-016] Slack baseline — implementer — branch: t016-slack-baseline — depends on: — — budget: $3 · spent: $0
 
@@ -20,10 +18,12 @@ Current phase: **B: execution, W7 (T-009 ∥ T-010) ready to merge; next W8 (T-0
 -
 
 ## Ready to merge
-- [T-010] Web sign-in + shell — PR #25 — branch: t010-web-signin-shell — budget: $5 · spent: $2.87 — round 1/3 — gates: test PASS (AC1–5, GC-13 UI) · review APPROVE (major fixed by coordinator: e2e never reuses a running API) · security PASS (3 low). Deviation: GC-13 step 3 checks board API; T-011 must assert the board UI. Merge FIRST.
-- [T-009] MCP server — PR #26 — branch: t009-mcp-server — budget: $10 · spent: $5.00 — round 1/3 — gates: plan review APPROVE · test PASS (AC1–7, GC-09/10/11/12, stdio smoke) · review APPROVE · security PASS (2 low). NEEDS ANDREI: approve C-05 deviation (SDK plain-text input-validation error). After #25: coordinator merges main locally (LEARNINGS L-020/L-021). Watch: get_lane needs the full name; T-014 measures AQ-01.
+- [T-011] Web board — PR #28 — branch: t011-web-board — budget: $5 · spent: $4.18 — round 2/3 — gates: test PASS (AC1–6, GC-01/02/03/08/12 UI, GC-13 step 3) · review APPROVE (2 majors fixed in R2) · security PASS (2 lows fixed in R2) · CI green. Merge FIRST.
+- [T-014] Agent eval runner — PR #29 — branch: t014-agent-eval-runner — budget: $5 · spent: $5.24 incl. $0.31 smoke model cost (agent runs $4.93) — round 2/3 — gates: test PASS (AC1–5) · review APPROVE (2 majors fixed in R2) · security PASS · smoke AQ-01×1 tool/fact/judge pass · CI green. R2 implementer hit its cap; coordinator finished checks. AQ-05: runner fix approved (D-026, SPEC v1.2) and built by the coordinator; AQ-05 smoke ×1 tool/fact/judge pass. Full eval (5×5, ~$2) to schedule with Andrei before G5. After #28: coordinator merges main locally (LEARNINGS L-025).
 
 ## Done
+- [T-010] Web sign-in + shell — PR #25 merged 2026-12-07 — spent $2.87 of $5 — 1 round (+ coordinator CI fix, L-022)
+- [T-009] MCP server — PR #26 merged 2026-12-07 — spent $5.00 of $10 — 1 round. C-05 deviation (SDK plain-text input errors) approved by Andrei at merge
 - [T-008] API routes — PR #23 merged 2026-12-07 — spent $4.54 of $5 — 1 round. Real-PG race test still SKIPPED (gate before T-015)
 - [T-017] Shared PGlite test template — PR #21 merged 2026-12-07 — spent $2.88 of $4 — 1 round
 - [T-006] Seed + demo reset — PR #18 merged 2026-12-07 — spent $4.91 of $5 — 2 rounds. demo:reset on real Postgres still unverified (run on a disposable Neon branch before the hosted demo)

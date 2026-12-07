@@ -40,6 +40,9 @@ test('GC-13 UI: redirect, wrong passcode, sign in, shell, sign out', async ({ pa
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Signed in as Ana Ríos')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
+  // GC-13 step 3: "board shown". Ana is in one project, so its board opens directly (T-011).
+  await expect(page.getByRole('heading', { level: 1, name: 'Harbor Ops Rollout' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Kenji Sato' })).toBeVisible();
   const cookie = await sessionCookie(page);
   expect(cookie?.httpOnly).toBe(true);
   const projects = await page.request.get('/api/projects');

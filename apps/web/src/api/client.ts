@@ -11,6 +11,59 @@ export interface Actor {
   ownerActorId: string | null;
 }
 
+// C-01 / C-03 read shapes (client copies, see the note above).
+export type Stage = 'next' | 'now' | 'done';
+export type Freshness = 'fresh' | 'stale';
+
+export interface Project {
+  id: string;
+  orgId: string;
+  name: string;
+}
+
+export interface Phase {
+  id: string;
+  projectId: string;
+  name: string;
+  ordinal: number;
+}
+
+export interface Lane {
+  id: string;
+  projectId: string;
+  actorId: string;
+  parentLaneId: string | null;
+  lastUpdatedAt: string;
+}
+
+export interface Item {
+  id: string;
+  laneId: string;
+  phaseId: string;
+  title: string;
+  stage: Stage;
+  position: number;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  doneAt: string | null;
+}
+
+export interface BoardLane {
+  lane: Lane;
+  actor: Actor;
+  freshness: Freshness;
+  items: Record<Stage, Item[]>;
+}
+
+export interface Board {
+  project: Project;
+  phases: Phase[];
+  generatedAt: string;
+  staleAfterDays: number;
+  lanes: BoardLane[];
+}
+
 export const ERROR_CODES = [
   'VALIDATION_FAILED',
   'UNAUTHENTICATED',
@@ -111,6 +164,16 @@ export function createApiClient(fetchImpl: FetchLike = (i, init) => fetch(i, ini
     },
     async signOut(): Promise<void> {
       await request('DELETE', '/api/session');
+    },
+    /** C-03: projects the caller is a member of. */
+    async listProjects(): Promise<Project[]> {
+      const res = await request('GET', '/api/projects');
+      return ((await res.json()) as { projects: Project[] }).projects;
+    },
+    /** C-03: the full board (all phases). 404 for unknown and non-member alike (D-016). */
+    async getBoard(projectId: string): Promise<Board> {
+      const res = await request('GET', `/api/projects/${encodeURIComponent(projectId)}/board`);
+      return (await res.json()) as Board;
     },
   };
 }

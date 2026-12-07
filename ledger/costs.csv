@@ -60,3 +60,17 @@ date,release,phase,ticket,round,agent,model,input_tokens,output_tokens,cost_usd,
 2026-12-07,v1,B,T-009,1,tester,claude-sonnet-5-5,601374,9224,0.30126990000000003,2.2,,PASS,test
 2026-12-07,v1,B,T-009,1,reviewer,claude-opus-5-5,538534,9821,0.686948,2.1,,APPROVE,code review
 2026-12-07,v1,B,T-009,1,security-reviewer,claude-opus-5-5,247535,4937,0.3680102,0.9,,PASS,
+2026-12-07,v1,B,T-011,1,implementer,claude-opus-5-5,1751154,35267,1.7582904000000001,6.1,,done,plan+build
+2026-12-07,v1,B,T-014,1,implementer,claude-opus-5-5,3603147,43130,2.4465622000000002,7.3,,done,plan+build
+2026-12-07,v1,B,T-011,1,tester,claude-sonnet-5-5,1747081,16899,0.6166714,5.6,,PASS,test
+2026-12-07,v1,B,T-014,1,tester,claude-sonnet-5-5,1120659,14413,0.5020730000000001,3.8,,PASS,test
+2026-12-07,v1,B,T-011,1,reviewer,claude-opus-5-5,514695,7641,0.6345086,1.3,,APPROVE,code review
+2026-12-07,v1,B,T-011,1,security-reviewer,claude-opus-5-5,205659,4247,0.3425202,0.8,,PASS,
+2026-12-07,v1,B,T-014,1,reviewer,claude-opus-5-5,382584,7179,0.5575382000000001,1.2,,APPROVE,code review
+2026-12-07,v1,B,T-014,1,security-reviewer,claude-opus-5-5,246781,6576,0.47220460000000003,1.2,,PASS,
+2026-12-07,v1,B,T-011,2,implementer,claude-opus-5-5,861893,12310,0.8240808,2.8,,done,review majors
+2026-12-07,v1,B,T-014,2,implementer,claude-opus-5-5,951369,18779,0.9466216000000001,2.9,,blocked,budget cap; coordinator finished checks
+2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20581,690,0.080675,0.3,,fail,eval:agent AQ-01 x1
+2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20383,577,0.070949,0.2,,pass,eval:agent AQ-01 x1
+2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20516,1005,0.079949,0.3,,pass,eval:agent AQ-01 x1
+2026-12-07,v1,B,T-014,1,eval-runner,claude-opus-5-5+claude-sonnet-5-5,20729,1307,0.087187,0.4,,pass,eval:agent AQ-05 x1
