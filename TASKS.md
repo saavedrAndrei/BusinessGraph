@@ -3,7 +3,7 @@
 *Written by the coordinator only. This is the coordinator's memory: if its session restarts, it rereads this file and carries on.*
 *Detail lives in `tickets/T-xxx.md`. This board is the index.*
 
-Current phase: **B: execution, W10 (T-013 ∥ T-015) ready to merge; then Andrei deploys (DEPLOY.md), full agent eval, G5** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $74.68
+Current phase: **B: execution, W10 done; all build tickets merged. Waiting on Andrei: deploy (DEPLOY.md), full agent eval, G5** · Release: v1 · Demo: 2026-12-14 · Release budget: $130 · Spent: $74.68
 
 ## Now
 -
@@ -16,10 +16,11 @@ Current phase: **B: execution, W10 (T-013 ∥ T-015) ready to merge; then Andrei
 -
 
 ## Ready to merge
-- [T-013] Golden runner — PR #35 — branch: t013-golden-runner — budget: $5 · spent: $2.50 — round 2/3 — gates: test PASS (14/14 ×2, "GC-14 has no test" proven on real dir) · review APPROVE (major: misnamed golden file now fails; token edges fixed R2). Follow-up: Playwright API seeds from the real clock (optional CG_DEMO_NOW).
-- [T-015] Deploy config Vercel + Neon — PR #36 — branch: t015-deploy-vercel-neon — budget: $5 · spent: $5.24 (over by $0.24: high-risk plan reviewed twice) — round 2/3 — gates: plan CHANGES/FAIL→fixed R2 · review APPROVE · security PASS · coordinator closed guard bypass (?host=, empty host). D-027 / SPEC v1.3. Follow-ups: security headers, CG_LOCAL_DEV warning on Vercel, HEAD export, local bundle-secret check. Nothing deployed yet.
+-
 
 ## Done
+- [T-013] Golden runner — PR #35 merged 2026-12-07 — spent $2.50 of $5 — 2 rounds. Follow-up: Playwright API seeds from the real clock (optional CG_DEMO_NOW)
+- [T-015] Deploy config Vercel + Neon — PR #36 merged 2026-12-08 — spent $5.24 of $5 (over by $0.24) — 2 rounds. D-027 / SPEC v1.3. Repo prep only: hosted deploy, real-PG gate and hosted smoke are Andrei's steps (DEPLOY.md). Follow-ups: security headers, CG_LOCAL_DEV warning on Vercel, HEAD export, local bundle-secret check
 - [T-012] Web editing — PR #32 merged 2026-12-07 — spent $4.67 of $5 — 2 rounds
 - [T-016] Slack baseline — PR #33 merged 2026-12-07 — spent $1.86 of $3 — 2 rounds
 - [T-014] Agent eval runner — PR #29 merged 2026-12-07 — spent $5.24 of $5 (over by $0.24: smoke model calls $0.31) — 2 rounds. D-026 / SPEC v1.2 (AQ-05 runner fix). Full eval 5×5 (~$2) still to run before G5

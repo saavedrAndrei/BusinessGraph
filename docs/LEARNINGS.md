@@ -197,3 +197,8 @@ Format:
 - How it was fixed: `api/index.ts` exports web-standard method handlers (no adapter). The fixture passcode was lengthened, and the seed test now sets `DEMO_RESET_CONFIRM_HOST` so it still tests the foreign-data refusal. No assertion weakened.
 - Proposed system fix: process: plans check adapter exports in `node_modules` before naming them; when tightening a validation, grep every fixture of that variable first.
 - Status: fixed
+
+## L-029 (2026-12-08) · T-015 · coordinator
+- What happened: #35 and #36 both appended to the same `include` array in `tsconfig.json`. Resolving the conflict in GitHub's web editor kept both lines, which produced invalid JSON, and CI failed at typecheck.
+- Fix: one commit on top of the web merge that combines the two lines into one list, without rewriting history. I had already checked the combined branches locally before merging.
+- Rule: when two PRs in a wave touch the same config line, merge both into a temporary worktree and run `verify.sh` before calling them ready. Give Andrei the merge order, and push the conflict fix myself rather than leaving it to the web editor.
