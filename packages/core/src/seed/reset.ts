@@ -2,6 +2,7 @@
 // tested. Prints only the agent token, once, to stdout. The target (host and db name, never
 // credentials) and refusals go to stderr; refusals change nothing.
 import type { DbHandle } from '../db/client.js';
+import { checkTargetHost } from '../db/target-guard.js';
 import { resetDemo, ResetRefusedError } from './seed.js';
 
 export type ResetEnv = Record<string, string | undefined>;
@@ -39,6 +40,11 @@ export async function runDemoReset(env: ResetEnv, deps: ResetDeps): Promise<numb
   const url = env['DATABASE_URL'];
   if (!url) {
     deps.stderr(REFUSE_NO_DB);
+    return 1;
+  }
+  const refusal = checkTargetHost('demo:reset', url, env);
+  if (refusal) {
+    deps.stderr(refusal);
     return 1;
   }
   deps.stderr(`demo:reset target: ${describeTarget(url)}`);

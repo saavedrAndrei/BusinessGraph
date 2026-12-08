@@ -8,6 +8,8 @@
 /** The `.env.example` placeholder. Publicly known, so it is refused unless `isLocalDev`. */
 export const EXAMPLE_SESSION_SECRET = 'fake-session-secret-replace-with-32-plus-random-chars';
 export const MIN_SESSION_SECRET_LENGTH = 32;
+/** Strict (deployed) mode only; local dev accepts any non-empty passcode (SPEC §5, D-027). */
+export const MIN_DEMO_PASSCODE_LENGTH = 20;
 
 export interface AuthConfig {
   sessionSecret: string;
@@ -62,7 +64,9 @@ export function loadAuthConfig(env: Env): AuthConfig {
 
   const demoMode = env['DEMO_MODE'] === 'true';
   const passcode = env['DEMO_PASSCODE'] ?? '';
-  if (demoMode && passcode.length === 0) bad.push('DEMO_PASSCODE');
+  // D-027: the rate limit is per instance on serverless, so a deployed passcode must be long.
+  if (demoMode && (passcode.length === 0 || (strict && passcode.length < MIN_DEMO_PASSCODE_LENGTH)))
+    bad.push('DEMO_PASSCODE');
 
   if (bad.length > 0) throw new AuthConfigError(bad);
   return {

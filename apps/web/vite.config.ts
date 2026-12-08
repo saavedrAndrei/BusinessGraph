@@ -10,4 +10,6 @@ export default defineConfig({
   resolve: { conditions: ['@cg/source', ...defaultClientConditions] },
   server: { proxy: apiProxy },
   preview: { proxy: apiProxy },
+  // No source maps in the production bundle (T-015); this is Vite's default, made explicit.
+  build: { sourcemap: false },
 });

@@ -27,7 +27,7 @@ The demo runs at a private URL on Vercel with Neon Postgres, seeded, behind the 
 Exact commands and checks the implementer runs after each meaningful change, and the tester runs at the end:
 ```bash
 scripts/verify.sh
-BASE_URL=<hosted> npm run test:e2e -- smoke
+BASE_URL=<hosted> SMOKE_PASSCODE=<passcode> npm run test:e2e -- smoke
 ```
 
 ## Out of scope
@@ -35,7 +35,8 @@ BASE_URL=<hosted> npm run test:e2e -- smoke
 - Remote MCP
 
 ## Plan (written by the implementer before coding)
-- Files to touch:
-- Approach:
-- Tests to write first:
-- Plan review needed: yes / no → reviewed by: ____
+Full plan with the reasoning: `reports/T-015-impl.md` (round 1, plan only).
+- Files to touch (build round): `vercel.json`, `api/index.ts` (thin Vercel entry), `apps/api/src/serverless.ts` + test (lazy, fail-closed init), `packages/core/src/db/client.ts` + test (`max`/`prepare` options, defaults unchanged), `apps/api/src/db.ts` (pass options through), `tests/e2e/smoke.spec.ts`, `tests/e2e/bundle.spec.ts`, `playwright.config.ts`, `docs/DEPLOY.md`, root `tsconfig.json`/eslint include for `api/` if needed. Only if Andrei approves Q1: `packages/core/src/seed/reset.ts` + test (hosted confirm guard).
+- Approach: one Vercel project at the repo root. `vite build` output is served statically, and `/api/*` is rewritten to one **Node.js** function (not Edge, because `postgres.js` needs TCP) that wraps the unchanged Hono app through `@hono/node-server/vercel`. Same origin, so the cookie and CSRF need no change. Neon **pooled** URL at runtime with `max: 1, prepare: false`. Migrations and `demo:reset` are manual steps Andrei runs from his laptop against the **direct** URL. They never run on a cold start. Env vars go in the Vercel Production scope only, so previews fail closed with no `DATABASE_URL`.
+- Tests to write first: `serverless.test.ts` (with `VERCEL=1`, a missing or weak var gives 500 with a generic body, no values logged, and Secure cookies), `client.test.ts` (options reach postgres.js), `bundle.spec.ts` (built web assets contain no `postgres://`, `DATABASE_URL`, `SESSION_SECRET`, `DEMO_PASSCODE` or test secret values), `smoke.spec.ts` (runs only when `BASE_URL` is set: health → sign-in → board → owner move + restore → sign-out, old cookie rejected).
+- Plan review needed: yes (high risk, security-relevant) → reviewed by: ____

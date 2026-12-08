@@ -249,7 +249,7 @@ Org **Meridian Labs**. `STALE_AFTER_DAYS = 3`. Offsets are days before demo now 
 - **Accessibility:** all actions keyboard-operable with visible focus; labels on all controls; Stale shown as text; WCAG AA contrast; usable at 375 px width.
 - **Security:** user text rendered as text (no `dangerouslySetInnerHTML`); CSRF header on writes; no secrets in the web bundle; `.env` never committed; errors without stack traces.
 - **Observability:** API logs one structured line per request (`method, path, actorId, actorKind, status, ms`); MCP server logs each tool call (`tool, status, ms`) to stderr.
-- **Configuration:** `DATABASE_URL`, `DEMO_MODE`, `DEMO_PASSCODE`, `SESSION_SECRET`, `STALE_AFTER_DAYS`, `CG_LOCAL_DEV` (dev only: `1` opts into in-memory PGlite, non-Secure cookie and the placeholder secret; never set on a deployed host) (API); `CG_API_URL`, `CG_AGENT_TOKEN` (MCP).
+- **Configuration:** `DATABASE_URL`, `DEMO_MODE`, `DEMO_PASSCODE`, `SESSION_SECRET`, `STALE_AFTER_DAYS`, `CG_LOCAL_DEV` (dev only: `1` opts into in-memory PGlite, non-Secure cookie and the placeholder secret; never set on a deployed host), `DEMO_RESET_CONFIRM_HOST` (`demo:reset`/`db:migrate` only: must equal the target DB hostname for any non-local host; pooled `-pooler` hosts are refused) (API; in deployed/strict mode `DEMO_PASSCODE` must be ≥ 20 characters); `CG_API_URL`, `CG_AGENT_TOKEN` (MCP).
 
 ## 6. Proposed golden cases (blocking, deterministic)
 
@@ -314,6 +314,7 @@ Maps to BUSINESS §5. Run by Andrei with ≥ 3 viewers who didn't build the prod
 | 2026-11-30 | v1 | G3 | — | Andrei |
 | 2026-12-06 | v1.1: C-02 `RATE_LIMITED` 429; C-04 CSRF on `/api/session` writes, demo routes gated on `DEMO_MODE`, attempt counting; §5 `CG_LOCAL_DEV` | Deviations from T-005 plan review and security review | T-005 | Andrei (D-024) |
 | 2026-12-07 | v1.2: §7 fact check ignores verbatim full item titles quoted from tool results when checking `must_not_include` | AQ-05 false fail: a correct answer quoting the injection probe item matched the forbidden claim | T-014 | Andrei (D-026) |
+| 2026-12-07 | v1.3: §5 `DEMO_RESET_CONFIRM_HOST` guard for non-local reset/migrate (pooler refused); `DEMO_PASSCODE` ≥ 20 chars in strict mode | Hosted demo on Neon: a stale `DATABASE_URL` must not wipe the wrong DB; per-instance rate limit needs a strong passcode | T-015 | Andrei (D-027) |
 
 ## Approval
 - [x] G3 approved by Andrei on: 2026-11-30

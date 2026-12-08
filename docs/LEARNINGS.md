@@ -190,3 +190,10 @@ Format:
 - How it was fixed: (1) the expectation sums the C-07 row in a comment (2 done + 1 now + 1 next). (2) A `refocus` ref plus an effect that focuses the button once it is mounted. No assertion weakened.
 - Proposed system fix: for focus after state changes, use a ref + effect, never a timer or microtask. Derive seed counts from the C-07 table in a comment.
 - Status: fixed
+
+## L-028 (2026-12-07) · T-015 · implementer
+- What went wrong: (1) the round-1 plan named `@hono/node-server/vercel` as the adapter; installed 2.1.11 has no such export (and `hono/vercel` is deprecated). (2) The new 20-char passcode rule broke an existing strict-mode fixture (`harbour-light-demo`, 18 chars), and the new host guard pre-empted a `seed.test.ts` case that used a remote fictional URL.
+- Root cause: wrong assumption (platform API from memory) + not grepping fixtures before tightening a validation rule.
+- How it was fixed: `api/index.ts` exports web-standard method handlers (no adapter). The fixture passcode was lengthened, and the seed test now sets `DEMO_RESET_CONFIRM_HOST` so it still tests the foreign-data refusal. No assertion weakened.
+- Proposed system fix: process: plans check adapter exports in `node_modules` before naming them; when tightening a validation, grep every fixture of that variable first.
+- Status: fixed

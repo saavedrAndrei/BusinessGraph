@@ -1,9 +1,14 @@
 // Auth config fails closed (no default secret; names variables, never values).
 import { describe, expect, it } from 'vitest';
-import { AuthConfigError, EXAMPLE_SESSION_SECRET, loadAuthConfig } from './config.js';
+import {
+  AuthConfigError,
+  EXAMPLE_SESSION_SECRET,
+  loadAuthConfig,
+  MIN_DEMO_PASSCODE_LENGTH,
+} from './config.js';
 
 const SECRET = 'unit-test-secret-abcdefghijklmnopqrstuvwxyz';
-const PASS = 'harbour-light-demo';
+const PASS = 'harbour-light-demo-pass'; // ≥ 20 chars: strict mode needs it (D-027)
 
 function errorOf(fn: () => unknown): AuthConfigError {
   try {
@@ -71,6 +76,37 @@ describe('loadAuthConfig', () => {
     expect(loadAuthConfig({ ...local, SESSION_SECRET: EXAMPLE_SESSION_SECRET }).sessionSecret).toBe(
       EXAMPLE_SESSION_SECRET,
     );
+  });
+
+  it('strict mode refuses a DEMO_PASSCODE shorter than 20 chars, without echoing it (D-027)', () => {
+    const short = 'x'.repeat(MIN_DEMO_PASSCODE_LENGTH - 1);
+    for (const env of [{}, { VERCEL: '1' }, { NODE_ENV: 'production' }]) {
+      const e = errorOf(() =>
+        loadAuthConfig({ ...env, SESSION_SECRET: SECRET, DEMO_MODE: 'true', DEMO_PASSCODE: short }),
+      );
+      expect(e.variables).toEqual(['DEMO_PASSCODE']);
+      expect(e.message.includes(short)).toBe(false);
+    }
+    const exact = 'y'.repeat(MIN_DEMO_PASSCODE_LENGTH);
+    const ok = loadAuthConfig({
+      VERCEL: '1',
+      SESSION_SECRET: SECRET,
+      DEMO_MODE: 'true',
+      DEMO_PASSCODE: exact,
+    });
+    expect(ok.demoPasscode === exact).toBe(true);
+    // Local dev keeps accepting a short passcode (the e2e one is short).
+    const local = {
+      CG_LOCAL_DEV: '1',
+      SESSION_SECRET: SECRET,
+      DEMO_MODE: 'true',
+      DEMO_PASSCODE: 'abc',
+    };
+    expect(loadAuthConfig(local).demoMode).toBe(true);
+    // Demo off: the passcode isn't used, so its length doesn't matter.
+    expect(
+      loadAuthConfig({ VERCEL: '1', SESSION_SECRET: SECRET, DEMO_PASSCODE: 'abc' }).demoMode,
+    ).toBe(false);
   });
 
   // T-005 security #3: local dev is opt-in; a missing variable fails closed.

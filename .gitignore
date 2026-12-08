@@ -15,6 +15,7 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 *.tmp
+.vercel/
 
 # Ticket worktrees (one per ticket, created by the coordinator)
 .claude/worktrees/

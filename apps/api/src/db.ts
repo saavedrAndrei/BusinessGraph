@@ -4,7 +4,7 @@
 //   in-memory PGlite, migrated and seeded with the C-07 demo (T-006); the Status Agent token
 //   is logged once.
 // - Anything else: throw.
-import { createDb, createPgliteDb, type DbHandle } from '@cg/core/db';
+import { createDb, createPgliteDb, type DbHandle, type PostgresOptions } from '@cg/core/db';
 import { seedDemo } from '@cg/core/seed';
 import { isLocalDev, type Env } from './auth/config.js';
 
@@ -16,9 +16,10 @@ export async function openDb(
   log: (line: string) => void = (line) => {
     console.info(line);
   },
+  dbOptions: PostgresOptions = {},
 ): Promise<DbHandle> {
   const url = env['DATABASE_URL'];
-  if (url) return createDb({ url });
+  if (url) return createDb({ url, ...dbOptions });
 
   if (!isLocalDev(env)) {
     throw new Error(
