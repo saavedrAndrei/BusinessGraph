@@ -14,6 +14,7 @@ The system is part of the deliverable. Every build round is measured.
 | If you want to… | Read |
 |---|---|
 | Understand how we work (phases, gates, loop, roles) | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| See how the agent system is wired (agents, scripts, hooks, evals, learning loop) | [docs/AGENT-SYSTEM.md](docs/AGENT-SYSTEM.md) |
 | Understand what we're building and why | [docs/VISION.md](docs/VISION.md) → [docs/BUSINESS.md](docs/BUSINESS.md) |
 | See what's left to set up and the build sequence | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | See what's happening right now | [TASKS.md](TASKS.md) |
